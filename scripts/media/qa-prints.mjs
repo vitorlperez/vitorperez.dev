@@ -1,4 +1,4 @@
-// V2 · Mídia — prints de verificação sobre rio-950 (100% e 200%) → docs/pesquisa/qa/v2/. Uso: node scripts/media/qa-prints.mjs [prefixo-da-figura]
+// V2 · Mídia — prints de verificação sobre rio-950 (100% e 200%) → docs/pesquisa/qa/v2/. Uso: node scripts/media/qa-prints.mjs [planA-]
 import sharp from "sharp";
 import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -6,11 +6,12 @@ import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const qa = path.join(root, "docs/pesquisa/qa/v2");
-const hero = path.join(root, "public/media/hero");
 const logos = path.join(root, "public/media/logos");
 const RIO = "#14110D";
 await mkdir(qa, { recursive: true });
 const tag = process.argv[2] ?? "";
+// Prefixo "planA-" lê o recorte do plano A (docs/pesquisa/qa/v2/planA); sem prefixo lê o publicado.
+const hero = tag ? path.join(qa, "planA") : path.join(root, "public/media/hero");
 
 const onRio = async (input, w, h, pad = 0) => {
   const bg = sharp({ create: { width: w + pad * 2, height: h + pad * 2, channels: 3, background: RIO } }).png().toBuffer();

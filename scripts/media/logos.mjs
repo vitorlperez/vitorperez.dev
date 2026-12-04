@@ -1,6 +1,7 @@
 // V2 · Mídia — logos e marcas compactas (direcao-v2.md §1.4). Uso: node scripts/media/logos.mjs
+// Requer os logos-fonte locais em docs/pesquisa/assets (docs/ é ignorado pelo git); sem eles o script falha alto.
 import sharp from "sharp";
-import { mkdir, stat } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 

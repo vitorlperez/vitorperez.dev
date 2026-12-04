@@ -1,6 +1,7 @@
 import type { CSSProperties, KeyboardEvent, Ref } from "react";
 import { Play, RotateCcw, Square } from "lucide-react";
 import { DemoFrame } from "@/components/demo-kit/DemoFrame";
+import { ResetButton } from "@/components/demo-kit/ResetButton";
 import { buttonClasses } from "@/components/ui/Button";
 import { cx } from "@/components/ui/cx";
 import { REPO_URL } from "@/content/demos/harness/events";
@@ -164,8 +165,12 @@ export function HarnessView({ copy, title, lane, active, playing, animate, annou
   const tabId = (l: LaneId) => `${idBase}-tab-${l}`;
   const panelId = `${idBase}-panel`;
 
-  const resetBtn = (
-    <button type="button" onClick={handlers?.reset} disabled={!handlers} className={buttonClasses("ghost", "sm")}>
+  // A4: com handlers, reutiliza o ResetButton do demo-kit (giro -360°, sem giro com reduced-motion).
+  // Sem handlers (SSR/estático) mantém o botão desabilitado de antes.
+  const resetBtn = handlers ? (
+    <ResetButton label={ui.reset} onReset={handlers.reset} />
+  ) : (
+    <button type="button" disabled className={buttonClasses("ghost", "sm")}>
       <RotateCcw aria-hidden="true" className="size-4" strokeWidth={1.75} />
       {ui.reset}
     </button>

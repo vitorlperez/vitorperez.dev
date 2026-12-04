@@ -114,8 +114,11 @@ p { text-wrap: pretty; }
  * o runtime não subir); components/motion/runtime.ts põe data-motion-ready e marca
  * [data-reveal] com data-revealed ao entrar na tela. Sem JS, com RM ou na impressão, nada some.
  * Animação só de transform/opacity/filter/clip-path. Atributos que as seções usam:
- *   data-reveal="line|row|block" (+ style --i: n para o stagger), data-spotlight (host posicionado),
- *   data-magnetic, data-sweep="" | "once", data-tec="<tecnologia>" (clique → pa:filter).
+ *   data-reveal="line|row|block|rise" (+ style --i: n para o stagger; "rise" = filhos sobem em
+ *   sequência, E12-c), data-revealed="cite" (título citado: estado final, sem animação),
+ *   data-count (+ data-count-dec/-group, filhos .count__real e .count__out > [data-count-num]:
+ *   contador X3, mesmo IO do reveal), data-spotlight (host posicionado), data-magnetic,
+ *   data-sweep="" | "once", data-tec="<tecnologia>" (clique → pa:filter).
  */
 @keyframes word { from { opacity: 0; filter: blur(4px); transform: translateY(0.45em); } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
@@ -437,12 +440,12 @@ p { text-wrap: pretty; }
   }
 
   /* X3 · contagem: o valor real fica no fluxo (largura final reservada, lido pelo leitor de tela)
-     e transparente até o fim; a cópia aria-hidden por cima mostra o número contando. */
-  html[data-motion="on"] [data-count] { position: relative; }
+     e transparente até o fim; a cópia aria-hidden mostra o número contando. As duas na mesma
+     célula de um inline-grid: mesma linha de base, sem o salto de 2px de um absolute num inline. */
+  html[data-motion="on"] [data-count] { display: inline-grid; }
+  html[data-motion="on"] [data-count] > * { grid-area: 1 / 1; white-space: nowrap; }
   html[data-motion="on"] [data-count]:not([data-counted]) > .count__real { color: transparent; }
-  html[data-motion="on"] [data-count][data-counting] > .count__out {
-    display: block; position: absolute; left: 0; top: 0; white-space: nowrap;
-  }
+  html[data-motion="on"] [data-count][data-counting] > .count__out { display: block; }
 
   /* X5 · chip do filtro pressionado: o fundo marca-900 entra de opacity 0 (@starting-style). */
   html[data-motion="on"] .chip-press[aria-pressed="true"] {
@@ -472,10 +475,11 @@ p { text-wrap: pretty; }
   }
 }
 
-/* M4 (X2) · esmaecer vizinhos: com ponteiro fino, as outras linhas do ledger passam o texto para
-   papel-400 (AA sobre rio-950), em cor e não opacity. Igual com RM (não há movimento). */
+/* M4 (X2) · esmaecer vizinhos: com ponteiro fino, as outras linhas do ledger da Experiência passam
+   o texto para papel-400 (AA sobre rio-950), em cor e não opacity. Igual com RM (não há
+   movimento). Só #experiencia: Fluxo e Curiosidades também usam a classe .ledger. */
 @media (hover: hover) and (pointer: fine) {
-  .ledger:has(> li:hover) > li:not(:hover) [data-ink] { color: var(--color-papel-400); }
+  #experiencia .ledger:has(> li:hover) > li:not(:hover) [data-ink] { color: var(--color-papel-400); }
 }
 
 /* M8 troca de idioma: view transition entre documentos (LangSwitch navega por <a href>). */

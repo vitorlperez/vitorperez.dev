@@ -48,6 +48,8 @@ const SETTLE_MS = 900;
 const SETTLE_SLACK = 48;
 /** Sem eventos de scroll por este tempo = rolagem parada (fallback do `scrollend`). */
 const IDLE_MS = 200;
+/** Abaixo de md os chips ocupam a tela: o filtro vindo da faixa rola até as linhas (X5). */
+const NARROW = "(max-width: 47.99rem)";
 
 export type LedgerRow = {
   id: string;
@@ -333,17 +335,39 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
     applyTech(next);
   }
 
+  /** Tecnologia vinda da faixa cujas linhas ainda precisam ser levadas à tela (só em tela estreita). */
+  const showRowsOf = useRef<string | null>(null);
+
   // X5 · faixa de stack do hero (S1): o runtime despacha pa:filter com o nome exato da tecnologia
   // e já rola até #experiencia. Aplica (não alterna) e anuncia; nome fora da lista é ignorado. Um
   // chip fora dos 12 visíveis aparece na hora (shownTech) e entra com o @starting-style do X5.
   useEffect(() => {
     const onFilter = (e: Event) => {
       const t = (e as CustomEvent<unknown>).detail;
-      if (typeof t === "string" && techs.includes(t)) applyTech(t);
+      if (typeof t !== "string" || !techs.includes(t)) return;
+      showRowsOf.current = window.matchMedia(NARROW).matches ? t : null;
+      applyTech(t);
     };
     window.addEventListener(FILTER_EVENT, onFilter);
     return () => window.removeEventListener(FILTER_EVENT, onFilter);
   }, [techs, applyTech]);
+
+  // Em tela estreita, os chips enchem a 1ª tela da seção e as linhas filtradas ficariam abaixo da
+  // dobra: depois do render (status já visível), troca a rolagem do runtime por uma até o status,
+  // que fica logo acima da lista; se a 1ª linha que usa a tecnologia ainda ficar fora da tela, vai
+  // direto até ela. Com RM, sem smooth.
+  useEffect(() => {
+    const t = showRowsOf.current;
+    if (!t || t !== tech) return;
+    showRowsOf.current = null;
+    const first = rows.find((r) => r.stack.includes(t));
+    const row = first ? rowRefs.current.get(first.id) : undefined;
+    const status = document.getElementById("experiencia-status");
+    if (!row || !status) return;
+    const gap = row.getBoundingClientRect().top - status.getBoundingClientRect().top;
+    const target = gap < window.innerHeight * 0.6 ? status : row;
+    target.scrollIntoView({ block: "start", behavior: reducedMotion() ? "instant" : "smooth" });
+  }, [tech, rows]);
 
   // O chip ativo nunca fica escondido atrás de "Mais tecnologias".
   const hiddenCount = Math.max(0, techs.length - VISIBLE_TECH);
@@ -384,7 +408,7 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
           ) : null}
         </ul>
         {/* Visível quando há filtro (é a resposta "LangChain: usado na Allstacks"); ao limpar, só anuncia. */}
-        <p role="status" className={cx("mt-4 min-h-6 text-base text-papel-50", tech === null && "sr-only")}>
+        <p id="experiencia-status" role="status" className={cx("mt-4 min-h-6 scroll-mt-6 text-base text-papel-50", tech === null && "sr-only")}>
           {status}
         </p>
       </div>

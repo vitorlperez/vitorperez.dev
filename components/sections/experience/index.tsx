@@ -4,6 +4,7 @@ import { LinkOut } from "@/components/ui/LinkOut";
 import type { ExperienceEntry, SectionProps } from "@/content/site/types";
 import type { Lang } from "@/lib/i18n/config";
 import { getUiStrings, type UiStrings } from "@/lib/i18n/ui";
+import { countable } from "./countable";
 import Ledger, { type LedgerRow } from "./Ledger";
 import { getLedgerStrings, type LedgerStrings } from "./strings";
 
@@ -37,31 +38,10 @@ function logoInfo(src: string | undefined): LedgerRow["logo"] {
   return { src, ratio: Math.round(ratio * 1000) / 1000 };
 }
 
-/** Separadores de milhar e decimal de cada idioma, como o conteúdo escreve ("6.000+" / "6,000+"). */
-const SEP: Record<Lang, { group: string; decimal: string }> = {
-  pt: { group: ".", decimal: "," },
-  en: { group: ",", decimal: "." },
-};
-
 /**
- * X3 (direcao-motion.md): separa "US$ 10 mi" em prefixo, número e sufixo para o contador do runtime.
- * Devolve null quando o valor não tem exatamente um número (fica estático).
- */
-function countable(value: string, lang: Lang) {
-  const m = value.match(/^([^\d]*)(\d(?:[\d.,]*\d)?)([^\d]*)$/);
-  if (!m) return null;
-  const [, prefix = "", digits = "", suffix = ""] = m;
-  const { group, decimal } = SEP[lang];
-  const [int = "", frac = ""] = digits.split(decimal);
-  const n = Number(`${int.split(group).join("")}${frac ? `.${frac}` : ""}`);
-  if (!Number.isFinite(n) || digits.split(decimal).length > 2) return null;
-  return { prefix, digits, suffix, n, dec: frac.length, grouped: int.includes(group) };
-}
-
-/**
- * Valor de uma métrica. O 1º número de cada empresa conta de 0 até ele (X3): o texto real fica no
- * fluxo (lido pelo leitor de tela e reservando a largura final) e a contagem é uma cópia aria-hidden
- * por cima. Sem JS ou com reduced-motion, a cópia nem aparece (globals.css, bloco E12-c).
+ * Valor de uma métrica. O 1º número de cada empresa conta de 0 até ele (X3), se `countable` aceitar
+ * (ambíguo no idioma ou ≤ 1 fica estático): o texto real fica no fluxo (lido pelo leitor de tela e
+ * reservando a largura) e a contagem é uma cópia aria-hidden empilhada na mesma célula de grid. Sem JS ou com reduced-motion, a cópia nem aparece (globals.css, bloco E12-c).
  */
 function MetricValue({ value, lang, count }: { value: string; lang: Lang; count: boolean }) {
   const c = count ? countable(value, lang) : null;

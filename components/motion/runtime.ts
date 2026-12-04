@@ -55,8 +55,13 @@ export function startMotion(): () => void {
             if (e.target.hasAttribute("data-count")) {
               // X3 dentro de painel recolhido (altura 0, overflow oculto): a interseção vem vazia.
               if (e.intersectionRatio <= 0) continue;
-              counts.set(e.target, countUp(e.target as HTMLElement, root.lang, () => counts.delete(e.target)));
-            } else e.target.setAttribute("data-revealed", "");
+              const finish = countUp(e.target as HTMLElement, root.lang, () => counts.delete(e.target));
+              // countUp pode terminar na hora (sem número): aí não guarda a entrada.
+              if (!e.target.hasAttribute("data-counted")) counts.set(e.target, finish);
+            } else if (!e.target.hasAttribute("data-revealed")) {
+              // Entrada já enfileirada não sobrescreve um data-revealed="cite" posto antes.
+              e.target.setAttribute("data-revealed", "");
+            }
             reveal.unobserve(e.target);
           }
         },

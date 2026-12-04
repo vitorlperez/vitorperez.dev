@@ -1,14 +1,13 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { STREAM_MS_PER_WORD, TYPE_MAX_MS, TYPE_MS_PER_CHAR } from "@/components/motion/transitions";
 import { ASK_FOCUS_EVENT, ASK_INPUT_ID } from "@/components/shell/contract";
 import type { AskEntry, SiteDict } from "@/content/site/types";
-import { ask, segment, type AskResult } from "@/lib/ask";
+import { ask, MAX_QUERY, segment, wordCount, type AskResult } from "@/lib/ask";
 import { goToCitation } from "./cite";
 import { ASK_BOX_ID, INTRO_ATTR, INTRO_KEY } from "./intro";
-
 
 type Strings = SiteDict["hero"]["ask"];
 
@@ -24,6 +23,7 @@ const chip =
   "transition-colors duration-(--duration-micro) ease-standard hover:border-papel-300 hover:text-papel-50";
 
 const firstQuestion = (strings: Strings) => strings.suggestions[0] ?? "";
+const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export default function AskBox({ strings, entries }: Props) {
   const initialQuery = firstQuestion(strings);
@@ -32,9 +32,12 @@ export default function AskBox({ strings, entries }: Props) {
     query: initialQuery,
     result: ask(initialQuery, entries, strings.suggestions),
   }));
-  /** Palavras visíveis da resposta durante o "streaming"; null = resposta inteira. */
+  /** Palavras já visíveis durante o "streaming"; null = resposta inteira. */
   const [streamed, setStreamed] = useState<number | null>(null);
+  /** Intro digitando: a área de resposta recolhe (sem bloco vazio). */
   const [typing, setTyping] = useState(false);
+  /** Só respostas pedidas (Enter/sugestão) vão para o aria-live; a intro não fala sozinha. */
+  const [announce, setAnnounce] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -50,34 +53,38 @@ export default function AskBox({ strings, entries }: Props) {
   };
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
 
-  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   /** Mostra a resposta; com movimento, ela "chega" palavra a palavra (12ms/palavra). */
-  const show = useCallback(
-    (q: string, animate: boolean) => {
-      clearTimers();
-      const result = ask(q, entries, strings.suggestions);
-      setShown({ query: q, result });
-      if (!animate || result.kind !== "answer" || reduced()) {
-        setStreamed(null);
-        return;
-      }
-      const total = segment(result.entry.answer, []).length;
-      setStreamed(0);
-      for (let i = 1; i <= total; i++) later(() => setStreamed(i === total ? null : i), i * STREAM_MS_PER_WORD);
-    },
-    [entries, strings.suggestions],
-  );
+  const show = (q: string, animate: boolean, speak: boolean) => {
+    clearTimers();
+    const result = ask(q, entries, strings.suggestions);
+    setShown({ query: q, result });
+    setAnnounce(speak);
+    if (!animate || result.kind !== "answer" || reduced()) {
+      setStreamed(null);
+      return;
+    }
+    const total = wordCount(segment(result.entry.answer, []));
+    setStreamed(0);
+    for (let i = 1; i <= total; i++) later(() => setStreamed(i === total ? null : i), i * STREAM_MS_PER_WORD);
+  };
+
+  const endIntro = () => rootRef.current?.removeAttribute(INTRO_ATTR);
 
   const submit = (q: string) => {
     const trimmed = q.trim();
     if (!trimmed) return;
+    endIntro();
     setTyping(false);
-    show(trimmed, true);
+    show(trimmed, true, true);
   };
 
+  // Timers de qualquer origem (intro, streaming) morrem no unmount (ex.: troca PT/EN).
+  useEffect(() => clearTimers, []);
+
   // Intro 1× por visitante: digita a 1ª sugestão e a resposta chega. O script inline do hero
-  // já decidiu (localStorage + reduced-motion) antes da pintura e marcou a caixa.
+  // já decidiu (localStorage + reduced-motion) antes da pintura e marcou a caixa com
+  // data-intro. O sinal só é consumido quando a intro termina ou é interrompida, então o
+  // efeito pode rodar 2× (StrictMode: efeito → cleanup → efeito) e recomeçar do zero.
   useEffect(() => {
     const root = rootRef.current;
     if (!root?.hasAttribute(INTRO_ATTR)) return;
@@ -90,14 +97,17 @@ export default function AskBox({ strings, entries }: Props) {
     const perChar = Math.min(TYPE_MS_PER_CHAR, TYPE_MAX_MS / Math.max(text.length, 1));
     setTyping(true);
     setQuery("");
-    setStreamed(0);
-    root.removeAttribute(INTRO_ATTR);
     for (let i = 1; i <= text.length; i++) later(() => setQuery(text.slice(0, i)), 300 + i * perChar);
     later(() => {
+      endIntro();
       setTyping(false);
-      show(text, true);
+      show(text, true, false);
     }, 300 + text.length * perChar + 220);
-    return clearTimers;
+    return () => {
+      clearTimers();
+      setTyping(false);
+      setStreamed(null);
+    };
     // roda só na montagem
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -116,10 +126,11 @@ export default function AskBox({ strings, entries }: Props) {
     return () => window.removeEventListener(ASK_FOCUS_EVENT, onFocusAsk);
   }, []);
 
-  /** Interrompe a intro se a pessoa começar a interagir. */
+  /** Interrompe a intro se a pessoa começar a interagir: a resposta pronta volta. */
   const takeOver = () => {
     if (!typing) return;
     clearTimers();
+    endIntro();
     setTyping(false);
     setQuery("");
     setStreamed(null);
@@ -169,11 +180,11 @@ export default function AskBox({ strings, entries }: Props) {
   const { result } = shown;
   const streaming = streamed !== null;
   const segments = result.kind === "answer" ? segment(result.entry.answer, result.terms) : [];
-  const visible = streaming ? segments.slice(0, streamed) : segments;
+  const caretAt = streaming ? segments.findIndex((s) => s.word >= (streamed ?? 0)) : -1;
   const suggestionList =
     result.kind === "none" ? result.suggestions.map((s) => s.question) : strings.suggestions;
   const liveText =
-    streaming || typing
+    !announce || streaming || typing
       ? ""
       : result.kind === "answer"
         ? `${result.entry.answer} ${strings.citationsLabel}: ${result.entry.citations.map((c) => c.label).join(", ")}.`
@@ -184,7 +195,7 @@ export default function AskBox({ strings, entries }: Props) {
       ref={rootRef}
       id={ASK_BOX_ID}
       suppressHydrationWarning
-      className="group/ask mt-10 max-w-[48rem] rounded-window border border-linha-700 bg-rio-900 shadow-window"
+      className="group/ask w-full max-w-[48rem] rounded-window border border-linha-700 bg-rio-900 shadow-window"
     >
       <form
         role="search"
@@ -206,6 +217,7 @@ export default function AskBox({ strings, entries }: Props) {
             enterKeyHint="search"
             autoComplete="off"
             spellCheck={false}
+            maxLength={MAX_QUERY}
             value={query}
             placeholder={strings.placeholder}
             aria-describedby={hintId}
@@ -215,18 +227,8 @@ export default function AskBox({ strings, entries }: Props) {
             onFocus={takeOver}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onInputKey}
-            className="min-h-11 w-full min-w-0 rounded-control border border-controle-500 bg-rio-800 py-2 pr-12 pl-3 font-mono text-base text-papel-50 placeholder:text-papel-400 focus-visible:border-barro-400 [&::-webkit-search-cancel-button]:hidden"
+            className="min-h-11 w-full min-w-0 rounded-control border border-controle-500 bg-rio-800 py-2 pr-12 pl-3 font-mono text-base text-papel-50 placeholder:font-sans placeholder:text-papel-400 focus-visible:border-barro-400 [&::-webkit-search-cancel-button]:hidden"
           />
-          <span className="pointer-events-none absolute right-2 hidden items-center gap-2 [@media(pointer:fine)]:flex">
-            {query && !typing ? null : (
-              <kbd
-                aria-hidden="true"
-                className="inline-flex min-w-6 items-center justify-center rounded-control border border-linha-700 bg-rio-900 px-1.5 font-mono text-xs text-papel-400"
-              >
-                /
-              </kbd>
-            )}
-          </span>
           {query && !typing ? (
             <button
               type="button"
@@ -239,7 +241,14 @@ export default function AskBox({ strings, entries }: Props) {
             >
               <X aria-hidden="true" size={18} strokeWidth={1.75} />
             </button>
-          ) : null}
+          ) : (
+            <kbd
+              aria-hidden="true"
+              className="pointer-events-none absolute right-2 hidden min-w-6 items-center justify-center rounded-control border border-linha-700 bg-rio-900 px-1.5 font-mono text-xs text-papel-400 [@media(pointer:fine)]:inline-flex"
+            >
+              /
+            </kbd>
+          )}
         </div>
         <button
           type="submit"
@@ -249,9 +258,14 @@ export default function AskBox({ strings, entries }: Props) {
         </button>
       </form>
 
-      <div className="min-h-[13.5rem] px-4 pt-5 pb-4 sm:min-h-[12rem] sm:px-6">
-        <div id={answerId} aria-busy={streaming || typing}
-          className={"group-data-intro/ask:invisible " + (typing ? "invisible" : "")}
+      <div className="px-4 pt-5 pb-4 sm:px-6">
+        {/* Durante a intro a área recolhe: a caixa fica compacta (input + sugestões) e a
+            resposta abre de uma vez, já com a altura final (palavras ainda não chegadas
+            ocupam espaço invisíveis), então nada treme durante o streaming. */}
+        <div
+          id={answerId}
+          aria-busy={streaming || typing}
+          className={"mb-5 group-data-intro/ask:hidden " + (typing ? "hidden" : "")}
         >
           <p className="font-mono text-sm text-papel-400">
             <span className="sr-only">{strings.label}: </span>
@@ -260,18 +274,26 @@ export default function AskBox({ strings, entries }: Props) {
           {result.kind === "answer" ? (
             <>
               <p className="measure mt-2 text-md text-papel-50" aria-hidden={streaming || undefined}>
-                {visible.map((s, i) =>
-                  s.hit ? (
-                    <mark key={i} className="rounded-[2px] bg-marca-900 px-0.5 text-papel-50">
+                {segments.map((s, i) => {
+                  const pending = streaming && s.word >= (streamed ?? 0) ? "invisible" : "";
+                  // Caret onde a resposta está "chegando"; largura 0 para não reflowar o texto.
+                  const caret =
+                    streaming && i === caretAt ? (
+                      <span key={`c${i}`} aria-hidden="true" className="relative inline-block w-0 align-baseline">
+                        <span className="absolute -top-[0.95em] left-0.5 h-[1.1em] w-[0.5ch] animate-caret bg-barro-400" />
+                      </span>
+                    ) : null;
+                  const node = s.hit ? (
+                    <mark key={i} className={"rounded-[2px] bg-marca-900 px-0.5 text-papel-50 " + pending}>
                       {s.text}
                     </mark>
                   ) : (
-                    <span key={i}>{s.text}</span>
-                  ),
-                )}
-                {streaming ? (
-                  <span aria-hidden="true" className="ml-0.5 inline-block h-[1.1em] w-[0.5ch] translate-y-[0.15em] animate-caret bg-barro-400" />
-                ) : null}
+                    <span key={i} className={pending || undefined}>
+                      {s.text}
+                    </span>
+                  );
+                  return caret ? [caret, node] : node;
+                })}
               </p>
               <div
                 className={
@@ -304,7 +326,7 @@ export default function AskBox({ strings, entries }: Props) {
           role="group"
           aria-label={result.kind === "none" ? strings.noMatch : strings.label}
           onKeyDown={onSuggestionKey}
-          className="mt-5 flex flex-wrap gap-2"
+          className="flex flex-wrap gap-2"
         >
           {suggestionList.map((s) => (
             <button key={s} type="button" onClick={() => pick(s)} className={chip}>

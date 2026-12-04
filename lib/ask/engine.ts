@@ -3,7 +3,7 @@
  * palavras da pergunta com as keywords das respostas pré-escritas de content/site/{pt,en}.
  *
  * Arquivo único e sem imports de valor de propósito: os testes rodam direto no Node
- * (`node --test lib/ask/`), sem bundler nem runner extra.
+ * (`node --test lib/ask/*.test.mjs`), sem bundler nem runner extra.
  */
 import type { AskEntry } from "@/content/site/types";
 
@@ -103,9 +103,57 @@ function wordScore(q: string, w: string): number {
 const WEAK = new Set(
   (
     "experiencia experience trabalho trabalhou work worked works sistema sistemas system systems " +
-    "projeto projetos project projects usa usar use uses mexe"
+    "projeto projetos project projects usa usar use uses mexe " +
+    // Interrogativos que sobram das stopwords: "quanto ganha?" não pode virar "quanto tempo".
+    "quanto quantos quantas much many onde where quando when"
   ).split(" "),
 );
+
+/**
+ * Assuntos que o arquivo não responde de propósito (remuneração, dados pessoais). Se a
+ * pergunta toca neles, o motor diz "não achei" em vez de arriscar uma resposta vizinha.
+ */
+const OFF_LIMITS = new Set(
+  (
+    "salario salarios salarial salary salaries ganha ganhar ganho ganhos remuneracao pretensao " +
+    "wage wages compensation earn earns earning paid pay cobra cobrar idade age casado married " +
+    "religiao religion"
+  ).split(" "),
+);
+
+/** Pedido do endereço de um canal ("qual é o whatsapp?", "his email?") → entrada de contato. */
+const HANDLE = new Set(
+  "whatsapp zap wpp email mail telefone phone celular numero number linkedin github".split(" "),
+);
+const ADDRESS_CUE = new Set(
+  "qual quais what whats onde where passa manda send give share numero number telefone phone celular endereco address link".split(
+    " ",
+  ),
+);
+const ACTION_CUE = new Set(
+  "integrou integra integracao integracoes integrar integration integrations integrated api apis webhook chatbot bot".split(
+    " ",
+  ),
+);
+
+/** A pergunta pede o contato em si (e não fala de integração com o canal)? */
+function asksForHandle(text: string): boolean {
+  const words = text.split(" ");
+  const handle = words.some((w) => HANDLE.has(w));
+  const cue = words.some((w) => ADDRESS_CUE.has(w));
+  const action = words.some((w) => ACTION_CUE.has(w));
+  return handle && cue && !action;
+}
+
+/** Entrada de contato: a que tem "contato"/"contact" nas keywords. */
+const isContactEntry = (e: AskEntry) =>
+  e.keywords.some((k) => {
+    const n = normalize(k);
+    return n === "contato" || n === "contact";
+  });
+
+/** Teto da pergunta: o input tem maxLength e o motor corta também (texto colado gigante). */
+export const MAX_QUERY = 200;
 
 /** Tokens úteis da pergunta (sem stopwords). */
 export function queryTerms(query: string): string[] {
@@ -189,14 +237,21 @@ export type AskResult =
 /** Pontuação mínima para responder; abaixo disso, "não achei" honesto. */
 export const MIN_SCORE = 1.1;
 
-/** Todas as entradas com pontuação > 0, da melhor para a pior (empate: ordem do conteúdo). */
-export function rank(query: string, entries: AskEntry[]): AskMatch[] {
-  const q = concepts(query);
+type Concepts = ReturnType<typeof concepts>;
+
+function rankConcepts(q: Concepts, raw: string, entries: AskEntry[]): AskMatch[] {
+  const handle = asksForHandle(raw);
   return entries
-    .map((entry, i) => ({ entry, score: scoreEntry(q, entry), i }))
+    .map((entry, i) => ({ entry, score: scoreEntry(q, entry) + (handle && isContactEntry(entry) ? 3 : 0), i }))
     .filter((m) => m.score > 0)
     .sort((a, b) => b.score - a.score || a.i - b.i)
     .map(({ entry, score }) => ({ entry, score }));
+}
+
+/** Todas as entradas com pontuação > 0, da melhor para a pior (empate: ordem do conteúdo). */
+export function rank(query: string, entries: AskEntry[]): AskMatch[] {
+  const q = query.slice(0, MAX_QUERY);
+  return rankConcepts(concepts(q), normalize(q), entries);
 }
 
 /**
@@ -209,27 +264,38 @@ export function ask(
   defaults: string[] = [],
   max = 4,
 ): AskResult {
+  const q = query.slice(0, MAX_QUERY);
+  const raw = normalize(q);
+  const parsed = concepts(q);
   // Termos para o marca-texto: os da pergunta + sinônimos que ela acionou.
-  const terms = [...new Set(concepts(query).list.flatMap((c) => c.forms))];
-  const exact = entries.find((e) => normalize(e.question) === normalize(query));
+  const terms = [...new Set(parsed.list.flatMap((c) => c.forms))];
+  const exact = entries.find((e) => normalize(e.question) === raw);
   if (exact) return { kind: "answer", entry: exact, terms };
 
-  const ranked = rank(query, entries);
+  const offLimits = raw.split(" ").some((w) => OFF_LIMITS.has(w));
+  const ranked = rankConcepts(parsed, raw, entries);
   const top = ranked[0];
-  if (top && top.score >= MIN_SCORE) return { kind: "answer", entry: top.entry, terms };
+  if (!offLimits && top && top.score >= MIN_SCORE) return { kind: "answer", entry: top.entry, terms };
 
   const picked: AskEntry[] = [];
   const push = (e: AskEntry | undefined) => {
     if (e && !picked.includes(e) && picked.length < max) picked.push(e);
   };
-  ranked.forEach((m) => push(m.entry));
+  // Assunto fora do arquivo: sugere as perguntas padrão, não a "quase-resposta" vizinha.
+  if (!offLimits) ranked.forEach((m) => push(m.entry));
   defaults.forEach((d) => push(entries.find((e) => normalize(e.question) === normalize(d))));
   entries.forEach(push);
   return { kind: "none", suggestions: picked };
 }
 
-/** Pedaço de texto da resposta; `hit` = termo da pergunta (vira marca-texto). */
-export type Segment = { text: string; hit: boolean; space: boolean };
+/**
+ * Pedaço de texto da resposta. `hit` = termo da pergunta (vira marca-texto, sem a pontuação
+ * colada); `word` = índice da palavra a que o pedaço pertence (para o streaming por palavra).
+ */
+export type Segment = { text: string; hit: boolean; space: boolean; word: number };
+
+/** Total de palavras de uma lista de segmentos. */
+export const wordCount = (segs: Segment[]) => (segs.length ? segs[segs.length - 1]!.word + 1 : 0);
 
 /**
  * Quebra a resposta em palavras e espaços (para o "streaming" palavra a palavra) e marca as
@@ -237,18 +303,35 @@ export type Segment = { text: string; hit: boolean; space: boolean };
  */
 export function segment(answer: string, terms: string[]): Segment[] {
   const useful = terms.filter((t) => t.length >= 2);
-  return answer
-    .split(/(\s+)/)
-    .filter(Boolean)
-    .map((text) => {
-      if (/^\s+$/.test(text)) return { text, hit: false, space: true };
-      const core = normalize(text);
-      // Termos curtos ("ai", "ia") só por igualdade exata; os demais também por radical/typo.
-      const hit = useful.some(
-        (t) =>
-          core === t ||
-          core.split(" ").some((c) => c === t || (c.length >= 3 && t.length >= 3 && wordScore(t, c) > 0)),
-      );
-      return { text, hit, space: false };
-    });
+  const isHit = (piece: string) => {
+    const core = normalize(piece);
+    if (!core) return false;
+    // Termos curtos ("ai", "ia") só por igualdade exata; os demais também por radical/typo.
+    return useful.some(
+      (t) =>
+        core === t ||
+        core.split(" ").some((c) => c === t || (c.length >= 3 && t.length >= 3 && wordScore(t, c) > 0)),
+    );
+  };
+  const out: Segment[] = [];
+  let word = -1;
+  for (const text of answer.split(/(\s+)/)) {
+    if (!text) continue;
+    if (/^\s+$/.test(text)) {
+      out.push({ text, hit: false, space: true, word: Math.max(word, 0) });
+      continue;
+    }
+    word++;
+    // "(Django," → "(" + "Django" + ","; % e + ficam no miolo ("80%", "n+1").
+    const m = /^([^\p{L}\p{N}%+]*)([\s\S]*?)([^\p{L}\p{N}%+]*)$/u.exec(text);
+    const [, pre = "", core = "", post = ""] = m ?? [];
+    if (!core) {
+      out.push({ text, hit: false, space: false, word });
+      continue;
+    }
+    if (pre) out.push({ text: pre, hit: false, space: false, word });
+    out.push({ text: core, hit: isHit(core), space: false, word });
+    if (post) out.push({ text: post, hit: false, space: false, word });
+  }
+  return out;
 }

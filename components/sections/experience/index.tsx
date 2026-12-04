@@ -51,17 +51,19 @@ function Details({ entry, ui, s }: { entry: ExperienceEntry; ui: UiStrings; s: L
 
       {/* Slot de números públicos: só renderiza com fonte; rótulos já dizem que o dado é da empresa. */}
       {metrics.length ? (
-        <ul aria-label={s.metricsLabel(entry.company)} className="mt-6 space-y-1.5 border-l border-linha-700 pl-4">
+        <ul aria-label={s.metricsLabel(entry.company)} className="mt-6 space-y-3 border-l border-linha-700 pl-4">
           {metrics.map((m) => (
             <li key={`${m.value}-${m.label}`} className="text-sm text-papel-400">
               <span className="font-medium text-papel-50 tabular-nums">{m.value}</span> {m.label}{" "}
               <span className="whitespace-nowrap">
                 (
+                {/* Alvo de toque ≈34px (texto 22px + ::after 6px acima/abaixo), sem mexer no layout;
+                    space-y-3 entre as linhas evita que alvos vizinhos se sobreponham. */}
                 <LinkOut
                   href={m.sourceUrl}
                   newTabLabel={ui.opensNewTab}
                   aria-label={`${s.source}: ${m.value} ${m.label} ${ui.opensNewTab}`}
-                  className="text-papel-300"
+                  className="relative text-papel-300 after:absolute after:-inset-x-1.5 after:-inset-y-1.5 after:content-['']"
                 >
                   {s.source}
                 </LinkOut>

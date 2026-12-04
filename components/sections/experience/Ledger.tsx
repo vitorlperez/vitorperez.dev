@@ -30,6 +30,12 @@ const VISIBLE_TECH = 12;
 const ROW_PREFIX = "experiencia-";
 /** Duração do token `ui` (§3), para reposicionar a linha depois do recolhimento animado. */
 const UI_MS = 240;
+/** Espera inicial pelo fim da rolagem da citação (ex.: rolagem instantânea, que já terminou). */
+const SETTLE_MS = 900;
+/** Folga (px) além do ponto de parada esperado antes de corrigir. */
+const SETTLE_SLACK = 48;
+/** Sem eventos de scroll por este tempo = rolagem parada (fallback do `scrollend`). */
+const IDLE_MS = 200;
 
 export type LedgerRow = {
   id: string;
@@ -63,6 +69,9 @@ function rankTech(rows: LedgerRow[]): string[] {
   return order.sort((a, b) => count.get(b)! - count.get(a)! || order.indexOf(a) - order.indexOf(b));
 }
 
+/** Cor do texto numa linha esmaecida pelo filtro: papel-400 mantém AA; fora do filtro, a cor normal. */
+const tone = (dim: boolean, normal: string) => (dim ? "text-papel-400" : normal);
+
 const reducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -92,9 +101,81 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
     );
   }, []);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const settleCancel = useRef<(() => void) | null>(null);
 
-  // Citação do hero ou link direto para #experiencia-<id> abre aquela empresa.
+  /**
+   * Citação/âncora: a rolagem suave calcula o destino no início, e seções acima podem mudar de
+   * altura no caminho (demo trocando fallback → app). Depois que a rolagem termina (scrollend,
+   * ou rolagem ociosa por IDLE_MS), confere onde a linha parou e corrige: 1ª vez suave, 2ª "instant"
+   * ("auto" herdaria o scroll-behavior: smooth do <html>).
+   * Qualquer gesto da pessoa durante a espera cancela, para nunca puxar a página de volta.
+   */
+  const settle = useCallback((id: string) => {
+    settleCancel.current?.();
+    const ctl = new AbortController();
+    let fallback = 0;
+    let done = false;
+    const cancel = () => {
+      done = true;
+      window.clearTimeout(fallback);
+      ctl.abort();
+      if (settleCancel.current === cancel) settleCancel.current = null;
+    };
+    settleCancel.current = cancel;
+    for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) {
+      window.addEventListener(ev, cancel, { once: true, passive: true, signal: ctl.signal });
+    }
+
+    const afterScroll = (fn: () => void) => {
+      const go = () => {
+        window.clearTimeout(fallback);
+        window.removeEventListener("scrollend", onEnd);
+        window.removeEventListener("scroll", onScroll);
+        requestAnimationFrame(() => requestAnimationFrame(() => !done && fn()));
+      };
+      // Só o fim da rolagem da página conta; o de uma caixa interna (chips, demo) não.
+      const onEnd = (e: Event) => {
+        if (e.target === document || e.target === document.documentElement) go();
+      };
+      // Sem scrollend (Safari antigo): considera terminado após IDLE_MS sem eventos de scroll.
+      const onScroll = () => {
+        window.clearTimeout(fallback);
+        fallback = window.setTimeout(go, IDLE_MS);
+      };
+      window.addEventListener("scrollend", onEnd, { signal: ctl.signal });
+      window.addEventListener("scroll", onScroll, { passive: true, signal: ctl.signal });
+      fallback = window.setTimeout(go, SETTLE_MS);
+    };
+
+    const check = (pass: number) => {
+      const el = rowRefs.current.get(id);
+      if (!el) return cancel();
+      const top = el.getBoundingClientRect().top;
+      // Onde a linha deveria parar: scroll-margin da linha + scroll-padding do <html> (barra mobile).
+      const expected =
+        (parseFloat(getComputedStyle(el).scrollMarginTop) || 0) +
+        (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
+      const root = document.documentElement;
+      const atBottom = window.innerHeight + window.scrollY >= root.scrollHeight - 2;
+      if (top >= 0 && (top <= expected + SETTLE_SLACK || atBottom)) return cancel();
+      el.scrollIntoView({ block: "start", behavior: pass === 0 && !reducedMotion() ? "smooth" : "instant" });
+      if (pass >= 1) return cancel();
+      afterScroll(() => check(pass + 1));
+    };
+
+    afterScroll(() => check(0));
+  }, []);
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      settleCancel.current?.();
+    },
+    [],
+  );
+
+  // Citação do hero ou link direto para #experiencia-<id> abre aquela empresa e garante que
+  // ela termine visível no topo (ver `settle`).
   useEffect(() => {
     const ids = new Set(rows.map((r) => r.id));
     const sync = () => {
@@ -104,11 +185,12 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
       if (!ids.has(rowId)) return;
       setOpen(rowId);
       setDemo((d) => (d === rowId ? d : null));
+      settle(rowId);
     };
     sync();
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
-  }, [rows]);
+  }, [rows, settle]);
 
   function toggleRow(id: string) {
     if (open === id) {
@@ -203,20 +285,18 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                 if (el) rowRefs.current.set(r.id, el);
                 else rowRefs.current.delete(r.id);
               }}
-              className="scroll-mt-20 border-b border-linha-700 py-6 md:grid md:grid-cols-[9rem_minmax(0,1fr)] md:gap-x-8 md:py-8"
+              className="scroll-mt-6 border-b lg:scroll-mt-20 border-linha-700 py-6 md:grid md:grid-cols-[9rem_minmax(0,1fr)] md:gap-x-8 md:py-8"
             >
-              <div
-                className={cx(
-                  "transition-opacity duration-(--duration-micro) ease-standard md:pt-3",
-                  dim && "opacity-60",
-                )}
-              >
-                <p className="text-sm text-papel-300 tabular-nums">{r.period}</p>
+              {/* Esmaecer = texto todo em papel-400 (5,56:1 sobre rio-950, AA), sem opacity. */}
+              <div className="md:pt-3">
+                <p className={cx("text-sm tabular-nums transition-colors duration-(--duration-micro)", tone(dim, "text-papel-300"))}>
+                  {r.period}
+                </p>
                 {r.location ? <p className="mt-0.5 text-sm text-papel-400">{r.location}</p> : null}
               </div>
 
               <div className="mt-2 min-w-0 md:mt-0">
-                <div className={cx("transition-opacity duration-(--duration-micro) ease-standard", dim && "opacity-60")}>
+                <div>
                   <h3 className="text-xl font-semibold">
                     <button
                       type="button"
@@ -230,15 +310,15 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                           <>
                             <span
                               aria-hidden="true"
-                              className="inline-flex h-6 text-papel-50 [&>svg]:h-full [&>svg]:w-auto"
+                              className={cx("inline-flex h-6 transition-colors duration-(--duration-micro) [&>svg]:h-full [&>svg]:w-auto", tone(dim, "text-papel-50"))}
                               dangerouslySetInnerHTML={{ __html: r.logoSvg }}
                             />
                             <span className="sr-only">{r.company}</span>
                           </>
                         ) : (
-                          <span className="tracking-tight text-papel-50 [font-stretch:88%]">{r.company}</span>
+                          <span className={cx("tracking-tight transition-colors duration-(--duration-micro) [font-stretch:88%]", tone(dim, "text-papel-50"))}>{r.company}</span>
                         )}
-                        <span className="mt-1 text-base font-normal text-papel-300">{r.role}</span>
+                        <span className={cx("mt-1 text-base font-normal transition-colors duration-(--duration-micro)", tone(dim, "text-papel-300"))}>{r.role}</span>
                       </span>
                       <ChevronDown
                         aria-hidden="true"
@@ -252,7 +332,9 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                   </h3>
                   {dim ? <p className="sr-only">{s.notUsed(tech!)}</p> : null}
 
-                  <p className="measure mt-3 text-base text-papel-300">{r.summary}</p>
+                  <p className={cx("measure mt-3 text-base transition-colors duration-(--duration-micro)", tone(dim, "text-papel-300"))}>
+                    {r.summary}
+                  </p>
 
                   <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Stack">
                     {r.stack.map((t) => (

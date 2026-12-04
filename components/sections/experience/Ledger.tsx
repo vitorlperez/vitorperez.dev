@@ -97,6 +97,8 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
   const [instant, setInstant] = useState(false);
   const moreRef = useRef<HTMLButtonElement>(null);
   const focusMore = useRef(false);
+  const revealId = useRef<string | null>(null);
+  const revealTimer = useRef<number | undefined>(undefined);
 
   /** Depois do recolhimento de uma linha acima, a linha aberta pode ter subido para fora da tela. */
   const keepInView = useCallback((id: string) => {
@@ -182,6 +184,7 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
     () => () => {
       window.clearTimeout(timer.current);
       window.clearTimeout(closeTimer.current);
+      window.clearTimeout(revealTimer.current);
       settleCancel.current?.();
     },
     [],
@@ -260,13 +263,34 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
     keepInView(id);
   }
 
+  /**
+   * "Ver na prática": com o painel já expandido, leva o topo da demo à tela e passa o foco para o
+   * contêiner (tabIndex -1). Chamado no transitionend da demo, ou pelo fallback de tempo; o que
+   * vier primeiro consome `revealId`, o outro não faz nada.
+   */
+  const revealDemo = useCallback((id: string) => {
+    if (revealId.current !== id) return;
+    revealId.current = null;
+    window.clearTimeout(revealTimer.current);
+    const el = document.getElementById(`${ROW_PREFIX}${id}-demo`);
+    if (!el) return;
+    el.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
+    el.focus({ preventScroll: true });
+  }, []);
+
   function toggleDemo(id: string) {
     retireDemo(demo);
     if (demo === id) {
+      revealId.current = null;
+      window.clearTimeout(revealTimer.current);
       setDemo(null);
       return;
     }
-    if (open !== id) keepInView(id);
+    // O reveal substitui o keepInView: ele já leva a demo (dentro da linha) para o topo.
+    window.clearTimeout(timer.current);
+    revealId.current = id;
+    window.clearTimeout(revealTimer.current);
+    revealTimer.current = window.setTimeout(() => revealDemo(id), reducedMotion() ? 0 : UI_MS + 80);
     setOpen(id);
     setDemo(id);
   }
@@ -462,12 +486,14 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                     <div
                       id={demoId}
                       inert={!demoOpen}
+                      tabIndex={-1}
                       onTransitionEnd={(e) => {
-                        if (e.target !== e.currentTarget || e.propertyName !== "grid-template-rows" || demoOpen) return;
+                        if (e.target !== e.currentTarget || e.propertyName !== "grid-template-rows") return;
+                        if (demoOpen) return revealDemo(r.id);
                         setClosingDemo((c) => (c === r.id ? null : c));
                       }}
                       className={cx(
-                        "grid min-w-0",
+                        "grid min-w-0 scroll-mt-6 outline-none lg:scroll-mt-20",
                         instant ? "transition-none" : "transition-[grid-template-rows] duration-(--duration-ui) ease-out-expo",
                         demoOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
                       )}

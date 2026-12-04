@@ -22,33 +22,38 @@ const codeBlock =
 /**
  * "Reproduza o meu setup" (E10f). Server Component: passos e skills em ledger, prompt literal num
  * <details> com pré-visualização. A única ilha de JS é o CopyButton (o mesmo chunk do Contato, +0 B).
+ * V5: mora no modal "Reproduzir meu setup" (`inDialog`): o título é o do <dialog> e as linhas não
+ * têm o reveal X1 (o modal já tem a própria entrada).
  */
 export function WorkflowSetup({
   setup,
   skills,
   herdrLinks,
   ui,
+  inDialog = false,
 }: {
   setup: NonNullable<Workflow["setup"]>;
   skills?: Workflow["skills"];
   herdrLinks: LinkItem[];
   ui: ReturnType<typeof getUiStrings>;
+  inDialog?: boolean;
 }) {
   const { prompt } = setup;
   const lines = prompt.text.split("\n");
   const preview = lines.slice(0, PREVIEW_LINES).join("\n");
   // Repo do harness + o Herdr oficial (herdr.dev), sem repetir o mesmo href.
   const links = [setup.repo, ...herdrLinks.filter((l) => l.href !== setup.repo.href)];
+  const reveal = (i: number) => (inDialog ? {} : row(i));
 
   return (
-    <div className="mt-14">
-      <RuleHeading id="fluxo-setup">{setup.title}</RuleHeading>
-      <p className="measure mt-4 text-base text-papel-300">{setup.lead}</p>
+    <div className={inDialog ? undefined : "mt-14"}>
+      {inDialog ? null : <RuleHeading id="fluxo-setup">{setup.title}</RuleHeading>}
+      <p className={cx("measure text-base text-papel-300", !inDialog && "mt-4")}>{setup.lead}</p>
 
       {/* Sequência real (instalar → clonar → conferir → usar): o número vem do próprio rótulo. */}
       <ol className="mt-6 border-b border-linha-700">
         {setup.steps.map((s, i) => (
-          <li key={s.label} {...row(i)} className="min-w-0 border-t border-linha-700 py-4">
+          <li key={s.label} {...reveal(i)} className="min-w-0 border-t border-linha-700 py-4">
             <p id={`fluxo-setup-passo-${i + 1}`} className="font-medium text-papel-50">
               {s.label}
             </p>
@@ -71,7 +76,7 @@ export function WorkflowSetup({
           {skills.map((sk, i) => (
             <div
               key={sk.name}
-              {...row(i)}
+              {...reveal(i)}
               className="border-t border-linha-700 py-4 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-x-8"
             >
               {/* Nome de skill é identificador de máquina: mono permitido (§2.2). */}

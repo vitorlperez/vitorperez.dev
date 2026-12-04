@@ -5,6 +5,8 @@ import type { ArquivioDemoData } from "@/content/demos/arquivio/types";
 type Props = {
   strings: SiteDict["arquivio"]["architecture"];
   nodes: ArquivioDemoData["architecture"]["nodes"];
+  /** Dentro do Disclosure "Como o Arquivio funciona" o título repetiria o rótulo: só para leitor de tela. */
+  titleHidden?: boolean;
 };
 
 /**
@@ -41,18 +43,18 @@ function Connector() {
  * tempo depois do reveal (`data-reveal="block"` do wrapper). Sem JS ou com reduced-motion, o fio e
  * o pacote nem existem e as setas ficam inteiras.
  */
-export default function ArchitectureDiagram({ strings, nodes }: Props) {
+export default function ArchitectureDiagram({ strings, nodes, titleHidden = false }: Props) {
   return (
     <figure aria-labelledby="arquivio-arq-titulo" aria-describedby="arquivio-arq-alt" className="w-full max-w-demo">
       <figcaption>
-        <h3 id="arquivio-arq-titulo" className="text-xl font-semibold text-papel-50">
+        <h3 id="arquivio-arq-titulo" className={titleHidden ? "sr-only" : "text-xl font-semibold text-papel-50"}>
           {strings.title}
         </h3>
         <p id="arquivio-arq-alt" className="sr-only">
           {strings.alt}
         </p>
       </figcaption>
-      <div data-reveal="block" style={{ "--count": nodes.length } as CSSProperties} className="arq relative mt-6 max-w-column">
+      <div data-reveal="block" style={{ "--count": nodes.length } as CSSProperties} className={`arq relative max-w-column ${titleHidden ? "mt-2" : "mt-6"}`}>
         <span aria-hidden="true" className="arq-wire" />
         <span aria-hidden="true" className="arq-packet" />
         <ol className="flex flex-col gap-1.5">

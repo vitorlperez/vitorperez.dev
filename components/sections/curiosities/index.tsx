@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { cx } from "@/components/ui/cx";
+import { Disclosure } from "@/components/ui/Disclosure";
 import type { CuriosityStepId, SectionProps } from "@/content/site/types";
 import { getUiStrings } from "@/lib/i18n/ui";
 import { LinkP2 } from "./LinkP2";
@@ -8,6 +9,9 @@ import { LinkP2 } from "./LinkP2";
  * Curiosidades (direcao-ia-curiosidades.md §4, esteira E10c). Server component, 0 KB de JS:
  * pipeline do canal (sequência real, por isso numerado), nota de custo em <table>, o que os dados
  * ensinaram em ledger e o link do canal. Sem embed, thumbnail ou mídia do YouTube.
+ * V5 (direcao-v2 §3.2): à vista, os 6 nomes de etapa, a linha do custo e os 4 números; o detalhe
+ * de cada etapa, a tabela com a nota e o contexto dos números ficam em Disclosures (abrem sem JS).
+ * Sem o `more` no dicionário, o bloco correspondente fica à vista como antes.
  */
 
 const row = (i: number) => ({ "data-reveal": "row", style: { "--i": i } as CSSProperties });
@@ -54,6 +58,43 @@ export default async function CuriositiesSection({ dict, lang }: SectionProps) {
   const { pipeline, cost, facts, channel, personal, ...c } = dict.curiosities;
   const ui = getUiStrings(lang);
 
+  // Tabela + nota: à vista ou dentro de "Ver a conta" (§3.2).
+  const costTable = (
+    <>
+      <table className="mt-4 w-full border-collapse text-base">
+        <caption className="sr-only">{cost.caption}</caption>
+        <tbody>
+          {cost.lines.map((l) => (
+            <tr
+              key={l.label}
+              data-cost={l.step}
+              className={cx("border-t border-linha-700 transition-colors", micro)}
+            >
+              <th scope="row" className="py-2.5 pr-3 pl-2 text-left align-top font-normal text-papel-300">
+                {l.label}
+                {l.tech ? <span data-tech="" className={cx("block font-mono text-xs text-papel-400 transition-colors", micro)}>{l.tech}</span> : null}
+              </th>
+              <td className="py-2.5 pr-2 text-right align-top whitespace-nowrap text-papel-50 tabular-nums">
+                {l.value}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr className="border-t border-controle-500">
+            <th scope="row" className="pt-3 pr-3 pl-2 text-left font-medium text-papel-50">
+              {cost.total.label}
+            </th>
+            <td className="pt-3 pr-2 text-right text-lg font-semibold whitespace-nowrap text-papel-50 tabular-nums">
+              {cost.total.value}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+      <p className="mt-3 pl-2 text-sm text-papel-400">{cost.note}</p>
+    </>
+  );
+
   return (
     <section id="curiosidades" aria-labelledby="curiosidades-titulo" className="section-y">
       <div className="max-w-column">
@@ -95,10 +136,24 @@ export default async function CuriositiesSection({ dict, lang }: SectionProps) {
                   <span className="sr-only">{i + 1}. </span>
                   {s.label}
                 </p>
-                <p className="measure mt-1 text-base text-papel-300">{s.detail}</p>
+                {pipeline.more ? null : <p className="measure mt-1 text-base text-papel-300">{s.detail}</p>}
               </li>
             ))}
           </ol>
+          {pipeline.more ? (
+            <Disclosure summary={pipeline.more.label} className="mt-6">
+              <ol className="measure space-y-3 text-base">
+                {pipeline.steps.map((s, i) => (
+                  <li key={s.id}>
+                    <p className="font-medium text-papel-50">
+                      {i + 1}. {s.label}
+                    </p>
+                    <p className="mt-0.5 text-papel-300">{s.detail}</p>
+                  </li>
+                ))}
+              </ol>
+            </Disclosure>
+          ) : null}
         </div>
 
         <div className="min-w-0 lg:sticky lg:top-12 lg:self-start">
@@ -106,37 +161,13 @@ export default async function CuriositiesSection({ dict, lang }: SectionProps) {
             <h3 className={h3}>
               {cost.title}
             </h3>
-            <table className="mt-4 w-full border-collapse text-base">
-              <caption className="sr-only">{cost.caption}</caption>
-              <tbody>
-                {cost.lines.map((l) => (
-                  <tr
-                    key={l.label}
-                    data-cost={l.step}
-                    className={cx("border-t border-linha-700 transition-colors", micro)}
-                  >
-                    <th scope="row" className="py-2.5 pr-3 pl-2 text-left align-top font-normal text-papel-300">
-                      {l.label}
-                      {l.tech ? <span data-tech="" className={cx("block font-mono text-xs text-papel-400 transition-colors", micro)}>{l.tech}</span> : null}
-                    </th>
-                    <td className="py-2.5 pr-2 text-right align-top whitespace-nowrap text-papel-50 tabular-nums">
-                      {l.value}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr className="border-t border-controle-500">
-                  <th scope="row" className="pt-3 pr-3 pl-2 text-left font-medium text-papel-50">
-                    {cost.total.label}
-                  </th>
-                  <td className="pt-3 pr-2 text-right text-lg font-semibold whitespace-nowrap text-papel-50 tabular-nums">
-                    {cost.total.value}
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
-            <p className="mt-3 pl-2 text-sm text-papel-400">{cost.note}</p>
+            {cost.more ? (
+              <Disclosure summary={cost.more.label} className="mt-3" contentClassName="mt-1">
+                {costTable}
+              </Disclosure>
+            ) : (
+              costTable
+            )}
           </div>
         </div>
       </div>
@@ -155,11 +186,29 @@ export default async function CuriositiesSection({ dict, lang }: SectionProps) {
               </span>
               <p className="mt-1 text-papel-300 sm:mt-0">
                 {f.label}
-                {f.asOf ? <span className="block text-sm text-papel-400 tabular-nums">{f.asOf}</span> : null}
+                {f.asOf && !facts.more ? <span className="block text-sm text-papel-400 tabular-nums">{f.asOf}</span> : null}
               </p>
             </li>
           ))}
         </ul>
+        {facts.more ? (
+          // "Ver contexto": as datas dos números + retenção, CTR antes/depois e a frase de medição.
+          <Disclosure summary={facts.more.label} className="mt-4">
+            <div className="measure space-y-2 text-base text-papel-300">
+              {facts.items
+                .filter((f) => f.asOf)
+                .map((f) => (
+                  <p key={f.label}>
+                    <span className="text-papel-50 tabular-nums">{f.value}</span> {f.label}{" "}
+                    <span className="text-papel-400 tabular-nums">({f.asOf})</span>
+                  </p>
+                ))}
+              {facts.more.body?.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+          </Disclosure>
+        ) : null}
 
         <p className="measure mt-10 text-base text-papel-300">{channel.closing}</p>
         {/* P2 (não é CTA ocre: o único CTA ocre grande fica no Contato). */}

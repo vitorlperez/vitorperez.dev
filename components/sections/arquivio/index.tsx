@@ -3,6 +3,7 @@ import { ArquivioCaption, ArquivioReplica } from "@/components/demos/arquivio/Ar
 import ArchitectureDiagram from "./ArchitectureDiagram";
 import type { CSSProperties } from "react";
 import { Chip } from "@/components/ui/Chip";
+import { Disclosure } from "@/components/ui/Disclosure";
 import { LinkOut } from "@/components/ui/LinkOut";
 import demoEn from "@/content/demos/arquivio/en";
 import demoPt from "@/content/demos/arquivio/pt";
@@ -12,11 +13,22 @@ import { getUiStrings } from "@/lib/i18n/ui";
 /**
  * Arquivio, destaque principal (direcao.md §5.2, esteira E5). Server component: texto, stack,
  * link do repo e diagrama vão como HTML; só a demo é ilha cliente, carregada perto da viewport.
+ * V5 (direcao-v2 §3.2): à vista, título, linha-guia, 1 frase, 5 chips + "+N" e o link; os 2
+ * parágrafos, as demais tecnologias e o diagrama A2 ficam em "Como o Arquivio funciona"
+ * (Disclosure, abre sem JS). O pôster e a demo são da V7.
  */
+
+/** Chips de stack à vista (§3.2: 5 + "+N"). */
+const STACK_SHOWN = 5;
+
 export default async function ArquivioSection({ dict, lang }: SectionProps) {
   const { arquivio } = dict;
   const demo = lang === "pt" ? demoPt : demoEn;
   const ui = getUiStrings(lang);
+  const { more } = arquivio;
+  // Sem o `more`, tudo fica à vista como antes (nada some).
+  const shown = more ? arquivio.stack.slice(0, STACK_SHOWN) : arquivio.stack;
+  const rest = arquivio.stack.slice(shown.length);
 
   return (
     <section id="arquivio" aria-labelledby="arquivio-titulo" className="section-y">
@@ -38,11 +50,18 @@ export default async function ArquivioSection({ dict, lang }: SectionProps) {
           ))}
         </div>
         <ul data-reveal="rise" className="mt-6 flex flex-wrap gap-2">
-          {arquivio.stack.map((s, i) => (
+          {shown.map((s, i) => (
             <li key={s} style={{ "--i": i } as CSSProperties}>
               <Chip>{s}</Chip>
             </li>
           ))}
+          {rest.length ? (
+            // A lista completa está em "Como o Arquivio funciona"; aqui só a contagem.
+            <li style={{ "--i": shown.length } as CSSProperties} className="inline-flex items-center px-1 text-sm text-papel-400 tabular-nums">
+              <span aria-hidden="true">+{rest.length}</span>
+              <span className="sr-only">{rest.join(", ")}</span>
+            </li>
+          ) : null}
         </ul>
         {arquivio.links.length ? (
           <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
@@ -54,6 +73,27 @@ export default async function ArquivioSection({ dict, lang }: SectionProps) {
               </li>
             ))}
           </ul>
+        ) : null}
+        {more ? (
+          <Disclosure summary={more.label} className="mt-4">
+            <div className="measure space-y-4 text-base text-papel-300">
+              {more.body?.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+            {rest.length ? (
+              <ul className="mt-6 flex flex-wrap gap-2">
+                {arquivio.stack.map((s) => (
+                  <li key={s}>
+                    <Chip>{s}</Chip>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <div className="mt-8 pb-2">
+              <ArchitectureDiagram strings={arquivio.architecture} nodes={demo.architecture.nodes} titleHidden />
+            </div>
+          </Disclosure>
         ) : null}
       </div>
 
@@ -68,9 +108,11 @@ export default async function ArquivioSection({ dict, lang }: SectionProps) {
         />
       </div>
 
-      <div className="mt-16">
-        <ArchitectureDiagram strings={arquivio.architecture} nodes={demo.architecture.nodes} />
-      </div>
+      {more ? null : (
+        <div className="mt-16">
+          <ArchitectureDiagram strings={arquivio.architecture} nodes={demo.architecture.nodes} />
+        </div>
+      )}
     </section>
   );
 }

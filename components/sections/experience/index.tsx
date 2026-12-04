@@ -1,7 +1,8 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join, sep } from "node:path";
+import { BrandLogo } from "@/components/demo-kit/DemoFrame";
+import { Disclosure } from "@/components/ui/Disclosure";
 import { LinkOut } from "@/components/ui/LinkOut";
 import type { ExperienceEntry, SectionProps } from "@/content/site/types";
+import { brandForExperience } from "@/lib/brands";
 import type { Lang } from "@/lib/i18n/config";
 import { getUiStrings, type UiStrings } from "@/lib/i18n/ui";
 import { countable } from "./countable";
@@ -9,34 +10,14 @@ import Ledger, { type LedgerRow } from "./Ledger";
 import { getLedgerStrings, type LedgerStrings } from "./strings";
 
 /**
- * Experiência (direcao.md §5.3, esteira E6). Server component: período, empresa, destaques,
- * números públicos e links saem como HTML; a ilha `Ledger` só cuida de abrir/fechar, do
- * filtro por tecnologia e de montar a demo da empresa.
+ * Experiência (direcao.md §5.3, esteira E6; direcao-v2 §1.3 e §3.2, esteira V5). Server component:
+ * período, logo, cargo, resumo e chips saem como HTML; "Ver detalhes" é um Disclosure nativo por
+ * linha (destaques, números com fonte e links; abre sem JS). A ilha `Ledger` só cuida do filtro por
+ * tecnologia, de abrir a linha citada e de montar a demo da empresa ("Ver na prática").
  */
 
-const PUBLIC = join(process.cwd(), "public");
-
-/** Só caminhos simples de SVG dentro de /media (sem "..", aspas ou parênteses que quebrem o url()). */
-const LOGO_SRC = /^\/media\/[\w/-]+\.svg$/;
-/** Proporção padrão de um wordmark quando o SVG não declara viewBox nem width/height. */
-const DEFAULT_RATIO = 4;
-
-/**
- * Logo monocromático (arquivo próprio em public/, E11). Nada do SVG vai para o HTML: o arquivo é
- * servido como imagem e pintado com currentColor via mask-image no Ledger. Do arquivo só se lê
- * a proporção (viewBox ou width/height), no build. Sem arquivo → nome da empresa em texto.
- */
-function logoInfo(src: string | undefined): LedgerRow["logo"] {
-  if (!src || !LOGO_SRC.test(src)) return null;
-  const file = join(PUBLIC, src);
-  if (!file.startsWith(PUBLIC + sep) || !existsSync(file)) return null;
-  const head = readFileSync(file, "utf8").slice(0, 4096);
-  const vb = head.match(/viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i);
-  const w = Number(vb?.[1] ?? head.match(/\bwidth\s*=\s*["']([\d.]+)/i)?.[1]);
-  const h = Number(vb?.[2] ?? head.match(/\bheight\s*=\s*["']([\d.]+)/i)?.[1]);
-  const ratio = w > 0 && h > 0 ? w / h : DEFAULT_RATIO;
-  return { src, ratio: Math.round(ratio * 1000) / 1000 };
-}
+/** Altura do logo na linha (§1.4): 24px, sem passar de metade do arquivo exportado (Wasion: 23px). */
+const LOGO_H = 24;
 
 /**
  * Valor de uma métrica. O 1º número de cada empresa conta de 0 até ele (X3), se `countable` aceitar
@@ -63,10 +44,26 @@ function MetricValue({ value, lang, count }: { value: string; lang: Lang; count:
   );
 }
 
-function Details({ entry, ui, s, lang }: { entry: ExperienceEntry; ui: UiStrings; s: LedgerStrings; lang: Lang }) {
+function Details({
+  entry,
+  ui,
+  s,
+  lang,
+  note,
+}: {
+  entry: ExperienceEntry;
+  ui: UiStrings;
+  s: LedgerStrings;
+  lang: Lang;
+  /** experience.more.body: a nota sobre a origem dos números, junto deles. */
+  note?: string[];
+}) {
   const metrics = entry.metrics?.filter((m) => m.sourceUrl) ?? [];
+  const restStack = entry.stack.slice(s.rowTech);
   return (
     <>
+      {/* Local fora da vista (§3.2 lista só período, logo, cargo, resumo e chips na linha). */}
+      {entry.location ? <p className="mb-4 text-sm text-papel-400">{entry.location}</p> : null}
       {entry.highlights.length ? (
         <>
           <h4 className="sr-only">{s.highlightsLabel}</h4>
@@ -105,6 +102,27 @@ function Details({ entry, ui, s, lang }: { entry: ExperienceEntry; ui: UiStrings
           ))}
         </ul>
       ) : null}
+      {metrics.length && note?.length ? (
+        <div className="mt-3 space-y-1 pl-4 text-sm text-papel-400">
+          {note.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </div>
+      ) : null}
+
+      {/* As tecnologias além das 5 da linha ("+N"): a lista completa fica legível aqui. */}
+      {restStack.length ? (
+        <div className="mt-6">
+          <p className="text-sm text-papel-400">{s.moreTech(restStack.length)}</p>
+          <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={s.moreTech(restStack.length)}>
+            {restStack.map((t) => (
+              <li key={t} className="rounded-control border border-linha-700 px-2 py-0.5 text-sm text-papel-400">
+                {t}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       {entry.links?.length ? (
         <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
@@ -126,18 +144,42 @@ export default async function ExperienceSection({ dict, lang }: SectionProps) {
   const ui = getUiStrings(lang);
   const s = getLedgerStrings(lang);
 
-  const rows: LedgerRow[] = experience.entries.map((e) => ({
-    id: e.id,
-    company: e.company,
-    role: e.role,
-    period: e.period,
-    location: e.location,
-    summary: e.summary,
-    stack: e.stack,
-    demo: e.demo,
-    logo: logoInfo(e.logo?.src),
-    details: <Details entry={e} ui={ui} s={s} lang={lang} />,
-  }));
+  const label = experience.more?.label;
+
+  const rows: LedgerRow[] = experience.entries.map((e) => {
+    const brand = brandForExperience(e.id);
+    const details = <Details entry={e} ui={ui} s={s} lang={lang} note={experience.more?.body} />;
+    return {
+      id: e.id,
+      brand: brand?.id,
+      company: e.company,
+      role: e.role,
+      period: e.period,
+      summary: e.summary,
+      stack: e.stack,
+      demo: e.demo,
+      // Logo de lib/brands.ts (V2): "image" com as cores do arquivo, "mask" pintado com bg-brand.
+      logo: brand ? (
+        <BrandLogo asset={brand.logo} height={Math.min(LOGO_H, Math.floor(brand.logo.h / 2))} className="max-w-full" />
+      ) : null,
+      // Sem rótulo no dicionário, os detalhes ficam à vista (nada some).
+      details: label ? (
+        <Disclosure
+          id={`experiencia-${e.id}-detalhes`}
+          summary={label}
+          // data-instant: a linha citada abre sem animar, para a rolagem medir a altura final.
+          // overflow-clip-margin: o anel de foco dos links não é cortado pelo clip da altura animada.
+          className="mt-4 [&::details-content]:[overflow-clip-margin:0.5rem] data-instant:[&::details-content]:transition-none!"
+          summaryClassName="-mx-2 px-2 hover:bg-brand-wash focus-visible:bg-brand-wash"
+          contentClassName="pt-2 pb-2"
+        >
+          {details}
+        </Disclosure>
+      ) : (
+        <div className="mt-6">{details}</div>
+      ),
+    };
+  });
 
   return (
     <section id="experiencia" aria-labelledby="experiencia-titulo" className="section-y">

@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
 import { FILTER_EVENT } from "@/components/motion/runtime";
 import {
   useCallback,
@@ -11,24 +10,27 @@ import {
   type ComponentType,
   type CSSProperties,
   type ReactNode,
+  Fragment,
 } from "react";
 import { flushSync } from "react-dom";
 import AllstacksDemo from "@/components/demos/allstacks";
 import CloudiabotDemo from "@/components/demos/cloudiabot";
 import EstocaDemo from "@/components/demos/estoca";
 import { ASK_CITE_EVENT } from "@/components/sections/hero/cite";
-import { buttonClasses } from "@/components/ui/Button";
 import { ToggleChip } from "@/components/ui/Chip";
 import { cx } from "@/components/ui/cx";
 import type { DemoProps, LedgerDemoId } from "@/content/site/types";
+import type { CompanyBrandId } from "@/lib/brands";
 import type { Lang } from "@/lib/i18n/config";
 import { getLedgerStrings } from "./strings";
 
 /**
- * Ilha do ledger (direcao.md §5.3, esteira E6): expande 1 empresa por vez, filtra por
- * tecnologia (esmaece quem não usou, anuncia a contagem) e monta a demo da empresa só depois
- * de "Ver na prática". O corpo de cada linha (destaques, métricas, links) chega pronto do
- * servidor em `details`, então não vira JS.
+ * Ilha do ledger (direcao.md §5.3, esteira E6; direcao-v2 §1.3/§3.2, esteira V5): filtra por
+ * tecnologia (esmaece quem não usou, anuncia a contagem), abre a linha citada e monta a demo da
+ * empresa só depois de "Ver na prática". "Ver detalhes" é um <details> nativo que chega pronto do
+ * servidor em `details` (abre sem JS, várias linhas ao mesmo tempo, para comparar empresas).
+ * Cada linha é um território de cor (`data-brand`): logo, fio da coluna de datas, fundo do
+ * "Ver detalhes" no hover/foco, spotlight e o botão "Ver na prática".
  */
 
 const DEMOS: Record<LedgerDemoId, ComponentType<DemoProps>> = {
@@ -37,10 +39,10 @@ const DEMOS: Record<LedgerDemoId, ComponentType<DemoProps>> = {
   cloudiabot: CloudiabotDemo,
 };
 
-/** Quantos chips aparecem antes de "Mais tecnologias". */
-const VISIBLE_TECH = 12;
+/** Quantos chips do filtro aparecem antes de "Mais N tecnologias" (§3.2: 8 + "Mais N"). */
+const VISIBLE_TECH = 8;
 const ROW_PREFIX = "experiencia-";
-/** Duração do token `ui` (§3), para reposicionar a linha depois do recolhimento animado. */
+/** Duração do token `ui` (§3), para revelar a demo depois da expansão animada. */
 const UI_MS = 240;
 /** Espera inicial pelo fim da rolagem da citação (ex.: rolagem instantânea, que já terminou). */
 const SETTLE_MS = 900;
@@ -53,19 +55,17 @@ const NARROW = "(max-width: 47.99rem)";
 
 export type LedgerRow = {
   id: string;
+  /** Território de cor (lib/brands.ts); sem ele, a linha fica no ocre/neutros. */
+  brand?: CompanyBrandId;
   company: string;
   role: string;
   period: string;
-  location?: string;
   summary: string;
   stack: string[];
   demo?: LedgerDemoId;
-  /**
-   * Logo monocromático (arquivo próprio em public/), pintado com currentColor via mask-image;
-   * `ratio` = largura/altura lida do viewBox no build. null → wordmark em texto.
-   */
-  logo: { src: string; ratio: number } | null;
-  /** Destaques, métricas e links renderizados no servidor. */
+  /** Logo da empresa (BrandLogo, renderizado no servidor). null → nome em texto. */
+  logo: ReactNode;
+  /** "Ver detalhes" (Disclosure com destaques, métricas e links), renderizado no servidor. */
   details: ReactNode;
 };
 
@@ -89,19 +89,37 @@ function rankTech(rows: LedgerRow[]): string[] {
 /** Cor do texto numa linha esmaecida pelo filtro: papel-400 mantém AA; fora do filtro, a cor normal. */
 const tone = (dim: boolean, normal: string) => (dim ? "text-papel-400" : normal);
 
+/**
+ * "Ver na prática" no tom da empresa (§1.3): contorno e texto `brand`; aberto, fundo `brand` com
+ * texto rio-950. Mesma caixa do Button secondary/sm (44px de altura).
+ */
+const demoButton = (open: boolean) =>
+  cx(
+    "mt-3 inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control border border-brand px-3 text-sm font-medium",
+    "transition-colors duration-(--duration-micro) ease-standard",
+    open ? "bg-brand text-rio-950" : "text-brand hover:bg-brand-wash",
+  );
+
+/** Abre o "Ver detalhes" de uma linha sem animar a altura (a rolagem que vem depois mede o final). */
+function openDetailsNow(id: string) {
+  const d = document.getElementById(`${ROW_PREFIX}${id}-detalhes`);
+  if (!(d instanceof HTMLDetailsElement) || d.open) return;
+  d.setAttribute("data-instant", "");
+  d.open = true;
+  requestAnimationFrame(() => requestAnimationFrame(() => d.removeAttribute("data-instant")));
+}
+
 const reducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hideDemo }: LedgerProps) {
   const s = getLedgerStrings(lang);
   const techs = useMemo(() => rankTech(rows), [rows]);
-  const [open, setOpen] = useState<string | null>(null);
   const [demo, setDemo] = useState<string | null>(null);
   const [tech, setTech] = useState<string | null>(null);
   const [allTech, setAllTech] = useState(false);
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState<ReactNode>("");
   const rowRefs = useRef(new Map<string, HTMLElement>());
-  const timer = useRef<number | undefined>(undefined);
   /** Demo que está saindo: continua montada até o recolhimento terminar (transitionend). */
   const [closingDemo, setClosingDemo] = useState<string | null>(null);
   const closeTimer = useRef<number | undefined>(undefined);
@@ -111,21 +129,6 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
   const focusMore = useRef(false);
   const revealId = useRef<string | null>(null);
   const revealTimer = useRef<number | undefined>(undefined);
-
-  /** Depois do recolhimento de uma linha acima, a linha aberta pode ter subido para fora da tela. */
-  const keepInView = useCallback((id: string) => {
-    window.clearTimeout(timer.current);
-    const reduce = reducedMotion();
-    timer.current = window.setTimeout(
-      () => {
-        const el = rowRefs.current.get(id);
-        if (el && el.getBoundingClientRect().top < 0) {
-          el.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
-        }
-      },
-      reduce ? 0 : UI_MS + 20,
-    );
-  }, []);
 
   const settleCancel = useRef<(() => void) | null>(null);
 
@@ -194,7 +197,6 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
 
   useEffect(
     () => () => {
-      window.clearTimeout(timer.current);
       window.clearTimeout(closeTimer.current);
       window.clearTimeout(revealTimer.current);
       settleCancel.current?.();
@@ -213,14 +215,14 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
     };
     let frame = 0;
     /**
-     * Abre a linha alvo e recolhe a aberta SEM transição e de forma síncrona (flushSync): quem
-     * rola em seguida (o hero, logo após o evento de citação) já mede a página na altura final,
-     * em vez de mirar no layout antigo e passar do ponto.
+     * Abre os detalhes da linha alvo e recolhe a demo de outra linha SEM transição e de forma
+     * síncrona (flushSync): quem rola em seguida (o hero, logo após o evento de citação) já mede a
+     * página na altura final, em vez de mirar no layout antigo e passar do ponto.
      */
     const apply = (rowId: string, sync = true) => {
+      openDetailsNow(rowId);
       const update = () => {
         setInstant(true);
-        setOpen(rowId);
         setDemo((d) => (d === rowId ? d : null));
         setClosingDemo(null);
       };
@@ -264,19 +266,8 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
     );
   }, []);
 
-  function toggleRow(id: string) {
-    retireDemo(demo);
-    setDemo(null);
-    if (open === id) {
-      setOpen(null);
-      return;
-    }
-    setOpen(id);
-    keepInView(id);
-  }
-
   /**
-   * "Ver na prática": com o painel já expandido, leva o topo da demo à tela e passa o foco para o
+   * "Ver na prática": com a demo já expandida, leva o topo dela à tela e passa o foco para o
    * contêiner (tabIndex -1). Chamado no transitionend da demo, ou pelo fallback de tempo; o que
    * vier primeiro consome `revealId`, o outro não faz nada.
    */
@@ -298,16 +289,13 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
       setDemo(null);
       return;
     }
-    // O reveal substitui o keepInView: ele já leva a demo (dentro da linha) para o topo.
-    window.clearTimeout(timer.current);
     revealId.current = id;
     window.clearTimeout(revealTimer.current);
     revealTimer.current = window.setTimeout(() => revealDemo(id), reducedMotion() ? 0 : UI_MS + 80);
-    setOpen(id);
     setDemo(id);
   }
 
-  // Chip ativo fora dos 12 visíveis some ao ser desmarcado: o foco vai para "Mais tecnologias".
+  // Chip ativo fora dos 8 visíveis some ao ser desmarcado: o foco vai para "Mais tecnologias".
   useEffect(() => {
     if (!focusMore.current) return;
     focusMore.current = false;
@@ -322,9 +310,26 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
         setStatus(s.cleared(rows.length));
         return;
       }
-      const users = rows.filter((r) => r.stack.includes(next)).map((r) => r.company);
-      const list = new Intl.ListFormat(s.listLocale, { style: "long", type: "conjunction" }).format(users);
-      setStatus(s.usedAt(next, list, users.length, rows.length));
+      // Cada nome no tom da empresa (§1.3: "LangChain: usado na [Allstacks]"); o resto da frase, neutro.
+      const users = rows.filter((r) => r.stack.includes(next));
+      const parts = new Intl.ListFormat(s.listLocale, { style: "long", type: "conjunction" }).formatToParts(
+        users.map((r) => r.company),
+      );
+      let k = 0;
+      const list = parts.map((p, i) => {
+        if (p.type !== "element") return <Fragment key={i}>{p.value}</Fragment>;
+        const r = users[k++];
+        return (
+          <span key={i} data-brand={r?.brand} className="text-brand">
+            {p.value}
+          </span>
+        );
+      });
+      setStatus(
+        s.usedAt(next, <Fragment key="list">{list}</Fragment>, users.length, rows.length).map((n, i) =>
+          typeof n === "string" ? <Fragment key={i}>{n}</Fragment> : n,
+        ),
+      );
     },
     [rows, s],
   );
@@ -344,7 +349,7 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
 
   // X5 · faixa de stack do hero (S1): o runtime despacha pa:filter com o nome exato da tecnologia
   // e já rola até #experiencia. Aplica (não alterna) e anuncia; nome fora da lista é ignorado. Um
-  // chip fora dos 12 visíveis aparece na hora (shownTech) e entra com o @starting-style do X5.
+  // chip fora dos 8 visíveis aparece na hora (shownTech) e entra com o @starting-style do X5.
   useEffect(() => {
     const onFilter = (e: Event) => {
       const t = (e as CustomEvent<unknown>).detail;
@@ -417,16 +422,18 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
       </div>
 
       {/* X1: cada linha revela com o fio de cima se desenhando (data-reveal="row", o fio é o
-          border-t da própria linha). X2: spotlight (M3) e, com ponteiro fino, as vizinhas da linha
+          border-t da própria linha) e, junto, o fio da empresa desce na borda esquerda (§1.3).
+          X2: spotlight (M3, tingido pelo data-brand) e, com ponteiro fino, as vizinhas da linha
           sob o cursor passam o texto [data-ink] para papel-400 (M4, .ledger em globals.css). */}
       <ol className="ledger mt-8 max-w-demo border-b border-linha-700">
         {rows.map((r, i) => {
-          const isOpen = open === r.id;
           const demoOpen = demo === r.id;
           const dim = tech !== null && !r.stack.includes(tech);
-          const panelId = `${ROW_PREFIX}${r.id}-detalhes`;
           const demoId = `${ROW_PREFIX}${r.id}-demo`;
           const Demo = r.demo ? DEMOS[r.demo] : null;
+          // ≤ 5 chips + "+N" (§3.2); o chip do filtro ativo nunca fica escondido no "+N".
+          const shown = r.stack.filter((t, j) => j < s.rowTech || t === tech);
+          const rest = r.stack.length - shown.length;
 
           return (
             <li
@@ -438,86 +445,83 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
               }}
               data-reveal="row"
               data-spotlight=""
+              data-brand={r.brand}
               style={{ "--i": i } as CSSProperties}
-              className="relative scroll-mt-6 border-t lg:scroll-mt-20 border-linha-700 py-6 md:grid md:grid-cols-[9rem_minmax(0,1fr)] md:gap-x-8 md:py-8"
+              className="relative scroll-mt-6 border-t border-linha-700 py-6 pl-4 md:grid md:grid-cols-[8.5rem_minmax(0,1fr)] md:gap-x-8 md:py-8 md:pl-5 lg:scroll-mt-20"
             >
+              {/* Fio da empresa: 2px em `brand` na borda esquerda, desce de cima para baixo depois
+                  que o fio de cima (X1) atravessa a linha. Embrulhado porque os filhos diretos da
+                  linha recebem a animação de texto do X1 (transform), que anularia o scaleY. Sem
+                  JS, com RM ou citado: inteiro. */}
+              <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-0.5">
+                <span
+                  className={cx(
+                    "block h-full w-full origin-top bg-brand transition-opacity duration-(--duration-ui)",
+                    dim && "opacity-40",
+                    "motion-safe:transition-[transform,opacity] motion-safe:duration-(--duration-draw) motion-safe:ease-(--ease-in-out-quart)",
+                    "motion-safe:[transition-delay:calc(min(var(--i,0),var(--stagger-max))*var(--stagger-row)+var(--duration-draw)*0.4)]",
+                    "motion-safe:[html[data-motion=on]_li:not([data-revealed])_&]:scale-y-0",
+                  )}
+                />
+              </span>
+
               {/* Esmaecer = texto todo em papel-400 (5,56:1 sobre rio-950, AA), sem opacity; acende e
                   apaga em --duration-ui (X5). [data-ink] = texto que o M4 esmaece. */}
-              <div className="md:pt-3">
+              <div className="md:pt-1">
                 <p data-ink="" className={cx("text-sm tabular-nums transition-colors duration-(--duration-ui)", tone(dim, "text-papel-300"))}>
                   {r.period}
                 </p>
-                {r.location ? <p className="mt-0.5 text-sm text-papel-400">{r.location}</p> : null}
               </div>
 
               <div className="mt-2 min-w-0 md:mt-0">
-                <div>
-                  <h3 className="text-xl font-semibold">
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      aria-controls={panelId}
-                      onClick={() => toggleRow(r.id)}
-                      className="group -mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center justify-between gap-4 rounded-control px-2 py-1 text-left transition-colors duration-(--duration-micro) hover:bg-rio-900"
-                    >
-                      <span className="flex min-w-0 flex-col">
-                        {r.logo ? (
-                          <>
-                            <span
-                              aria-hidden="true"
-                              data-ink=""
-                              className={cx("block h-6 max-w-full bg-current transition-colors duration-(--duration-ui)", tone(dim, "text-papel-50"))}
-                              style={{
-                                aspectRatio: r.logo.ratio,
-                                maskImage: `url("${r.logo.src}")`,
-                                WebkitMaskImage: `url("${r.logo.src}")`,
-                                maskRepeat: "no-repeat",
-                                WebkitMaskRepeat: "no-repeat",
-                                maskSize: "contain",
-                                WebkitMaskSize: "contain",
-                                maskPosition: "left center",
-                                WebkitMaskPosition: "left center",
-                              }}
-                            />
-                            <span className="sr-only">{r.company}</span>
-                          </>
-                        ) : (
-                          <span data-ink="" className={cx("tracking-tight transition-colors duration-(--duration-ui) [font-stretch:88%]", tone(dim, "text-papel-50"))}>{r.company}</span>
-                        )}
-                        <span data-ink="" className={cx("mt-1 text-base font-normal transition-colors duration-(--duration-ui)", tone(dim, "text-papel-300"))}>{r.role}</span>
+                <h3 className="text-xl font-semibold">
+                  {r.logo ? (
+                    <>
+                      {/* Logo fora do critério de contraste de texto; esmaecido pelo filtro só na opacidade. */}
+                      <span className={cx("flex h-7 items-center transition-opacity duration-(--duration-ui)", dim && "opacity-45")}>
+                        {r.logo}
                       </span>
-                      <ChevronDown
-                        aria-hidden="true"
-                        strokeWidth={1.75}
-                        className={cx(
-                          "size-5 shrink-0 text-papel-400 transition-transform duration-(--duration-ui) ease-out-expo group-hover:text-papel-50",
-                          isOpen && "rotate-180",
-                        )}
-                      />
-                    </button>
-                  </h3>
-                  {dim ? <p className="sr-only">{s.notUsed(tech!)}</p> : null}
+                      <span className="sr-only">{r.company}</span>
+                    </>
+                  ) : (
+                    <span data-ink="" className={cx("tracking-tight transition-colors duration-(--duration-ui) [font-stretch:88%]", tone(dim, "text-papel-50"))}>
+                      {r.company}
+                    </span>
+                  )}
+                  <span data-ink="" className={cx("mt-1 block text-base font-normal transition-colors duration-(--duration-ui)", tone(dim, "text-papel-300"))}>
+                    {r.role}
+                  </span>
+                </h3>
+                {dim ? <p className="sr-only">{s.notUsed(tech!)}</p> : null}
 
-                  <p data-ink="" className={cx("measure mt-3 text-base transition-colors duration-(--duration-ui)", tone(dim, "text-papel-300"))}>
-                    {r.summary}
-                  </p>
+                <p data-ink="" className={cx("measure mt-3 text-base transition-colors duration-(--duration-ui)", tone(dim, "text-papel-300"))}>
+                  {r.summary}
+                </p>
 
-                  <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Stack">
-                    {r.stack.map((t) => (
-                      <li
-                        key={t}
-                        className={cx(
-                          "rounded-control border px-2 py-0.5 text-sm transition-colors duration-(--duration-ui)",
-                          t === tech
-                            ? "border-barro-400 bg-marca-900 text-papel-50"
-                            : "border-linha-700 text-papel-400",
-                        )}
-                      >
-                        {t}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Stack">
+                  {shown.map((t) => (
+                    <li
+                      key={t}
+                      className={cx(
+                        "rounded-control border px-2 py-0.5 text-sm transition-colors duration-(--duration-ui)",
+                        t === tech
+                          ? "border-barro-400 bg-marca-900 text-papel-50"
+                          : "border-linha-700 text-papel-400",
+                      )}
+                    >
+                      {t}
+                    </li>
+                  ))}
+                  {rest > 0 ? (
+                    // As demais ficam listadas no "Ver detalhes"; aqui só a contagem.
+                    <li className="px-1 py-0.5 text-sm text-papel-400 tabular-nums">
+                      <span aria-hidden="true">+{rest}</span>
+                      <span className="sr-only">{s.moreTech(rest)}</span>
+                    </li>
+                  ) : null}
+                </ul>
+
+                {r.details}
 
                 {Demo ? (
                   <button
@@ -525,55 +529,40 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                     aria-expanded={demoOpen}
                     aria-controls={demoId}
                     onClick={() => toggleDemo(r.id)}
-                    className={buttonClasses("secondary", "sm", "mt-5")}
+                    className={demoButton(demoOpen)}
                   >
                     {demoOpen ? hideDemo : showDemo}
                   </button>
                 ) : null}
               </div>
 
-              {/* Abrir/fechar sem Framer: grid-template-rows 0fr → 1fr (token `ui`). Recolhido = inert. */}
-              <div
-                id={panelId}
-                inert={!isOpen}
-                className={cx(
-                  "grid md:col-span-2",
-                  instant ? "transition-none" : "transition-[grid-template-rows,opacity] duration-(--duration-ui) ease-out-expo",
-                  isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
-                )}
-              >
-                {/* Folga lateral/inferior para o anel de foco (2px + offset 3px) não ser cortado pelo overflow. */}
-                <div className="-mx-2 min-h-0 overflow-hidden px-2 pb-2">
-                  <div className="pt-6 md:grid md:grid-cols-[9rem_minmax(0,1fr)] md:gap-x-8">
-                    <div className="min-w-0 md:col-start-2">{r.details}</div>
-                  </div>
-                  {Demo ? (
-                    <div
-                      id={demoId}
-                      inert={!demoOpen}
-                      tabIndex={-1}
-                      onTransitionEnd={(e) => {
-                        if (e.target !== e.currentTarget || e.propertyName !== "grid-template-rows") return;
-                        if (demoOpen) return revealDemo(r.id);
-                        setClosingDemo((c) => (c === r.id ? null : c));
-                      }}
-                      className={cx(
-                        "grid min-w-0 scroll-mt-6 outline-none lg:scroll-mt-20",
-                        instant ? "transition-none" : "transition-[grid-template-rows] duration-(--duration-ui) ease-out-expo",
-                        demoOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-                      )}
-                    >
-                      <div className="-mx-2 min-h-0 overflow-hidden px-2 pb-2">
-                        {demoOpen || closingDemo === r.id ? (
-                          <div className="pt-8">
-                            <Demo lang={lang} />
-                          </div>
-                        ) : null}
+              {/* Demo da empresa: grid-template-rows 0fr → 1fr (token `ui`), montada só ao abrir. */}
+              {Demo ? (
+                <div
+                  id={demoId}
+                  inert={!demoOpen}
+                  tabIndex={-1}
+                  onTransitionEnd={(e) => {
+                    if (e.target !== e.currentTarget || e.propertyName !== "grid-template-rows") return;
+                    if (demoOpen) return revealDemo(r.id);
+                    setClosingDemo((c) => (c === r.id ? null : c));
+                  }}
+                  className={cx(
+                    "grid min-w-0 scroll-mt-6 outline-none md:col-span-2 lg:scroll-mt-20",
+                    instant ? "transition-none" : "transition-[grid-template-rows] duration-(--duration-ui) ease-out-expo",
+                    demoOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+                  )}
+                >
+                  {/* Folga lateral/inferior para o anel de foco (2px + offset 3px) não ser cortado pelo overflow. */}
+                  <div className="-mx-2 min-h-0 overflow-hidden px-2 pb-2">
+                    {demoOpen || closingDemo === r.id ? (
+                      <div className="pt-8">
+                        <Demo lang={lang} />
                       </div>
-                    </div>
-                  ) : null}
+                    ) : null}
+                  </div>
                 </div>
-              </div>
+              ) : null}
             </li>
           );
         })}

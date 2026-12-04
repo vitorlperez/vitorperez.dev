@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { buttonClasses } from "@/components/ui/Button";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { cx } from "@/components/ui/cx";
+import { Disclosure } from "@/components/ui/Disclosure";
 import { LinkOut } from "@/components/ui/LinkOut";
 import type { LinkItem, SectionProps } from "@/content/site/types";
 import { getUiStrings } from "@/lib/i18n/ui";
@@ -11,6 +12,7 @@ import { getUiStrings } from "@/lib/i18n/ui";
  * Sobre + Contato (direcao.md §5.5, esteira E10). Server component: só os dois CopyButton são
  * ilha cliente. O e-mail é o único CTA ocre da tela (§2.1); WhatsApp é secundário; LinkedIn e
  * GitHub são links de texto. Sem formulário (_vercel.md).
+ * V5 (direcao-v2 §3.2): à vista, 1 frase sobre ele; o resto de "sobre" em "Ver mais sobre mim".
  */
 
 const isMail = (l: LinkItem) => l.href.startsWith("mailto:");
@@ -47,6 +49,15 @@ export default async function ContactSection({ dict, lang }: SectionProps) {
             <p key={p}>{p}</p>
           ))}
         </div>
+        {contact.more?.body?.length ? (
+          <Disclosure summary={contact.more.label} className="mt-4">
+            <div className="measure space-y-4 text-md text-pretty text-papel-300">
+              {contact.more.body.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+          </Disclosure>
+        ) : null}
       </div>
 
       <div

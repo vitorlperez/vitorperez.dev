@@ -1,6 +1,7 @@
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { CSSProperties } from "react";
 import { cx } from "@/components/ui/cx";
+import { Disclosure } from "@/components/ui/Disclosure";
 import type { LinkItem, ProjectEntry, SectionProps } from "@/content/site/types";
 import { getUiStrings } from "@/lib/i18n/ui";
 
@@ -159,32 +160,11 @@ export default async function ProjectsSection({ dict, lang }: SectionProps) {
         <ul className="border-b border-linha-700">{current.map(row)}</ul>
 
         {archived.length ? (
-          // P3: altura anima via ::details-content + interpolate-size onde houver suporte; sem suporte
+          // P3 (o padrão que virou o Disclosure da V1): altura anima onde houver suporte; sem suporte
           // ou com reduced-motion, abre instantâneo. Fechado, o conteúdo segue achável (busca do navegador).
-          <details
-            className={cx(
-              "group/estudos mt-6 [interpolate-size:allow-keywords]",
-              "[&::details-content]:h-0 [&::details-content]:overflow-clip",
-              "open:[&::details-content]:h-auto",
-              "motion-safe:[&::details-content]:transition-[height,content-visibility] motion-safe:[&::details-content]:[transition-behavior:allow-discrete] motion-safe:[&::details-content]:duration-(--duration-ui) motion-safe:[&::details-content]:ease-standard",
-            )}
-          >
-            <summary
-              className={cx(
-                "flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-control text-base font-medium text-papel-300",
-                "transition-colors hover:text-papel-50 [&::-webkit-details-marker]:hidden",
-                micro,
-              )}
-            >
-              {projects.archivedLabel}
-              <ChevronDown
-                aria-hidden="true"
-                strokeWidth={1.75}
-                className={cx("size-4 shrink-0 transition-transform group-open/estudos:rotate-180", micro)}
-              />
-            </summary>
-            <ul className="mt-4 border-b border-linha-700">{archived.map(row)}</ul>
-          </details>
+          <Disclosure summary={projects.archivedLabel} className="mt-6" contentClassName="mt-4">
+            <ul className="border-b border-linha-700">{archived.map(row)}</ul>
+          </Disclosure>
         ) : null}
       </div>
     </section>

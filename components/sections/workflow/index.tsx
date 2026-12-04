@@ -1,12 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
 import HarnessDemo from "@/components/demos/harness";
 import { HarnessCaption, HarnessReplica } from "@/components/demos/harness/HarnessReplica";
-import { fill, rejectedCount } from "@/components/demos/harness/engine";
+import { rejectedCount } from "@/components/demos/harness/engine";
 import { cx } from "@/components/ui/cx";
 import { Chip } from "@/components/ui/Chip";
-import { LinkOut } from "@/components/ui/LinkOut";
 import type { SectionProps } from "@/content/site/types";
 import { getUiStrings } from "@/lib/i18n/ui";
+import { LinkP2 } from "../curiosities/LinkP2";
 
 /**
  * Fluxo com IA (direcao-ia-curiosidades.md §2, esteira E10c). Server component, 0 KB de JS próprio:
@@ -47,7 +47,7 @@ export default async function WorkflowSection({ dict, lang }: SectionProps) {
   const { workflow } = dict;
   const { herdr, method, behindTheScenes: bts } = workflow;
   const ui = getUiStrings(lang);
-  const lead = fill(bts.lead, { rejected: rejectedCount() });
+  const lead = bts.lead.replace("{rejected}", String(rejectedCount()));
 
   return (
     <section id="fluxo" aria-labelledby="fluxo-titulo" className="section-y">
@@ -82,9 +82,10 @@ export default async function WorkflowSection({ dict, lang }: SectionProps) {
             <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
               {herdr.links.map((l) => (
                 <li key={l.href}>
-                  <LinkOut href={l.href} newTabLabel={ui.opensNewTab} aria-label={l.ariaLabel} className="min-h-11">
+                  {/* P2, sem aria-label: o nome acessível é o rótulo + aviso de nova aba. */}
+                  <LinkP2 href={l.href} newTabLabel={ui.opensNewTab}>
                     {l.label}
-                  </LinkOut>
+                  </LinkP2>
                 </li>
               ))}
             </ul>

@@ -1,8 +1,8 @@
-import { ArrowUpRight } from "lucide-react";
 import type { CSSProperties } from "react";
 import { cx } from "@/components/ui/cx";
 import type { CuriosityStepId, SectionProps } from "@/content/site/types";
 import { getUiStrings } from "@/lib/i18n/ui";
+import { LinkP2 } from "./LinkP2";
 
 /**
  * Curiosidades (direcao-ia-curiosidades.md §4, esteira E10c). Server component, 0 KB de JS:
@@ -16,15 +16,28 @@ const micro = "duration-(--duration-micro) ease-standard motion-reduce:transitio
 /**
  * Pipeline ↔ custo sem JS: hover num passo marca as linhas de custo do mesmo passo (data-step ↔
  * data-cost). Só realce: a informação já está nas duas listas. Classes literais por id para o
- * Tailwind gerar; só com ponteiro que tem hover (no toque nada muda).
+ * Tailwind gerar; só com ponteiro que tem hover (no toque nada muda). No realce, o nome técnico
+ * sobe de papel-400 para papel-300 (6,35:1 sobre marca-900; papel-400 daria 4,0:1).
  */
 const LINK_STEP: Record<CuriosityStepId, string> = {
-  script: "[@media(hover:hover)]:[&:has([data-step=script]:hover)_[data-cost=script]]:bg-marca-900",
-  validate: "[@media(hover:hover)]:[&:has([data-step=validate]:hover)_[data-cost=validate]]:bg-marca-900",
-  approve: "[@media(hover:hover)]:[&:has([data-step=approve]:hover)_[data-cost=approve]]:bg-marca-900",
-  audio: "[@media(hover:hover)]:[&:has([data-step=audio]:hover)_[data-cost=audio]]:bg-marca-900",
-  visual: "[@media(hover:hover)]:[&:has([data-step=visual]:hover)_[data-cost=visual]]:bg-marca-900",
-  render: "[@media(hover:hover)]:[&:has([data-step=render]:hover)_[data-cost=render]]:bg-marca-900",
+  script:
+    "[@media(hover:hover)]:[&:has([data-step=script]:hover)_[data-cost=script]]:bg-marca-900 " +
+    "[@media(hover:hover)]:[&:has([data-step=script]:hover)_[data-cost=script]_[data-tech]]:text-papel-300",
+  validate:
+    "[@media(hover:hover)]:[&:has([data-step=validate]:hover)_[data-cost=validate]]:bg-marca-900 " +
+    "[@media(hover:hover)]:[&:has([data-step=validate]:hover)_[data-cost=validate]_[data-tech]]:text-papel-300",
+  approve:
+    "[@media(hover:hover)]:[&:has([data-step=approve]:hover)_[data-cost=approve]]:bg-marca-900 " +
+    "[@media(hover:hover)]:[&:has([data-step=approve]:hover)_[data-cost=approve]_[data-tech]]:text-papel-300",
+  audio:
+    "[@media(hover:hover)]:[&:has([data-step=audio]:hover)_[data-cost=audio]]:bg-marca-900 " +
+    "[@media(hover:hover)]:[&:has([data-step=audio]:hover)_[data-cost=audio]_[data-tech]]:text-papel-300",
+  visual:
+    "[@media(hover:hover)]:[&:has([data-step=visual]:hover)_[data-cost=visual]]:bg-marca-900 " +
+    "[@media(hover:hover)]:[&:has([data-step=visual]:hover)_[data-cost=visual]_[data-tech]]:text-papel-300",
+  render:
+    "[@media(hover:hover)]:[&:has([data-step=render]:hover)_[data-cost=render]]:bg-marca-900 " +
+    "[@media(hover:hover)]:[&:has([data-step=render]:hover)_[data-cost=render]_[data-tech]]:text-papel-300",
 };
 const linkSteps = Object.values(LINK_STEP).join(" ");
 
@@ -90,7 +103,7 @@ export default async function CuriositiesSection({ dict, lang }: SectionProps) {
 
         <div className="min-w-0 lg:sticky lg:top-12 lg:self-start">
           <div className="rounded-window border border-linha-700 bg-rio-900 p-5 sm:p-6">
-            <h3 id="curiosidades-custo" className={h3}>
+            <h3 className={h3}>
               {cost.title}
             </h3>
             <table className="mt-4 w-full border-collapse text-base">
@@ -104,7 +117,7 @@ export default async function CuriositiesSection({ dict, lang }: SectionProps) {
                   >
                     <th scope="row" className="py-2.5 pr-3 pl-2 text-left align-top font-normal text-papel-300">
                       {l.label}
-                      {l.tech ? <span className="block font-mono text-xs text-papel-400">{l.tech}</span> : null}
+                      {l.tech ? <span data-tech="" className={cx("block font-mono text-xs text-papel-400 transition-colors", micro)}>{l.tech}</span> : null}
                     </th>
                     <td className="py-2.5 pr-2 text-right align-top whitespace-nowrap text-papel-50 tabular-nums">
                       {l.value}
@@ -149,41 +162,11 @@ export default async function CuriositiesSection({ dict, lang }: SectionProps) {
         </ul>
 
         <p className="measure mt-10 text-base text-papel-300">{channel.closing}</p>
-        {/* P2: marca-texto cresce sob o rótulo e a seta vai (3px,-3px) no hover/foco. Não é CTA ocre. */}
+        {/* P2 (não é CTA ocre: o único CTA ocre grande fica no Contato). */}
         <p className="mt-4">
-          <a
-            href={channel.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-describedby="curiosidades-canal-aba"
-            className="group inline-flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1"
-          >
-            <span className="inline-flex items-center gap-1 text-md font-medium text-papel-50">
-              <span
-                className={cx(
-                  "bg-[linear-gradient(var(--color-marca-900),var(--color-marca-900))] bg-[length:0%_100%] bg-no-repeat box-decoration-clone",
-                  "transition-[background-size] group-hover:bg-[length:100%_100%] group-focus-visible:bg-[length:100%_100%]",
-                  "duration-(--duration-ui) ease-standard motion-reduce:transition-none",
-                )}
-              >
-                {channel.cta}
-              </span>
-              <ArrowUpRight
-                aria-hidden="true"
-                strokeWidth={1.75}
-                className={cx(
-                  "size-4 shrink-0 text-papel-400 transition-[translate,color]",
-                  "group-hover:translate-x-[3px] group-hover:-translate-y-[3px] group-hover:text-barro-400",
-                  "group-focus-visible:translate-x-[3px] group-focus-visible:-translate-y-[3px] group-focus-visible:text-barro-400",
-                  "duration-(--duration-ui) ease-standard motion-reduce:transition-none",
-                )}
-              />
-            </span>
-            <span className="font-mono text-sm text-papel-300">{channel.handle}</span>
-          </a>
-          <span id="curiosidades-canal-aba" className="sr-only">
-            {ui.opensNewTab}
-          </span>
+          <LinkP2 href={channel.href} extra={channel.handle} newTabLabel={ui.opensNewTab}>
+            {channel.cta}
+          </LinkP2>
         </p>
       </div>
     </section>

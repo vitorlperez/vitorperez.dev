@@ -103,7 +103,7 @@ export default async function ContactSection({ dict, lang }: SectionProps) {
             <CopyButton
               value={contact.email}
               label={contact.copyEmail}
-              copiedLabel={contact.copied}
+              copiedLabel={contact.copiedEmail ?? contact.copied}
               failedLabel={ui.copyFailed}
               variant="secondary"
               size="sm"
@@ -113,7 +113,7 @@ export default async function ContactSection({ dict, lang }: SectionProps) {
           <CopyButton
             value={contact.profileMarkdown}
             label={contact.copyProfile}
-            copiedLabel={contact.copied}
+            copiedLabel={contact.copiedProfile ?? contact.copied}
             failedLabel={ui.copyFailed}
             variant="secondary"
             size="sm"

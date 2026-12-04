@@ -180,6 +180,8 @@ export type SiteDict = {
     title: string;
     archivedLabel: string;
     openApp: string;
+    /** Prefixo sr-only da lista de tecnologias de cada projeto. */
+    stackLabel?: string;
     entries: ProjectEntry[];
   };
   curiosities: {
@@ -219,6 +221,9 @@ export type SiteDict = {
     copyEmail: string;
     copyProfile: string;
     copied: string;
+    /** Rótulos específicos de "copiado" (sem eles, vale `copied`). */
+    copiedEmail?: string;
+    copiedProfile?: string;
     /** Resumo factual em Markdown para "Copiar perfil". */
     profileMarkdown: string;
     links: LinkItem[];

@@ -70,7 +70,23 @@ export function CopyButton({
         <Check className={cx(iconBase, iconState(state === "copied"))} strokeWidth={2} />
         <X className={cx(iconBase, "text-papel-300", iconState(state === "failed"))} strokeWidth={2} />
       </span>
-      <span aria-live="polite">{text}</span>
+      {/*
+        Largura estável: rótulo e "copiado" ocupam a mesma célula de grid, e a célula fica com a
+        largura do maior dos dois (os medidores são invisíveis e fora da árvore de acessibilidade).
+        O texto de falha não entra na reserva (é raro e, longo, alargaria todo botão sem motivo):
+        se for maior, o botão só cresce enquanto ele aparece; nunca encolhe.
+      */}
+      <span className="inline-grid justify-items-start">
+        <span aria-live="polite" className="col-start-1 row-start-1">
+          {text}
+        </span>
+        <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+          {label}
+        </span>
+        <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+          {copiedLabel}
+        </span>
+      </span>
     </button>
   );
 }

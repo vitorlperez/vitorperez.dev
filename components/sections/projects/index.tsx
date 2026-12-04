@@ -29,7 +29,12 @@ function rowTarget(p: ProjectEntry): LinkItem | null {
 
 const micro = "duration-(--duration-ui) ease-standard motion-reduce:transition-none";
 
-function Row({ p, i, openApp, newTab }: { p: ProjectEntry; i: number; openApp: string; newTab: string }) {
+/** Id do aviso "(abre em nova aba)" da seção, lido via aria-describedby pelo link de cada linha. */
+const NEW_TAB_ID = "projetos-nova-aba";
+
+type RowProps = { p: ProjectEntry; i: number; openApp: string; newTab: string; stackLabel?: string };
+
+function Row({ p, i, openApp, newTab, stackLabel }: RowProps) {
   const target = rowTarget(p);
   const extra = target ? p.links.filter((l) => l !== target) : p.links;
 
@@ -67,7 +72,9 @@ function Row({ p, i, openApp, newTab }: { p: ProjectEntry; i: number; openApp: s
               target="_blank"
               rel="noopener noreferrer"
               data-row=""
-              aria-label={target.ariaLabel ? `${target.ariaLabel} ${newTab}` : undefined}
+              aria-label={target.ariaLabel}
+              // O aviso de nova aba é descrição do link, não parte do nome do <h3>.
+              aria-describedby={NEW_TAB_ID}
               // Link esticado: o ::after cobre a linha toda (alvo de toque = linha inteira).
               className="inline-flex items-center gap-1 after:absolute after:inset-0 after:content-['']"
             >
@@ -81,10 +88,7 @@ function Row({ p, i, openApp, newTab }: { p: ProjectEntry; i: number; openApp: s
                   "group-hover:translate-x-[3px] group-hover:-translate-y-[3px] group-hover:text-barro-400",
                 )}
               />
-              <span className="sr-only">
-                {" "}
-                {target.label} {newTab}
-              </span>
+              <span className="sr-only"> {target.label}</span>
             </a>
           ) : (
             name
@@ -93,7 +97,7 @@ function Row({ p, i, openApp, newTab }: { p: ProjectEntry; i: number; openApp: s
 
         <p className="measure mt-1.5 text-base text-papel-300">{p.description}</p>
         <p className="mt-2 text-sm text-papel-400">
-          <span className="sr-only">Stack: </span>
+          {stackLabel ? <span className="sr-only">{stackLabel} </span> : null}
           {p.stack.join(", ")}
         </p>
 
@@ -135,7 +139,7 @@ export default async function ProjectsSection({ dict, lang }: SectionProps) {
   const current = projects.entries.filter((p) => !p.archived);
   const archived = projects.entries.filter((p) => p.archived);
   const row = (p: ProjectEntry, i: number) => (
-    <Row key={p.id} p={p} i={i} openApp={projects.openApp} newTab={ui.opensNewTab} />
+    <Row key={p.id} p={p} i={i} openApp={projects.openApp} newTab={ui.opensNewTab} stackLabel={projects.stackLabel} />
   );
 
   return (
@@ -146,6 +150,10 @@ export default async function ProjectsSection({ dict, lang }: SectionProps) {
       >
         {projects.title}
       </h2>
+      {/* Alvo do aria-describedby dos links de linha (hidden: fora da leitura linear, mas ainda referenciável). */}
+      <span id={NEW_TAB_ID} hidden>
+        {ui.opensNewTab}
+      </span>
 
       <div className="mt-10 max-w-demo">
         <ul className="border-b border-linha-700">{current.map(row)}</ul>

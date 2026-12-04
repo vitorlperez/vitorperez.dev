@@ -581,6 +581,7 @@ const dict: SiteDict = {
     title: "Other projects",
     archivedLabel: "Early studies (2020–2021)",
     openApp: "Open app",
+    stackLabel: "Tech stack:",
     entries: [
       {
         id: "react-person-register-calc",
@@ -751,6 +752,8 @@ const dict: SiteDict = {
     copyEmail: "Copy email",
     copyProfile: "Copy profile as Markdown",
     copied: "Copied",
+    copiedEmail: "Email copied",
+    copiedProfile: "Profile copied",
     profileMarkdown: `# Vitor Perez
 
 Back-end software engineer · Manaus, Brazil · remote

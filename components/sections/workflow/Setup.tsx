@@ -53,7 +53,13 @@ export function WorkflowSetup({
               {s.label}
             </p>
             {/* Rótulo + código empilhados: a coluna inteira (44rem) cabe as linhas de comando. */}
-            <pre tabIndex={0} aria-labelledby={`fluxo-setup-passo-${i + 1}`} className={cx(codeBlock, "mt-3 text-papel-50")}>
+            {/* role=group: <pre> tem role genérico, que não pode ter nome (ARIA 1.2). group e não region: 5 landmarks seriam ruído. */}
+            <pre
+              tabIndex={0}
+              role="group"
+              aria-labelledby={`fluxo-setup-passo-${i + 1}`}
+              className={cx(codeBlock, "mt-3 text-papel-50")}
+            >
               <code>{s.code}</code>
             </pre>
           </li>
@@ -76,12 +82,18 @@ export function WorkflowSetup({
         </dl>
       ) : null}
 
-      {/* Prompt longo: recolhido, com as primeiras linhas visíveis; copiar não exige abrir. */}
-      <div className="group/prompt mt-8 min-w-0 overflow-hidden rounded-window border border-linha-700 bg-rio-900">
+      {/*
+        Prompt longo: recolhido, com as primeiras linhas visíveis; copiar não exige abrir.
+        Sem overflow-hidden no cartão (ele cortava o anel de foco); summary e <pre> ocupam a largura
+        toda, então o anel deles vai para dentro (offset negativo; `!` porque o :focus-visible global
+        de globals.css fica fora de layer e venceria a utilidade) e acompanha o raio do cartão.
+      */}
+      <div className="group/prompt mt-8 min-w-0 rounded-window border border-linha-700 bg-rio-900">
         <details className="group/details">
           <summary
             className={cx(
               "flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 sm:px-6",
+              "rounded-t-[calc(var(--radius-window)-1px)] focus-visible:outline-offset-[-4px]!",
               "[&::-webkit-details-marker]:hidden",
             )}
           >
@@ -94,8 +106,9 @@ export function WorkflowSetup({
           </summary>
           <pre
             tabIndex={0}
+            role="region"
             aria-label={prompt.title}
-            className="max-h-[28rem] overflow-y-auto border-t border-linha-700 px-4 py-4 font-mono text-sm leading-relaxed whitespace-pre-wrap text-papel-300 [overflow-wrap:anywhere] sm:px-6"
+            className="max-h-[28rem] focus-visible:outline-offset-[-4px]! overflow-y-auto border-t border-linha-700 px-4 py-4 font-mono text-sm leading-relaxed whitespace-pre-wrap text-papel-300 [overflow-wrap:anywhere] sm:px-6"
           >
             {prompt.text}
           </pre>

@@ -6,7 +6,9 @@ import { EASE_SPRING, STREAM_MS_PER_WORD, TYPE_MAX_MS, TYPE_MS_PER_CHAR } from "
 import { ASK_FOCUS_EVENT, ASK_INPUT_ID } from "@/components/shell/contract";
 import type { AskEntry, SiteDict } from "@/content/site/types";
 import { ask, MAX_QUERY, segment, wordCount, type AskResult } from "@/lib/ask";
+import type { BrandId } from "@/lib/brands";
 import { goToCitation } from "./cite";
+
 import { ASK_BOX_ID, INTRO_ATTR, INTRO_KEY } from "./intro";
 
 type Strings = SiteDict["hero"]["ask"];
@@ -14,6 +16,8 @@ type Strings = SiteDict["hero"]["ask"];
 type Props = {
   strings: Strings;
   entries: AskEntry[];
+  /** href da citação → território de cor (resolvido no server, para lib/brands não ir ao cliente). */
+  citeBrands: Record<string, BrandId>;
 };
 
 type Shown = { query: string; result: AskResult };
@@ -41,7 +45,8 @@ const POP: Keyframe[] = [{ transform: "none" }, { transform: "scale(1.06)" }, { 
  *  ~30px por cima do botão; 1.02 dá o mesmo "toque" sem invadir os vizinhos. */
 const POP_FIELD: Keyframe[] = [{ transform: "none" }, { transform: "scale(1.02)" }, { transform: "none" }];
 
-export default function AskBox({ strings, entries }: Props) {
+export default function AskBox({ strings, entries, citeBrands }: Props) {
+  const citeBrand = (href: string): BrandId | undefined => citeBrands[href];
   const initialQuery = firstQuestion(strings);
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState<Shown>(() => ({
@@ -360,14 +365,16 @@ export default function AskBox({ strings, entries }: Props) {
             <span className="sr-only">{strings.label}: </span>
             {reading ?? shown.query}
           </p>
+          {/* Reserva de 5 linhas (direcao-v2.md §2.6): na coluna da figura, a caixa não pode
+              crescer com a resposta, senão o fio e a figura descem (CLS). */}
+          <div className="mt-2 min-h-[5lh] text-md">
           {reading !== null ? (
-            <div aria-hidden="true" className="mt-3 grid gap-2.5">
+            <div aria-hidden="true" className="grid gap-2.5 pt-1">
               <span className="ask-skel h-3.5 w-full rounded-[2px]" />
               <span className="ask-skel h-3.5 w-3/5 rounded-[2px]" />
             </div>
           ) : result.kind === "answer" ? (
-            <>
-              <p className="measure mt-2 text-md text-papel-50" aria-hidden={streaming || undefined}>
+              <p className="measure text-papel-50" aria-hidden={streaming || undefined}>
                 {segments.map((s, i) => {
                   const pending = streaming && s.word >= (streamed ?? 0) ? "invisible" : "";
                   // Caret onde a resposta está "chegando"; largura 0 para não reflowar o texto.
@@ -389,6 +396,12 @@ export default function AskBox({ strings, entries }: Props) {
                   return caret ? [caret, node] : node;
                 })}
               </p>
+          ) : (
+            <p className={"measure " + (missed ? "text-alerta-300" : "text-papel-50")}>{strings.noMatch}</p>
+          )}
+          </div>
+          {/* Linha das citações sempre presente (min-h-11), com ou sem resposta: nada pula. */}
+          {result.kind === "answer" ? (
               <div
                 key={shown.query}
                 data-cite-in={citeIn && !streaming ? "" : undefined}
@@ -406,15 +419,20 @@ export default function AskBox({ strings, entries }: Props) {
                     onClick={(e) => {
                       if (goToCitation(c.href)) e.preventDefault();
                     }}
-                    className="ask-cite inline-flex min-h-11 items-center rounded-control border border-barro-400/60 px-3 text-sm text-barro-400 hover:border-barro-300 hover:text-barro-300"
+                    data-brand={citeBrand(c.href)}
+                    className={
+                      "ask-cite inline-flex min-h-11 items-center gap-2 rounded-control border px-3 text-sm text-barro-400 hover:text-barro-300 " +
+                      // Território de empresa (§1.3): ponto de 6px no tom dela e borda neutra.
+                      (citeBrand(c.href) ? "border-controle-500 hover:border-papel-300" : "border-barro-400/60 hover:border-barro-300")
+                    }
                   >
+                    {citeBrand(c.href) ? <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-brand" /> : null}
                     {c.label}
                   </a>
                 ))}
               </div>
-            </>
           ) : (
-            <p className={"measure mt-2 text-md " + (missed ? "text-alerta-300" : "text-papel-50")}>{strings.noMatch}</p>
+            <div aria-hidden="true" className="mt-4 min-h-11" />
           )}
         </div>
 

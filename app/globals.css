@@ -273,40 +273,137 @@ p { text-wrap: pretty; }
  * Estado estático (sem JS, RM, troca de idioma) = estado final: nada some, nada se desloca.
  * A coreografia H2 só existe sob html[data-motion="on"] sem data-arrival="vt", enquanto o hero
  * não tem data-done (o runtime marca no 1º foco/toque) nem foco dentro. Atrasos em --h2 (HTML). */
-@keyframes hero-photo { from { clip-path: circle(0% at 50% 42%); } }
 @keyframes hero-word { from { transform: translateY(0.5em); filter: blur(4px); } }
-@keyframes hero-ring {
-  0% { stroke-dashoffset: 100; stroke-opacity: 1; }
-  66% { stroke-dashoffset: 0; stroke-opacity: 1; }
-}
-@keyframes halo { to { background-position: 100% 0; } }
+@keyframes hero-floor { from { transform: translateY(24px); } }
+@keyframes curtain { to { transform: translateX(-50%); } }
 @keyframes ph-in { from { opacity: 0; transform: translateY(4px); } }
 @keyframes ph-out { to { opacity: 0; transform: translateY(-4px); } }
 
-/* H1 · foto "revelada": monocromo quente, a cor revela no hover da placa (sem scale/zoom). */
-.hero-photo {
-  clip-path: circle(50% at 50% 50%);
-  filter: grayscale(1) sepia(0.28) contrast(1.06) brightness(0.92);
-  transition: filter var(--duration-reveal) var(--ease-standard);
-  view-transition-name: avatar;
+/* ───────── V4 · hero no estilo [GNK] (direcao-v2.md §2.2–2.7) ─────────
+ * Um grid com áreas nomeadas, para a figura ser um único <picture> (index.tsx):
+ *   < 768   nome | figura (faixa de --fig-h) / fio / texto / caixa
+ *   768+    nome | figura / texto | figura / fio / caixa (largura total)
+ *   1280+   nome | figura / texto | figura / caixa | figura / fio
+ * A caixa só entra na coluna de texto a partir de 1280: entre 1024 e 1279 a coluna teria ~300px
+ * (main de 39–55rem menos a cortina de 18rem), estreita demais para campo + botão + resposta.
+ * O fio (.hero-floor) é o chão: a figura pisa nele e o fade de baixo a "afunda" nele.
+ * --hero-bleed = distância até a borda direita da viewport (padding do shell; a partir de lg,
+ * o que sobra depois do rail de 21rem e do main de até 60rem): cortina e fio sangram até lá
+ * (o body tem overflow-x: clip). --fig-h = altura da figura (§2.6, teto de 2× na largura de 190). */
+.hero-stage {
+  --hero-bleed: 1rem; --fig-h: 275px; --curtain-extra: 0rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: var(--fig-h);
+  grid-template-areas: "name fig" "floor floor" "copy copy" "ask ask";
+  column-gap: 0.75rem;
 }
-@media (hover: hover) and (pointer: fine) {
-  .hero-plate:hover .hero-photo { filter: none; }
+.hero-name { grid-area: name; align-self: end; padding-bottom: 0.75rem; }
+.hero-copy { grid-area: copy; margin-top: 1.5rem; }
+.hero-ask { grid-area: ask; margin-top: 2rem; }
+.hero-floor {
+  grid-area: floor; height: 1px; background: var(--color-linha-700);
+  margin-inline-end: calc(-1 * var(--hero-bleed));
 }
-.hero-ring circle { stroke-dasharray: 100; stroke-opacity: 0.35; }
+.hero-portrait {
+  grid-area: fig; position: relative;
+  display: grid; align-items: end; justify-items: center;
+}
+/* Moldura da figura: corta no fio (H1′ sobe de trás dele). Altura fixa + proporção do recorte
+   = espaço reservado antes da imagem chegar. Centrada na cortina (que sangra à direita). */
+.hero-figure {
+  position: relative; z-index: 1;
+  height: var(--fig-h); aspect-ratio: 380 / 550;
+  left: calc(var(--hero-bleed) / 2);
+  overflow: clip;
+}
+.hero-figure__img {
+  display: block; width: 100%; height: 100%;
+  /* §2.5: cor (a V2 entrou com o plano B1), correção leve. Sem troca no hover. */
+  filter: saturate(0.85) contrast(1.06);
+  /* §2.2: o recorte termina num corte reto; o fade de baixo o afunda no fio. */
+  mask-image: linear-gradient(to top, transparent, #000 20%);
+  view-transition-name: portrait;
+}
+/* H3′ · cortina das águas: 14 faixas (rio, marca, ocre e as 4 *-marca a 14–17%), blur estático,
+   elipse alta que acompanha a figura. Anda só por transform (≥ md, com motion, na tela). */
+.hero-curtain {
+  /* < 768 a coluna tem só a largura da figura: a cortina passa 3rem para a esquerda (atrás do
+     nome), senão a borda da caixa aparece antes de a elipse apagar. */
+  position: absolute; bottom: 0; left: -3rem; right: calc(-1 * var(--hero-bleed));
+  height: calc(var(--fig-h) + var(--curtain-extra));
+  overflow: hidden; pointer-events: none;
+  /* Elipse do §2.7 ∩ fade no topo: a elipse alta passa da borda de cima da caixa, e sem o fade
+     a cortina começaria numa linha reta acima da cabeça. */
+  mask-image: radial-gradient(ellipse 60% 70% at 50% 40%, #000 55%, transparent),
+    linear-gradient(to bottom, transparent, #000 30%);
+  mask-composite: intersect;
+}
+.hero-curtain__band {
+  --s: calc(100% / 14);
+  position: absolute; inset-block: 0; left: -40px; width: calc(200% + 80px);
+  background: linear-gradient(90deg,
+    var(--color-rio-800) 0 var(--s),
+    color-mix(in srgb, var(--color-allstacks-marca) 16%, transparent) 0 calc(var(--s) * 2),
+    var(--color-marca-900) 0 calc(var(--s) * 3),
+    color-mix(in srgb, var(--color-estoca-marca) 15%, transparent) 0 calc(var(--s) * 4),
+    color-mix(in srgb, var(--color-barro-400) 22%, transparent) 0 calc(var(--s) * 5),
+    color-mix(in srgb, var(--color-cloudia-marca) 17%, transparent) 0 calc(var(--s) * 6),
+    color-mix(in srgb, var(--color-wasion-marca) 14%, transparent) 0 calc(var(--s) * 7),
+    var(--color-rio-800) 0 calc(var(--s) * 8),
+    color-mix(in srgb, var(--color-allstacks-marca) 16%, transparent) 0 calc(var(--s) * 9),
+    var(--color-marca-900) 0 calc(var(--s) * 10),
+    color-mix(in srgb, var(--color-estoca-marca) 15%, transparent) 0 calc(var(--s) * 11),
+    color-mix(in srgb, var(--color-barro-400) 22%, transparent) 0 calc(var(--s) * 12),
+    color-mix(in srgb, var(--color-cloudia-marca) 17%, transparent) 0 calc(var(--s) * 13),
+    color-mix(in srgb, var(--color-wasion-marca) 14%, transparent) 0 100%);
+  filter: blur(40px);
+}
+/* Logos em cor na frase de empresas (§1.3–1.4): 22px (20px < 768), largura pela proporção.
+   Hover/foco: 85% → 100% de opacidade, nada se move ([EK]). Alvo de toque de 44px por ::before. */
+.hero-companies { line-height: 2; }
+.hero-logo-slot { display: inline-block; vertical-align: middle; }
+.hero-logo-link { position: relative; display: inline-block; border-radius: 2px; }
+.hero-logo-link::before { content: ""; position: absolute; inset-inline: 0; top: 50%; height: 2.75rem; translate: 0 -50%; }
+.hero-logo {
+  display: block; height: 20px; width: auto; aspect-ratio: var(--logo-ratio);
+  mask-size: 100% 100%; mask-repeat: no-repeat;
+  opacity: 0.85; transition: opacity var(--duration-micro) var(--ease-standard);
+}
+.hero-logo-link:is(:hover, :focus-visible) .hero-logo { opacity: 1; }
 
-/* H3 · halo "encontro das águas": 1,6× a placa, só a partir de md; anda só com motion. */
-.hero-halo { display: none; }
+@media (min-width: 40rem) { .hero-stage { --hero-bleed: 2rem; } }
 @media (min-width: 48rem) {
-  .hero-halo {
-    display: block; position: absolute; inset: -30%; pointer-events: none;
-    background: linear-gradient(90deg,
-      var(--color-rio-800), var(--color-marca-900), rgb(226 166 75 / 0.22), var(--color-rio-800),
-      var(--color-marca-900), rgb(226 166 75 / 0.22), var(--color-rio-800), var(--color-marca-900),
-      rgb(226 166 75 / 0.22), var(--color-rio-800)) 0 0 / 200% 100%;
-    filter: blur(24px);
-    mask: radial-gradient(closest-side, #000 60%, transparent);
+  .hero-stage {
+    --fig-h: 360px; --curtain-extra: 4rem;
+    grid-template-columns: minmax(0, 1fr) 14rem;
+    grid-template-rows: none;
+    grid-template-areas: "name fig" "copy fig" "floor floor" "ask ask";
+    column-gap: 2rem;
   }
+  .hero-name { align-self: start; padding-bottom: 0; }
+  .hero-copy { margin-top: 1.25rem; padding-bottom: 2.5rem; }
+  .hero-ask { margin-top: 2.5rem; }
+  .hero-figure { aspect-ratio: 380 / 852; }
+  .hero-curtain { left: 0; }
+  .hero-figure__img { mask-image: linear-gradient(to top, transparent, #000 16%); }
+  .hero-logo { height: 22px; }
+}
+@media (min-width: 64rem) {
+  .hero-stage {
+    --hero-bleed: max(100vw - 81rem, 4rem); --fig-h: 400px;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+  }
+}
+@media (min-width: 80rem) {
+  .hero-stage {
+    --fig-h: 426px;
+    grid-template-columns: minmax(0, 38rem) 22rem;
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas: "name fig" "copy fig" "ask fig" "floor floor";
+  }
+  .hero-copy { padding-bottom: 0; }
+  .hero-ask { margin-top: 1.75rem; padding-bottom: 1.75rem; }
 }
 
 /* H5 · caixa: citação com marca-texto crescendo da esquerda; skeleton com brilho. */
@@ -332,11 +429,10 @@ p { text-wrap: pretty; }
 .stack-strip__item:is(:hover, :focus-visible) { background-size: 100% 0.45em; }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  html[data-motion="on"]:not([data-arrival="vt"]) [data-hero]:not([data-done]):not(:focus-within) .hero-photo {
-    animation: hero-photo var(--duration-enter) var(--ease-out-expo) backwards;
-  }
-  html[data-motion="on"]:not([data-arrival="vt"]) [data-hero]:not([data-done]):not(:focus-within) .hero-ring circle {
-    animation: hero-ring calc(var(--duration-draw) * 1.5) var(--ease-in-out-quart) 120ms backwards;
+  /* H1′ · ele sobe do chão: as canelas saem de trás do fio (a moldura corta). Sem clip-path nem
+     opacidade: a cabeça é pintada desde o 1º frame. */
+  html[data-motion="on"]:not([data-arrival="vt"]) [data-hero]:not([data-done]):not(:focus-within) .hero-figure__img {
+    animation: hero-floor var(--duration-enter) var(--ease-out-expo) backwards;
   }
   html[data-motion="on"]:not([data-arrival="vt"]) [data-hero]:not([data-done]):not(:focus-within) .hero-word {
     clip-path: inset(-0.25em -0.25em 0 -0.25em);
@@ -356,8 +452,11 @@ p { text-wrap: pretty; }
     animation: rv var(--duration-reveal) var(--ease-out-soft) var(--h2) backwards;
   }
 
-  html[data-motion="on"] .hero-halo { animation: halo 24s linear infinite alternate; }
-  html[data-motion="on"] .hero-halo[data-offscreen] { animation-play-state: paused; }
+  /* H3′: a cortina anda só a partir de md (parada no mobile) e pausa fora da tela. */
+  @media (min-width: 48rem) {
+    html[data-motion="on"] .hero-curtain__band { animation: curtain 28s linear infinite alternate; }
+    html[data-motion="on"] .hero-curtain[data-offscreen] .hero-curtain__band { animation-play-state: paused; }
+  }
 
   .ask-ph__in { animation: ph-in var(--duration-ui) var(--ease-out-soft) both; }
   .ask-ph__out { animation: ph-out var(--duration-ui) var(--ease-in-quick) both; }

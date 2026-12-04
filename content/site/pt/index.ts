@@ -330,7 +330,7 @@ const dict: SiteDict = {
         "curiosidade", "curiosidades", "hobby",
       ],
       answer:
-        "Tem: o Regras Para Dormir, um canal de terror feito por uma linha de agentes e código, com aprovação humana do roteiro. Cada episódio custa cerca de US$ 0,25 e o render leva de 10 a 20 minutos num Mac.",
+        "Tem: o Regras Para Dormir, um canal de terror feito por uma linha de agentes e código, com aprovação humana do roteiro. Cada episódio custa cerca de US$ 0,25 de API de narração (TTS e Whisper), e o render leva de 10 a 20 minutos num Mac.",
       citations: [{ label: "Curiosidades", href: "#curiosidades" }],
     },
   ],
@@ -528,7 +528,7 @@ const dict: SiteDict = {
         },
         {
           term: "Gate humano",
-          detail: "Cada esteira tem worktree git próprio. A implementação exige o plano aprovado e intacto (sha256), e quem aprova é a pessoa, nunca o agente.",
+          detail: "Nas esteiras (lanes) do Herdr, cada uma tem worktree git próprio. A implementação exige o plano aprovado e intacto (sha256), e quem aprova é a pessoa, nunca o agente.",
         },
       ],
     },
@@ -549,8 +549,8 @@ const dict: SiteDict = {
     },
     behindTheScenes: {
       title: "Bastidores deste site",
-      lead: "Este site foi construído por agentes do Herdr, e os revisores reprovaram {rejected} vezes antes de aprovar. Reproduza o registro real, esteira por esteira.",
-      demoTitle: "Registro real das esteiras deste site",
+      lead: "Este site foi construído por agentes do Herdr, e os revisores reprovaram {rejected} vezes antes de aprovar. Reproduza o registro real das unidades de entrega (e1 a e10), uma a uma.",
+      demoTitle: "Registro real das unidades de entrega deste site",
     },
   },
   projects: {
@@ -677,22 +677,22 @@ const dict: SiteDict = {
     },
     cost: {
       title: "Quanto custa um episódio",
-      caption: "Custo aproximado de um episódio, por etapa",
+      caption: "Custo aproximado de API de um episódio, por etapa",
       lines: [
         { label: "Narração (TTS)", tech: "gpt-4o-mini-tts", value: "US$ 0,18", step: "audio" },
         { label: "Tempos por palavra", tech: "Whisper", value: "US$ 0,07", step: "audio" },
         { label: "Visual (código)", value: "US$ 0", step: "visual" },
         { label: "Trilha e efeitos", value: "US$ 0", step: "audio" },
       ],
-      total: { label: "Total por episódio", value: "~US$ 0,25" },
-      note: "Render de 10 a 20 minutos num Mac.",
+      total: { label: "Total de API da narração por episódio", value: "~US$ 0,25" },
+      note: "O ~US$ 0,25 é o custo de API da narração (TTS e Whisper), não da produção inteira. Render de 10 a 20 minutos num Mac.",
     },
     facts: {
       title: "O que os dados ensinaram",
       items: [
         { value: "3 → 89", label: "inscritos em ~2 semanas", asOf: "20/11 → ~03/12/2026" },
         { value: "~90%", label: "das views vêm dos Shorts; um Short teve 1.341 views e 64,1% de retenção" },
-        { value: "0,91% → 3,3%", label: "de CTR em 7 dias, depois de mudar a embalagem da thumb" },
+        { value: "0,91% → 3,3%", label: "de CTR: 0,91% na 1ª thumb, 3,3% em 7 dias depois de mudar a embalagem" },
         { value: "3 + ~10", label: "episódios e Shorts por semana, planejados por um piloto diário do harness" },
       ],
     },

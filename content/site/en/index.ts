@@ -331,7 +331,7 @@ const dict: SiteDict = {
         "fun facts", "hobby", "side project",
       ],
       answer:
-        "Yes: Regras Para Dormir, a horror channel made by a line of agents and code, with human approval of the script. An episode costs about US$ 0.25 and takes 10 to 20 minutes to render on a Mac.",
+        "Yes: Regras Para Dormir, a horror channel made by a line of agents and code, with human approval of the script. An episode costs about US$ 0.25 in narration API fees (TTS and Whisper), and takes 10 to 20 minutes to render on a Mac.",
       citations: [{ label: "Fun facts", href: "#curiosidades" }],
     },
   ],
@@ -529,7 +529,7 @@ const dict: SiteDict = {
         },
         {
           term: "Human gate",
-          detail: "Each lane has its own git worktree. Implementation requires the approved, untouched plan (sha256), and a person approves it, never the agent.",
+          detail: "In Herdr, each lane has its own git worktree. Implementation requires the approved, untouched plan (sha256), and a person approves it, never the agent.",
         },
       ],
     },
@@ -550,8 +550,8 @@ const dict: SiteDict = {
     },
     behindTheScenes: {
       title: "Behind the scenes of this site",
-      lead: "Agents running on Herdr built this site, and reviewers rejected work {rejected} times before approving it. Replay the real log, lane by lane.",
-      demoTitle: "Real log of this site's lanes",
+      lead: "Agents running on Herdr built this site, and reviewers rejected work {rejected} times before approving it. Replay the real log of the delivery units (e1 to e10), one by one.",
+      demoTitle: "Real log of this site's delivery units",
     },
   },
   projects: {
@@ -662,7 +662,7 @@ const dict: SiteDict = {
         {
           id: "audio",
           label: "Audio: narration, SFX, mix",
-          detail: "TTS narration with per-word timings, mixing with ducking at −15 LUFS, and sound effects synthesized in code. An audio director leads and a validator checks.",
+          detail: "TTS narration with per-word timings, mixing with ducking and −15 LUFS, and sound effects synthesized in code. An audio director leads and a validator checks.",
         },
         {
           id: "visual",
@@ -678,22 +678,22 @@ const dict: SiteDict = {
     },
     cost: {
       title: "What an episode costs",
-      caption: "Approximate cost of one episode, by step",
+      caption: "Approximate API cost of one episode, by step",
       lines: [
         { label: "Narration (TTS)", tech: "gpt-4o-mini-tts", value: "US$ 0.18", step: "audio" },
         { label: "Per-word timings", tech: "Whisper", value: "US$ 0.07", step: "audio" },
         { label: "Visuals (code)", value: "US$ 0", step: "visual" },
         { label: "Soundtrack and effects", value: "US$ 0", step: "audio" },
       ],
-      total: { label: "Total per episode", value: "~US$ 0.25" },
-      note: "Render takes 10 to 20 minutes on a Mac.",
+      total: { label: "Narration API total per episode", value: "~US$ 0.25" },
+      note: "The ~US$ 0.25 is the narration API cost (TTS and Whisper), not the whole production. Render takes 10 to 20 minutes on a Mac.",
     },
     facts: {
       title: "What the data taught",
       items: [
         { value: "3 → 89", label: "subscribers in ~2 weeks", asOf: "Nov 20 → ~Dec 3, 2026" },
         { value: "~90%", label: "of views come from Shorts; one Short got 1,341 views and 64.1% retention" },
-        { value: "0.91% → 3.3%", label: "CTR over 7 days, after changing the thumbnail packaging" },
+        { value: "0.91% → 3.3%", label: "CTR: 0.91% on the first thumbnail, 3.3% over 7 days after changing the packaging" },
         { value: "3 + ~10", label: "episodes and Shorts per week, planned by a daily harness pilot" },
       ],
     },

@@ -39,29 +39,25 @@ const dict: SiteDict = {
   hero: {
     name: "Vitor Perez",
     role: "Back-end software engineer",
-    tagline: "5+ years in Python back ends (Django, FastAPI), now building with LLMs.",
-    current: "Now on the AI team at Allstacks, working remotely from Manaus, Brazil.",
+    tagline: "Python back end (Django, FastAPI) for 5+ years; now LLMs too.",
+    current: "Now on the AI team at Allstacks. Before that, Estoca, Cloudiabot and Wasion.",
     avatarAlt: "Portrait of Vitor Perez",
     companies: [
       {
         name: "Allstacks",
         href: "#experiencia-allstacks",
-        logo: { src: "/media/logos/allstacks.svg", alt: "Allstacks" },
       },
       {
         name: "Estoca",
         href: "#experiencia-estoca",
-        logo: { src: "/media/logos/estoca.svg", alt: "Estoca" },
       },
       {
         name: "Cloudiabot",
         href: "#experiencia-cloudiabot",
-        logo: { src: "/media/logos/cloudiabot.svg", alt: "Cloudiabot" },
       },
       {
         name: "Wasion",
         href: "#experiencia-wasion",
-        logo: { src: "/media/logos/wasion.svg", alt: "Wasion" },
       },
     ],
     ask: {
@@ -77,7 +73,7 @@ const dict: SiteDict = {
         "How do I reach him?",
       ],
       noMatch: "I couldn't find that in the archive. Try one of these:",
-      disclaimer: "Pre-written answers drawn from this site · nothing leaves your browser",
+      disclaimer: "Pre-written answers · nothing leaves your browser",
       citationsLabel: "Sources in the archive",
     },
   },
@@ -90,7 +86,7 @@ const dict: SiteDict = {
         "role", "allstacks",
       ],
       answer:
-        "Since June 2025 he has been a software engineer on the AI team at Allstacks, a US engineering-intelligence company. He works remotely from Manaus, on Python/Django back-end code and on natural-language queries over engineering metrics with LangChain.",
+        "Since Jun 2025 he is on the AI team at Allstacks, a US company. Remote, on Django back-end code and natural-language queries over engineering metrics.",
       citations: [{ label: "Allstacks", href: "#experiencia-allstacks" }],
     },
     {
@@ -101,7 +97,7 @@ const dict: SiteDict = {
         "slug", "database per customer", "architecture", "scale", "large scale", "estoca",
       ],
       answer:
-        "At Estoca he redesigned the architecture for a high-scale customer that later became one of the company's largest partners: subdomain-based multi-tenancy in Django, with requests routed dynamically to separate databases by domain slug. You can try the idea in the Estoca demo.",
+        "At Estoca he redesigned the architecture for a high-scale customer: subdomain-based multi-tenancy in Django, routing requests dynamically to separate databases by domain slug.",
       citations: [{ label: "Estoca", href: "#experiencia-estoca" }],
     },
     {
@@ -112,7 +108,7 @@ const dict: SiteDict = {
         "featured", "documents", "semantic search", "platform", "rag", "drive", "notion",
       ],
       answer:
-        "It's his featured personal project: a document-intelligence platform. It connects Google Drive, OneDrive, Notion and ClickUp, runs text and semantic search, and answers questions with AI over the indexed files. This site is built as an Arquivio of his career.",
+        "His featured personal project: a document-intelligence platform. It connects Google Drive, OneDrive, Notion and ClickUp, with text and semantic search and AI answers over the files.",
       citations: [{ label: "Arquivio", href: "#arquivio" }],
     },
     {
@@ -123,7 +119,7 @@ const dict: SiteDict = {
         "resume", "cv", "estoca", "allstacks", "cloudiabot", "cloudia", "wasion",
       ],
       answer:
-        "Four: Allstacks (since Jun 2025, AI team), Estoca (Feb 2023 to Jun 2025, logistics), Cloudiabot (Sep 2021 to Jan 2023, chatbots) and Wasion International (2021 internship, energy-meter factory).",
+        "Four: Allstacks (since Jun 2025, AI), Estoca (Feb 2023–Jun 2025, logistics), Cloudiabot (Sep 2021–Jan 2023, chatbots) and Wasion (2021 internship, energy meters).",
       citations: [
         { label: "Allstacks", href: "#experiencia-allstacks" },
         { label: "Estoca", href: "#experiencia-estoca" },
@@ -139,7 +135,7 @@ const dict: SiteDict = {
         "first", "tracking",
       ],
       answer:
-        "He was a full-stack intern at Wasion International, a smart energy-meter maker, in Manaus from Jan to Aug 2021. He built internal web apps for product control and tracking in Flask, JavaScript, jQuery and Bootstrap, on MySQL and MariaDB.",
+        "He was a full-stack intern at Wasion International, a smart energy-meter maker in Manaus (Jan–Aug 2021). He built internal web apps for product control and tracking in Flask and MySQL.",
       citations: [{ label: "Wasion", href: "#experiencia-wasion" }],
     },
     {
@@ -150,7 +146,7 @@ const dict: SiteDict = {
         "profile", "bio", "profession",
       ],
       answer:
-        "Vitor Perez is a back-end software engineer in Manaus, Brazil, with 5+ years of experience in Python, Django and FastAPI. He is now on Allstacks' AI team, working with LLMs, and has previously worked in logistics, chatbots and manufacturing.",
+        "Vitor Perez is a back-end software engineer in Manaus, Brazil, with 5+ years in Python, Django and FastAPI. Now on Allstacks' AI team, using LLMs; before, logistics, chatbots and manufacturing.",
       citations: [
         { label: "Experience", href: "#experiencia" },
         { label: "Contact", href: "#contato" },
@@ -163,7 +159,7 @@ const dict: SiteDict = {
         "cloudiabot", "cloudia", "flow builder", "lambda", "chatbot platform",
       ],
       answer:
-        "He was a back-end software engineer at Cloudiabot from Sep 2021 to Jan 2023, in São Paulo. He worked on core services of the chatbot platform: flow-builder APIs, integrations with WhatsApp, Meta and healthcare platforms, and AWS Lambda automations, using Flask, Docker, ECS and RDS.",
+        "He was a back-end software engineer at Cloudiabot (Sep 2021–Jan 2023, São Paulo): flow-builder APIs, integrations with WhatsApp, Meta and healthcare platforms, and AWS Lambda automations.",
       citations: [{ label: "Cloudiabot", href: "#experiencia-cloudiabot" }],
     },
     {
@@ -174,7 +170,7 @@ const dict: SiteDict = {
         "number", "hire", "hiring", "message", "talk",
       ],
       answer:
-        "By email (vitorlperez1@gmail.com), WhatsApp (+55 92 98271-9710), LinkedIn or GitHub. All four links are in the contact section, next to a button that copies his profile as Markdown.",
+        "By email (vitorlperez1@gmail.com), WhatsApp (+55 92 98271-9710), LinkedIn or GitHub. The links are in the contact section, next to a button that copies his profile as Markdown.",
       citations: [{ label: "Contact", href: "#contato" }],
     },
     {
@@ -185,7 +181,7 @@ const dict: SiteDict = {
         "rag", "openai", "gpt", "chatbot", "model",
       ],
       answer:
-        "It's his recent focus. At Allstacks he uses LangChain and Django to query project and team metrics in natural language. In Arquivio, his personal project, he combines semantic search with AI-assisted questions over documents.",
+        "It's his recent focus. At Allstacks he uses LangChain and Django to query metrics in natural language; in Arquivio, a personal project, it's semantic search plus AI questions over documents.",
       citations: [
         { label: "Allstacks", href: "#experiencia-allstacks" },
         { label: "Arquivio", href: "#arquivio" },
@@ -199,7 +195,7 @@ const dict: SiteDict = {
         "django", "fastapi", "flask", "postgres", "postgresql", "redis", "skills", "tools",
       ],
       answer:
-        "Python on the back end, with Django and FastAPI, over PostgreSQL and Redis. React and some Vue.js on the front. AWS (ECS, RDS, Lambda), Docker and CI/CD for infrastructure. Use the technology filter in the experience section to see where each one shipped.",
+        "Python on the back end, with Django and FastAPI, over PostgreSQL and Redis; React and some Vue.js on the front. AWS (ECS, RDS, Lambda), Docker and CI/CD for infrastructure.",
       citations: [{ label: "Experience", href: "#experiencia" }],
     },
     {
@@ -210,7 +206,7 @@ const dict: SiteDict = {
         "how long", "anos", "tempo", "experiencia",
       ],
       answer:
-        "5+ years. He started as a full-stack intern in 2021, moved through chatbots and logistics, and now works on applied AI. Four companies, in reverse chronological order in the experience section.",
+        "5+ years. He started as a full-stack intern in 2021, moved through chatbots and logistics, and now works on applied AI.",
       citations: [{ label: "Experience", href: "#experiencia" }],
     },
     {
@@ -221,7 +217,7 @@ const dict: SiteDict = {
         "deploy", "devops", "github actions", "circleci", "datadog", "infrastructure",
       ],
       answer:
-        "He has used AWS (ECS, RDS, Lambda, CloudWatch), Docker and CI/CD pipelines with GitHub Actions and CircleCI. At Cloudiabot he worked with services on ECS and automations on Lambda, and at Estoca he used Datadog.",
+        "He has used AWS (ECS, RDS, Lambda, CloudWatch), Docker and CI/CD with GitHub Actions and CircleCI. At Cloudiabot: ECS services and Lambda automations; at Estoca: Datadog.",
       citations: [
         { label: "Cloudiabot", href: "#experiencia-cloudiabot" },
         { label: "Estoca", href: "#experiencia-estoca" },
@@ -257,7 +253,7 @@ const dict: SiteDict = {
         "prefetch", "10x", "80%", "load", "database", "n+1", "desempenho",
       ],
       answer:
-        "In Django, by Vitor's own account, from his LinkedIn posts: a 10x speedup on a view by swapping .all() for prefetching, and 80% less database load on a report query using values_list().",
+        "In Django, by Vitor's own account in LinkedIn posts: a 10x speedup on a view (.all() swapped for prefetching) and 80% less database load on a report query (values_list()).",
       citations: [{ label: "Contact", href: "#contato" }],
     },
     {
@@ -269,7 +265,7 @@ const dict: SiteDict = {
         "appointments", "healthcare", "clinic", "flow", "webhook", "cloudia", "cloudiabot",
       ],
       answer:
-        "At Cloudiabot, from 2021 to 2023, he built core services of the chatbot platform: REST APIs, integrations with the official WhatsApp API, with Meta, and with healthcare platforms for automated appointment booking.",
+        "At Cloudiabot (2021–2023) he built REST APIs and integrations with the official WhatsApp API, with Meta, and with healthcare platforms for automated appointment booking.",
       citations: [{ label: "Cloudiabot", href: "#experiencia-cloudiabot" }],
     },
     {
@@ -281,7 +277,7 @@ const dict: SiteDict = {
         "sozinho", "incidentes", "estoca",
       ],
       answer:
-        "At Estoca he was part of a three-developer task force that stabilized critical problems; after two months, critical incidents dropped significantly. In another context he was also the only developer responsible for the whole infrastructure.",
+        "At Estoca he joined a three-developer task force that stabilized critical problems; after two months, critical incidents dropped significantly. Elsewhere he was the only developer responsible for the infrastructure.",
       citations: [{ label: "Estoca", href: "#experiencia-estoca" }],
     },
     {
@@ -292,7 +288,7 @@ const dict: SiteDict = {
         "tailwind", "full stack", "fullstack", "full-stack",
       ],
       answer:
-        "Back end is his focus, but he does front end too. He worked on Estoca's new customer portal (FastAPI APIs and a React front end), picked up Vue.js tasks at Allstacks, and wrote Arquivio's React 19 and Next.js interface.",
+        "Back end is his focus, but he does front end too: Estoca's new customer portal (FastAPI and React), Vue.js tasks at Allstacks, and Arquivio's React 19 and Next.js interface.",
       citations: [
         { label: "Estoca", href: "#experiencia-estoca" },
         { label: "Arquivio", href: "#arquivio" },
@@ -306,7 +302,7 @@ const dict: SiteDict = {
         "claude", "workflow", "automation", "behind the scenes", "pilot",
       ],
       answer:
-        "He uses Herdr, a third-party open source project, and built the hh harness on top of it, an add-on, not a fork: an AI pilot delegates work to agents and accepts only what comes with evidence from a separate reviewer. He uses the method at hub financeiro and built this site with it. The behind-the-scenes demo shows the rejections.",
+        "He built the hh harness, an add-on to third-party Herdr (not a fork): a pilot delegates to agents and accepts only evidence-backed work. Used at hub financeiro and on this site.",
       citations: [
         { label: "Herdr", href: "#fluxo" },
         { label: "Behind the scenes", href: "#fluxo-bastidores" },
@@ -320,7 +316,7 @@ const dict: SiteDict = {
         "haiku", "sonnet", "opus", "reviewer", "plan",
       ],
       answer:
-        "Herdr is a third-party open source project (herdr.dev, Apache-2.0) for running coding agents. Herdr stays as it is: Vitor built the hh layer, a Python CLI, on top of it as an add-on, not a fork. Each role has its own model and effort, and the smallest one that works wins (haiku, sonnet, opus). Implementation only starts once a person has approved the plan.",
+        "Herdr is a third-party open source project (herdr.dev, Apache-2.0) for running coding agents. hh, Vitor's Python CLI, is an add-on on top of it, not a fork.",
       citations: [{ label: "Herdr", href: "#fluxo" }],
     },
     {
@@ -331,36 +327,59 @@ const dict: SiteDict = {
         "fun facts", "hobby", "side project",
       ],
       answer:
-        "Yes: Regras Para Dormir, a horror channel made by a line of agents and code, with human approval of the script. An episode costs about US$ 0.25 in narration API fees (TTS and Whisper), and takes 10 to 20 minutes to render on a Mac.",
+        "Yes: Regras Para Dormir, a horror channel made by a line of agents and code, with human approval of the script. An episode costs ~US$ 0.25 in narration API fees.",
       citations: [{ label: "Fun facts", href: "#curiosidades" }],
     },
   ],
   arquivio: {
     title: "Arquivio",
-    lead: "A document-intelligence platform. Vitor's personal project.",
+    lead: "A document-intelligence platform. Personal project.",
     body: [
-      "A company's documents live in too many places: Drive, OneDrive, Notion, ClickUp. Arquivio connects those sources, indexes the content and lets a team find what it needs two ways: text search for the exact term, semantic search for the idea.",
-      "On top of the indexed library you can ask in plain language and get an AI answer with the source passages attached. The product is multi-organization, with usage tracking and health checks.",
-      "The demo beside this text runs on a fictional library. Switch between text and semantic search and watch the same question return different results.",
-    ],
+        "Connects Drive, OneDrive, Notion and ClickUp and lets a team find what it needs with text or semantic search.",
+      ],
     stack: [
-      "Python", "FastAPI", "SQLAlchemy", "Alembic", "Celery", "Redis", "PostgreSQL 16",
-      "React 19", "Next.js", "TypeScript", "Tailwind", "OpenAI", "WorkOS", "Resend",
-      "Docker Compose",
-    ],
+        "Python",
+        "FastAPI",
+        "PostgreSQL 16",
+        "React 19",
+        "Next.js",
+        "SQLAlchemy",
+        "Alembic",
+        "Celery",
+        "Redis",
+        "TypeScript",
+        "Tailwind",
+        "OpenAI",
+        "WorkOS",
+        "Resend",
+        "Docker Compose",
+      ],
     links: [{ label: "View code on GitHub", href: REPO("Document-AI") }],
     demoTitle: "Arquivio demo with fictional documents",
     architecture: {
       title: "How Arquivio works",
       alt: "Diagram: connectors for Drive, OneDrive, Notion and ClickUp feed Celery queues backed by Redis, which index into PostgreSQL; the FastAPI API serves the Next.js interface.",
     },
+    more: {
+      "label": "How Arquivio works",
+      "body": [
+        "A company's documents live in too many places: Drive, OneDrive, Notion, ClickUp. Arquivio connects those sources and indexes the content. Search works two ways: text, for the exact term, and semantic, for the idea.",
+        "On top of the indexed library you can ask in plain language and get an AI answer with the source passages attached. The product is multi-organization, with usage tracking and health checks."
+      ]
+    },
   },
   experience: {
     title: "Experience",
-    lead: "Four companies, newest first. Company numbers are the company's own, with source and date.",
+    lead: "Four companies, newest first.",
     filter: { label: "Filter by technology", all: "All" },
     showDemo: "See it in action",
     hideDemo: "Close demo",
+    more: {
+      "label": "See details",
+      "body": [
+        "Company numbers are the company's own, with source and date."
+      ]
+    },
     entries: [
       {
         id: "allstacks",
@@ -369,14 +388,14 @@ const dict: SiteDict = {
         period: "Jun 2025 – present",
         location: "International project (US) · remote",
         summary:
-          "Engineering intelligence: Allstacks turns software-delivery data into metrics and insights. On the AI team, Vitor works on letting teams query their own numbers in plain language.",
+          "Engineering intelligence. On the AI team, Vitor builds plain-language queries over team metrics.",
         highlights: [
-          "Builds, on the AI team, natural-language querying of project and team metrics with Django and LangChain.",
-          "Develops new AI features with LLMs and generative AI on top of the existing back end.",
-          "Implements APIs in the Allstacks Analytics back end, in Python/Django on PostgreSQL.",
-          "Maintains and improves the platform's back end.",
-          "Picks up occasional front-end tasks in Vue.js.",
-        ],
+        "Allstacks turns software-delivery data into metrics and insights.",
+        "Builds natural-language querying of project and team metrics with Django and LangChain.",
+        "Develops new AI features with LLMs and generative AI on top of the existing back end.",
+        "Implements APIs, maintains and improves the Allstacks Analytics back end, in Python/Django on PostgreSQL.",
+        "Picks up occasional front-end tasks in Vue.js.",
+      ],
         stack: ["Python", "Django", "LLM", "Generative AI", "LangChain", "PostgreSQL", "SQLAlchemy", "Vue.js"],
         demo: "allstacks",
         metrics: [
@@ -391,7 +410,6 @@ const dict: SiteDict = {
             sourceUrl: "https://allstacks.com/blog/allstacks-announces-10m-in-series-a-funding",
           },
         ],
-        logo: { src: "/media/logos/allstacks.svg", alt: "Allstacks logo" },
       },
       {
         id: "estoca",
@@ -400,15 +418,14 @@ const dict: SiteDict = {
         period: "Feb 2023 – Jun 2025",
         location: "São Paulo, Brazil · remote",
         summary:
-          "A logistics platform serving customers across Latin America. Full stack with a back-end focus: microservices plus integrations with ERPs and carriers.",
+          "Logistics in Latin America. Full stack, back-end focus: microservices and integrations with ERPs and carriers.",
         highlights: [
-          "Worked on the new customer portal on microservices: REST APIs in FastAPI and a React front end, so customers see and manage their own data in real time.",
-          "Redesigned the architecture for a high-scale customer that later became one of the company's largest partners, using subdomain-based multi-tenancy in Django.",
-          "Implemented dynamic routing to separate databases by domain slug.",
-          "Worked on microservices and on integrations with ERPs and carriers.",
-          "Joined a three-developer task force to stabilize critical problems. After two months, critical incidents dropped significantly.",
-          "Worked with testing (Pytest, TDD) and monitoring (Datadog) in CI/CD pipelines on AWS.",
-        ],
+        "New customer portal on microservices (FastAPI and React), to view and manage data in real time.",
+        "Redesigned the architecture for a high-scale customer that later became one of the company's largest partners.",
+        "Subdomain-based multi-tenancy in Django, with dynamic routing to separate databases by domain slug.",
+        "Joined a three-developer task force to stabilize critical problems; after two months, critical incidents dropped significantly.",
+        "Testing (Pytest, TDD) and monitoring (Datadog) in CI/CD pipelines on AWS.",
+      ],
         stack: [
           "Python", "Django", "FastAPI", "React", "AWS", "CI/CD", "REST", "PostgreSQL", "Redis",
           "MongoDB", "Datadog", "Pytest", "TDD",
@@ -436,7 +453,6 @@ const dict: SiteDict = {
             sourceUrl: "https://estoca.com.br",
           },
         ],
-        logo: { src: "/media/logos/estoca.svg", alt: "Estoca logo" },
       },
       {
         id: "cloudiabot",
@@ -445,15 +461,14 @@ const dict: SiteDict = {
         period: "Sep 2021 – Jan 2023",
         location: "São Paulo, Brazil",
         summary:
-          "A chatbot platform. Vitor worked on core services: REST APIs and integrations with WhatsApp, Meta and healthcare platforms.",
+          "A chatbot platform. REST APIs and integrations with WhatsApp, Meta and healthcare platforms.",
         highlights: [
-          "Developed the REST APIs behind the chatbot platform's core services, in Python.",
-          "Built the APIs for the chatbot flow builder.",
-          "Integrated the platform with the official WhatsApp API and the Meta API.",
-          "Integrated healthcare platforms for automated appointment booking.",
-          "Created automations on AWS Lambda.",
-          "Ran Flask services in Docker on AWS (ECS and RDS), tested with Pytest and Postman.",
-        ],
+        "Developed in Python the REST APIs behind the platform's core services, including the chatbot flow builder.",
+        "Integrated the platform with the official WhatsApp API and the Meta API.",
+        "Integrated healthcare platforms for automated appointment booking.",
+        "Created automations on AWS Lambda.",
+        "Ran Flask services in Docker on AWS (ECS and RDS), tested with Pytest and Postman.",
+      ],
         stack: ["Python", "Flask", "FastAPI", "AWS Lambda", "ECS", "RDS", "CloudWatch", "Docker", "MariaDB", "MySQL", "Pytest"],
         demo: "cloudiabot",
         metrics: [
@@ -468,7 +483,6 @@ const dict: SiteDict = {
             sourceUrl: "https://br.linkedin.com/company/cloudiabot",
           },
         ],
-        logo: { src: "/media/logos/cloudiabot.svg", alt: "Cloudiabot logo" },
       },
       {
         id: "wasion",
@@ -477,12 +491,12 @@ const dict: SiteDict = {
         period: "Jan 2021 – Aug 2021",
         location: "Manaus, Brazil",
         summary:
-          "A full-stack internship at a smart energy-meter factory. Internal web apps for product control and tracking.",
+          "Full-stack internship at an energy-meter factory. Internal web apps for product tracking.",
         highlights: [
-          "Developed internal product-control web apps in Flask, JavaScript, jQuery and Bootstrap.",
-          "Built product tracking for a smart energy-meter factory.",
-          "Used MySQL and MariaDB to store the apps' data.",
-        ],
+        "Developed internal product-control web apps in Flask, JavaScript, jQuery and Bootstrap.",
+        "Built product tracking for a smart energy-meter factory.",
+        "Used MySQL and MariaDB to store the apps' data.",
+      ],
         stack: ["Python", "Flask", "JavaScript", "jQuery", "Bootstrap", "MySQL", "MariaDB"],
         metrics: [
           {
@@ -498,18 +512,20 @@ const dict: SiteDict = {
               "https://cdn.asp.events/CLIENT_CL_EE_E92EC48A_9F42_8E1E_7106D5CAFEEF513B/sites/enlit-europe-2023/media/libraries/exhibitor-brochures/33795-Wasion-Company-Profile-Presentation.pdf",
           },
         ],
-        logo: { src: "/media/logos/wasion.svg", alt: "Wasion Group logo" },
       },
     ],
   },
   workflow: {
     title: "AI workflow",
-    lead: "I work with AI agents like a team: a pilot delegates and accepts only what comes with evidence.",
+    lead: "AI agents as a team: a pilot delegates and accepts only what comes with evidence.",
     herdr: {
       title: "Herdr",
       body: [
         "Herdr is a third-party open source project (herdr.dev, Apache-2.0): the runtime where coding agents live. Herdr stays as it is: Vitor built the hh harness on top of it, an add-on and not a fork, to automate the work and raise code quality. In hh, a pilot breaks a mission down and delegates each activity to workers: Claude terminals with their own model, effort, skills and instructions per role. It then verifies the deliveries with evidence and closes out, without executing anything itself.",
         "The hh CLI, written in Python by Vitor (about 3,000 lines), handles roles, delegation, lanes and deliveries. Lanes let him work on several tasks at once, and hh links each one to Linear or Jira (hh lane set --source).",
+        "Each role has its own model and effort, and the smallest one that gets it done wins: haiku, sonnet, opus, in that order of cost. The pilot accepts a delivery only with evidence: a separate reviewer's verdict, path:line, command and exit code. Round N of the reviewer receives only the diff and the open findings.",
+        "In hh, each lane has its own git worktree. Implementation requires the approved, untouched plan (sha256), and a person approves it, never the agent.",
+        "At hub financeiro, hh runs in a Herdr Space of its own, with 12 product-team roles (planner, web/db/mobile dev, QA, code and security review, UX and pilot) and 9 lanes, each with a mission, state and rounds; on the larger ones, a plan or spec approved before implementing.",
       ],
       stack: ["Python", "Claude Code", "git worktrees", "skills"],
       links: [
@@ -518,22 +534,10 @@ const dict: SiteDict = {
       ],
       principlesTitle: "How hh decides",
       principles: [
-        {
-          term: "The pilot doesn't execute",
-          detail: "It delegates and accepts only with evidence: a separate reviewer's verdict, path:line, command and exit code.",
-        },
-        {
-          term: "Cheapest that works",
-          detail: "Each role has its own model and effort. The smallest one that gets it done wins: haiku, sonnet, opus, in that order of cost.",
-        },
-        {
-          term: "Reviewer is not the author",
-          detail: "Round N receives only the diff and the open findings.",
-        },
-        {
-          term: "Human gate",
-          detail: "In hh, each lane has its own git worktree. Implementation requires the approved, untouched plan (sha256), and a person approves it, never the agent.",
-        },
+        { term: "The pilot doesn't execute", detail: "Delegates, and accepts only with evidence: a separate reviewer's verdict." },
+        { term: "Cheapest that works", detail: "Each role gets its own model: the smallest that works." },
+        { term: "Reviewer is not the author", detail: "Round N gets only the diff and open findings." },
+        { term: "Human gate", detail: "Nothing gets implemented until a person approves the plan." },
       ],
     },
     setup: {
@@ -555,15 +559,15 @@ const dict: SiteDict = {
     },
     method: {
       title: "At hub financeiro",
-      lead: "The same method on a real product: hub financeiro runs hh in a Herdr Space of its own.",
+      lead: "hub financeiro runs hh in a Herdr Space of its own.",
       facts: [
         {
           value: "12",
-          label: "product-team roles, among them planner, web/db/mobile dev, QA, code and security review, UX and pilot",
+          label: "product-team roles",
         },
         {
           value: "9",
-          label: "lanes, each with a mission, state and rounds; on the larger ones, a plan or spec approved before implementing",
+          label: "lanes with mission, state and rounds",
         },
         { value: "139", label: "deliveries logged" },
       ],
@@ -573,8 +577,27 @@ const dict: SiteDict = {
     ],
     behindTheScenes: {
       title: "Behind the scenes of this site",
-      lead: "Agents working under hh, on top of Herdr, built this site, and reviewers rejected work {rejected} times before approving it. Replay the real log of the delivery units (e1 to e10), one by one.",
+      lead: "Agents built this site under hh, and reviewers rejected work {rejected} times before approving it.",
       demoTitle: "Real log of this site's delivery units",
+      more: {
+        "label": "See how to read the log",
+        "body": [
+          "A read-only replay of this site's real record: every commit and every review, unit by unit, with the reason for each rejection.",
+          "Each delivery unit was reviewed by reviewers other than its author, for code and visuals, and the pilot accepts a delivery only with evidence from a separate reviewer."
+        ]
+      },
+    },
+    dialogs: {
+      "herdr": {
+        "trigger": "How hh works",
+        "title": "How hh works",
+        "close": "Close"
+      },
+      "setup": {
+        "trigger": "Reproduce my setup",
+        "title": "Reproduce my setup",
+        "close": "Close"
+      }
     },
   },
   projects: {
@@ -586,7 +609,7 @@ const dict: SiteDict = {
       {
         id: "react-person-register-calc",
         name: "react-person-register-calc",
-        description: "A React app for registering people, with calculations. Live on Vercel.",
+        description: "React app to register people, with calculations, on Vercel.",
         stack: ["React", "JavaScript"],
         year: "2024",
         links: [
@@ -664,7 +687,7 @@ const dict: SiteDict = {
   },
   curiosities: {
     title: "Fun facts",
-    lead: "Outside work, I run a horror channel on YouTube, made by a line of agents and code.",
+    lead: "Outside work, I run a horror channel on YouTube, made by agents and code.",
     pipeline: {
       title: "How an episode is made",
       steps: [
@@ -680,7 +703,7 @@ const dict: SiteDict = {
         },
         {
           id: "approve",
-          label: "Human approval of the script",
+          label: "Human script approval",
           detail: "The script moves on only after a person approves it.",
         },
         {
@@ -699,9 +722,12 @@ const dict: SiteDict = {
           detail: "The render takes 10 to 20 minutes on a Mac. The final validator clears the video, the thumbnail and the description.",
         },
       ],
+      more: {
+        "label": "See each step"
+      },
     },
     cost: {
-      title: "What an episode costs",
+      title: "~US$ 0.25 of narration API per episode",
       caption: "Approximate API cost of one episode, by step",
       lines: [
         { label: "Narration (TTS)", tech: "gpt-4o-mini-tts", value: "US$ 0.18", step: "audio" },
@@ -711,42 +737,52 @@ const dict: SiteDict = {
       ],
       total: { label: "Narration API total per episode", value: "~US$ 0.25" },
       note: "The ~US$ 0.25 is the narration API cost (TTS and Whisper), not the whole production. Render takes 10 to 20 minutes on a Mac.",
+      more: {
+        "label": "See the math"
+      },
     },
     facts: {
       title: "What the data taught",
       items: [
         { value: "3 → 89", label: "subscribers in ~2 weeks", asOf: "Nov 20 → ~Dec 3, 2026" },
-        { value: "~90%", label: "of views come from Shorts; one Short got 1,341 views and 64.1% retention" },
-        { value: "0.91% → 3.3%", label: "CTR: 0.91% on the first thumbnail, 3.3% over 7 days after changing the packaging" },
-        { value: "3 + ~10", label: "episodes and Shorts per week, planned by a daily harness pilot" },
+        { value: "~90%", label: "of views come from Shorts" },
+        { value: "0.91% → 3.3%", label: "of CTR, before and after" },
+        { value: "3 + ~10", label: "episodes and Shorts per week" },
       ],
+      more: {
+        "label": "See context",
+        "body": [
+          "One Short got 1,341 views and 64.1% retention.",
+          "CTR was 0.91% on the first thumbnail and 3.3% over 7 days after changing the packaging.",
+          "Episodes and Shorts are planned by a daily harness pilot.",
+          "Every upload is measured for impressions, CTR and retention at 48 h and at 7 days."
+        ]
+      },
     },
     channel: {
       name: "Regras Para Dormir",
       handle: "@RegrasParaDormir",
       href: "https://www.youtube.com/channel/UC4JDtFNWQER51MuhoFml1Mw",
       cta: "See the channel on YouTube",
-      closing: "Every upload is measured for impressions, CTR and retention at 48 h and at 7 days. The episodes are on the channel.",
+      closing: "The episodes are on the channel.",
     },
     personal: {
       title: "Away from the screen",
-      text: "I'm married. The photo is from our wedding day.",
+      text: "I'm married.",
       photo: {
         avif: "/media/curiosidades/casamento-720.avif",
         webp: "/media/curiosidades/casamento-720.webp",
         width: 720,
         height: 1080,
-        alt: "Vitor and his wife laughing and showing their wedding rings to the camera, she in a white dress holding a bouquet and he in a dark suit.",
+        alt: "Vitor and his wife on their wedding day, laughing and showing their wedding rings to the camera, she in a white dress holding a bouquet and he in a dark suit.",
       },
     },
   },
   contact: {
     title: "Contact",
     about: [
-      "I'm Vitor, a back-end software engineer in Manaus, Brazil, working remotely with teams abroad.",
-      "I write Python with Django and FastAPI, and since 2025 I've been putting LLMs inside real products. My English is fluent and professional.",
-      "I've been the only developer responsible for an entire infrastructure, and I've worked in fast-moving startup teams. I like both.",
-    ],
+        "I'm Vitor, a back-end software engineer in Manaus, Brazil, working remotely with teams abroad.",
+      ],
     closing: "If the problem has data, queues or an LLM in the middle, I want to hear about it.",
     email: EMAIL,
     copyEmail: "Copy email",
@@ -790,6 +826,13 @@ Python, Django, FastAPI, Flask, LangChain, LLMs, React, Vue.js, PostgreSQL, Redi
 - LinkedIn: ${LINKEDIN}
 - GitHub: ${GITHUB}
 `,
+    more: {
+      "label": "More about me",
+      "body": [
+        "I write Python with Django and FastAPI, and since 2025 I've been putting LLMs inside real products. My English is fluent and professional.",
+        "I've been the only developer responsible for an entire infrastructure, and I've worked in fast-moving startup teams. I like both."
+      ]
+    },
     links: [
       { label: "Email", href: `mailto:${EMAIL}`, ariaLabel: `Send an email to ${EMAIL}` },
       { label: "WhatsApp", href: WHATSAPP, ariaLabel: "Open a WhatsApp chat: +55 92 98271-9710" },

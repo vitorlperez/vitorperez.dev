@@ -726,6 +726,17 @@ const dict: SiteDict = {
       cta: "Ver o canal no YouTube",
       closing: "Toda publicação mede impressões, CTR e retenção em 48 h e em 7 dias. Os episódios estão no canal.",
     },
+    personal: {
+      title: "Fora das telas",
+      text: "Sou casado. A foto é do dia do casamento.",
+      photo: {
+        avif: "/media/curiosidades/casamento-720.avif",
+        webp: "/media/curiosidades/casamento-720.webp",
+        width: 720,
+        height: 1080,
+        alt: "Vitor e a esposa rindo e mostrando as alianças para a câmera, ela de vestido branco com um buquê de flores e ele de terno escuro.",
+      },
+    },
   },
   contact: {
     title: "Contato",

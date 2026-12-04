@@ -727,6 +727,17 @@ const dict: SiteDict = {
       cta: "See the channel on YouTube",
       closing: "Every upload is measured for impressions, CTR and retention at 48 h and at 7 days. The episodes are on the channel.",
     },
+    personal: {
+      title: "Away from the screen",
+      text: "I'm married. The photo is from our wedding day.",
+      photo: {
+        avif: "/media/curiosidades/casamento-720.avif",
+        webp: "/media/curiosidades/casamento-720.webp",
+        width: 720,
+        height: 1080,
+        alt: "Vitor and his wife laughing and showing their wedding rings to the camera, she in a white dress holding a bouquet and he in a dark suit.",
+      },
+    },
   },
   contact: {
     title: "Contact",

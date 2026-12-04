@@ -51,7 +51,7 @@ const fadeSiblings = cx(
 const h3 = "text-xl font-semibold tracking-tight text-papel-50 [font-stretch:92%]";
 
 export default async function CuriositiesSection({ dict, lang }: SectionProps) {
-  const { pipeline, cost, facts, channel, ...c } = dict.curiosities;
+  const { pipeline, cost, facts, channel, personal, ...c } = dict.curiosities;
   const ui = getUiStrings(lang);
 
   return (
@@ -169,6 +169,29 @@ export default async function CuriositiesSection({ dict, lang }: SectionProps) {
           </LinkP2>
         </p>
       </div>
+
+      {personal ? (
+        // Fato pessoal (perfil.md, 2026-12-04): só "casado", depois do canal. Foto com width/height
+        // intrínsecos + aspect-ratio (sem CLS), lazy; AVIF com WebP de reserva. Sem nome, data nem local.
+        <figure className="mt-14 grid max-w-column gap-6 border-t border-linha-700 pt-8 sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-end sm:gap-x-8">
+          <picture className="block w-full max-w-60 sm:max-w-none">
+            <source type="image/avif" srcSet={personal.photo.avif} />
+            <img
+              src={personal.photo.webp}
+              alt={personal.photo.alt}
+              width={personal.photo.width}
+              height={personal.photo.height}
+              loading="lazy"
+              decoding="async"
+              className="block aspect-[2/3] h-auto w-full rounded-window border border-linha-700 bg-rio-900 object-cover"
+            />
+          </picture>
+          <figcaption className="min-w-0">
+            <h3 className={h3}>{personal.title}</h3>
+            <p className="measure mt-2 text-md text-papel-300">{personal.text}</p>
+          </figcaption>
+        </figure>
+      ) : null}
     </section>
   );
 }

@@ -204,6 +204,12 @@ export type SiteDict = {
       cta: string;                 // "Ver o canal no YouTube"
       closing: string;             // 1 frase
     };
+    /** Fato pessoal com foto (perfil.md, decisão de 2026-12-04): só "casado"; sem nome, data nem local. */
+    personal?: {
+      title: string;
+      text: string;
+      photo: { avif: string; webp: string; width: number; height: number; alt: string };
+    };
   };
   contact: {
     title: string;

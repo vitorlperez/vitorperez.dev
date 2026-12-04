@@ -1,15 +1,64 @@
 import type { Metadata } from "next";
 import type { SiteDict } from "@/content/site/types";
-import { HTML_LANG, type Lang } from "@/lib/i18n/config";
+import { HTML_LANG, LANGS, type Lang } from "@/lib/i18n/config";
 
-// STUB da esteira E1 — posse transferida para E11 (OG por idioma, metadataBase, sitemap).
+/**
+ * Esteira E11 (direcao.md §6 Mídia, §7 hreflang). Fonte única da URL pública do site.
+ *
+ * SITE_URL: CONFIRMAR APÓS O 1º DEPLOY. O domínio decidido é o gratuito da Vercel (*.vercel.app),
+ * e o nome exato só existe depois de criar o projeto. Para trocar sem editar código, defina
+ * NEXT_PUBLIC_SITE_URL no build (ex.: NEXT_PUBLIC_SITE_URL=https://outro.vercel.app).
+ */
+const SITE_URL_PLACEHOLDER = "https://vitorperez.vercel.app"; // confirmar após o 1º deploy
+
+export const SITE_URL: string = (process.env.NEXT_PUBLIC_SITE_URL || SITE_URL_PLACEHOLDER).replace(/\/+$/, "");
+
+/** Idioma padrão do site para buscadores (decisão do usuário, 2026-12-04): EN. É o x-default. */
+export const SEO_DEFAULT_LANG: Lang = "en";
+
+/** Caminho público de cada idioma (rotas estáticas /pt e /en). */
+export const langPath = (lang: Lang) => `/${lang}`;
+
+/** hreflang → caminho, com x-default em /en. Usado no <head> e no sitemap. */
+export const LANG_ALTERNATES: Record<string, string> = {
+  ...Object.fromEntries(LANGS.map((l) => [HTML_LANG[l], langPath(l)])),
+  "x-default": langPath(SEO_DEFAULT_LANG),
+};
+
+/** OG estático por idioma (public/og, PNG 1200×630 gerado pela E11; sem @vercel/og em runtime). */
+const OG = { width: 1200, height: 630 } as const;
+const ogPath = (lang: Lang) => `/og/og-${lang}.png`;
+
+/** Locale do Open Graph (formato ll_CC). */
+const OG_LOCALE: Record<Lang, string> = { pt: "pt_BR", en: "en_US" };
+
 export function buildMetadata(lang: Lang, dict: SiteDict): Metadata {
+  const { title, description, ogImageAlt } = dict.meta;
+  const image = { url: ogPath(lang), width: OG.width, height: OG.height, alt: ogImageAlt, type: "image/png" };
+
   return {
-    title: dict.meta.title,
-    description: dict.meta.description,
+    metadataBase: new URL(SITE_URL),
+    title,
+    description,
     alternates: {
-      canonical: `/${lang}`,
-      languages: { [HTML_LANG.pt]: "/pt", [HTML_LANG.en]: "/en", "x-default": "/" },
+      canonical: langPath(lang),
+      languages: LANG_ALTERNATES,
+    },
+    openGraph: {
+      type: "website",
+      url: langPath(lang),
+      siteName: dict.hero.name,
+      title,
+      description,
+      locale: OG_LOCALE[lang],
+      alternateLocale: LANGS.filter((l) => l !== lang).map((l) => OG_LOCALE[l]),
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
     },
   };
 }

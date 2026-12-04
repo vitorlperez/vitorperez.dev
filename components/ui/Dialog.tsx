@@ -1,0 +1,144 @@
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
+import { X } from "lucide-react";
+import { buttonClasses } from "./Button";
+
+// Invoker Commands (command/commandfor) ainda não estão nos tipos do React: o React só repassa o atributo.
+declare module "react" {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a assinatura precisa repetir o genérico do React
+  interface ButtonHTMLAttributes<T> {
+    command?: string;
+    commandfor?: string;
+  }
+}
+
+export type DialogProps = {
+  /** id do <dialog>. Com `openOnHash`, `#<id>` na URL abre o modal (na carga e no hashchange). */
+  id: string;
+  /** Título do modal (nomeia o diálogo via aria-labelledby e recebe o foco ao abrir). */
+  title: ReactNode;
+  /** Texto do botão que abre: verbo + objeto ("Reproduzir meu setup"). */
+  triggerLabel: ReactNode;
+  /** aria-label do botão X do cabeçalho ("Fechar" / "Close"). */
+  closeLabel: string;
+  /** Conteúdo: renderizado no servidor dentro do <dialog> (fica no HTML, indexável). */
+  children: ReactNode;
+  /** Nível do título no outline do documento. Padrão: 2. */
+  headingLevel?: 2 | 3;
+  /** Abre quando a URL tiver `#<id>` (ex.: a caixa de pergunta citando "#setup"). */
+  openOnHash?: boolean;
+  /** Classes do botão que abre (padrão: buttonClasses("secondary", "sm")). */
+  triggerClassName?: string;
+  /** Classes extras da área de conteúdo (rola dentro do modal). */
+  bodyClassName?: string;
+};
+
+/**
+ * Modal de documento à parte (direcao-v2.md §3.3): <dialog> nativo + showModal().
+ * - Abre por Invoker Commands (antes de hidratar, onde houver suporte) ou pelo onClick (fallback).
+ * - Foco inicial no título (tabindex -1); ao fechar, volta para quem abriu (botão ou link citado).
+ * - Fecha com Esc (nativo), com o X (<form method="dialog">, funciona sem JS) e com clique no fundo
+ *   (closedby="any"; fallback por coordenada onde não houver suporte).
+ * - Motion e trava de rolagem no globals.css (.ui-dialog); RM: só opacidade.
+ */
+export function Dialog({
+  id,
+  title,
+  triggerLabel,
+  closeLabel,
+  children,
+  headingLevel = 2,
+  openOnHash = false,
+  triggerClassName,
+  bodyClassName,
+}: DialogProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const titleId = `${id}-titulo`;
+  const Heading = headingLevel === 3 ? "h3" : "h2";
+
+  const open = (opener: Element | null) => {
+    const d = dialogRef.current;
+    if (!d) return;
+    openerRef.current = opener instanceof HTMLElement && opener !== document.body ? opener : triggerRef.current;
+    // Com Invoker Commands o navegador abre depois do click; showModal() num modal aberto é no-op.
+    if (!d.open) d.showModal();
+  };
+
+  useEffect(() => {
+    const d = dialogRef.current;
+    if (!d) return;
+    const onToggle = (e: Event) => {
+      if ((e as ToggleEvent).newState === "open") titleRef.current?.focus();
+    };
+    const onClose = () => {
+      (openerRef.current ?? triggerRef.current)?.focus();
+      openerRef.current = null;
+      if (openOnHash && location.hash === `#${id}`) history.replaceState(history.state, "", location.pathname + location.search);
+    };
+    // Fallback de closedby="any": o <dialog> não tem padding e o painel o preenche, então um clique
+    // cujo alvo é o próprio <dialog> veio do fundo (::backdrop).
+    const onClick = (e: MouseEvent) => {
+      if (e.target === d && !("closedBy" in HTMLDialogElement.prototype)) d.close();
+    };
+    // No hashchange o navegador já tirou o foco do link: o link citado é guardado no click.
+    let cited: Element | null = null;
+    const onDocClick = (e: MouseEvent) => {
+      cited = (e.target as Element | null)?.closest?.(`a[href$="#${id}"]`) ?? null;
+    };
+    const onHash = () => {
+      if (openOnHash && location.hash === `#${id}`) open(cited ?? document.activeElement);
+      cited = null;
+    };
+    d.addEventListener("toggle", onToggle);
+    d.addEventListener("close", onClose);
+    d.addEventListener("click", onClick);
+    window.addEventListener("hashchange", onHash);
+    if (openOnHash) document.addEventListener("click", onDocClick, true);
+    onHash();
+    return () => {
+      d.removeEventListener("toggle", onToggle);
+      d.removeEventListener("close", onClose);
+      d.removeEventListener("click", onClick);
+      window.removeEventListener("hashchange", onHash);
+      document.removeEventListener("click", onDocClick, true);
+    };
+    // open só lê refs: não precisa reinscrever os listeners a cada render.
+  }, [id, openOnHash]);
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls={id}
+        commandfor={id}
+        command="show-modal"
+        onClick={(e) => open(e.currentTarget)}
+        className={triggerClassName ?? buttonClasses("secondary", "sm")}
+      >
+        {triggerLabel}
+      </button>
+      <dialog ref={dialogRef} id={id} aria-labelledby={titleId} closedby="any" className="ui-dialog">
+        <div className="ui-dialog__panel">
+          {/* Classes no globals.css (.ui-dialog__*): mantém a ilha ≤ 1 KB gz (§5). */}
+          <header className="ui-dialog__head">
+            <Heading ref={titleRef} id={titleId} tabIndex={-1} className="ui-dialog__title">
+              {title}
+            </Heading>
+            <form method="dialog">
+              <button type="submit" aria-label={closeLabel} className="ui-dialog__close">
+                <X aria-hidden="true" className="size-5" strokeWidth={1.75} />
+              </button>
+            </form>
+          </header>
+          <div className={bodyClassName ? `ui-dialog__body ${bodyClassName}` : "ui-dialog__body"}>{children}</div>
+        </div>
+      </dialog>
+    </>
+  );
+}

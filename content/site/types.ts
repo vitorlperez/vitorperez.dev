@@ -48,7 +48,10 @@ export type Metric = {
   sourceUrl: string;
 };
 
-/** Logo monocromático (SVG currentColor em public/media/logos/). Ausente → wordmark em texto. */
+/**
+ * @deprecated direcao-v2 §1.4: os logos saem de lib/brands.ts; este campo deixa de ser lido e a
+ * V3 o remove do conteúdo.
+ */
 export type LogoSlot = {
   src: string;
   alt: string;
@@ -80,6 +83,29 @@ export type ProjectEntry = {
   links: LinkItem[];
   /** true → fica recolhido em "Estudos antigos". */
   archived?: boolean;
+};
+
+/**
+ * Texto que sai da vista e vai para um Disclosure (direcao-v2 §3.3): continua o mesmo item, até
+ * ~120 palavras. `label` é verbo + objeto ("Ver cada etapa"; nunca "Saiba mais"). Sem `body`, o
+ * Disclosure mostra conteúdo estruturado que já existe na seção (destaques, tabela, diagrama).
+ */
+export type MoreBlock = {
+  label: string;
+  body?: string[];
+};
+
+/**
+ * Rótulos de um modal (direcao-v2 §3.3). O conteúdo vem dos campos que já existem na seção (ex.:
+ * workflow.herdr, workflow.setup); aqui só o que é do próprio modal.
+ */
+export type DialogText = {
+  /** Texto do botão que abre: verbo + objeto ("Reproduzir meu setup"). */
+  trigger: string;
+  /** Título do modal. */
+  title: string;
+  /** aria-label do botão X ("Fechar" / "Close"). */
+  close: string;
 };
 
 /** Linha de ledger de definição (termo à esquerda, detalhe à direita). Sem numeração. */
@@ -134,6 +160,8 @@ export type SiteDict = {
     links: LinkItem[];
     demoTitle: string;
     architecture: { title: string; alt: string };
+    /** "Como o Arquivio funciona": os parágrafos + o diagrama A2. */
+    more?: MoreBlock;
   };
   experience: {
     title: string;
@@ -141,6 +169,8 @@ export type SiteDict = {
     filter: { label: string; all: string };
     showDemo: string;
     hideDemo: string;
+    /** "Detalhes" de cada linha: destaques + números com fonte (o conteúdo vem da própria entrada). */
+    more?: MoreBlock;
     entries: ExperienceEntry[];
   };
   workflow: {
@@ -174,6 +204,13 @@ export type SiteDict = {
       /** Frase com {rejected} preenchido pelo motor da demo (nunca escrito à mão). */
       lead: string;
       demoTitle: string;
+      /** Os parágrafos de depois da demo. */
+      more?: MoreBlock;
+    };
+    /** Teto de 2 modais no site (§3.3): "Como funciona o hh" (herdr) e "Reproduzir meu setup" (setup). */
+    dialogs?: {
+      herdr?: DialogText;
+      setup?: DialogText;
     };
   };
   projects: {
@@ -190,6 +227,8 @@ export type SiteDict = {
     pipeline: {
       title: string;
       steps: { id: CuriosityStepId; label: string; detail: string }[]; // 6, em ordem (C2–C5)
+      /** "Ver cada etapa": o detail de cada passo. */
+      more?: MoreBlock;
     };
     cost: {
       title: string;
@@ -197,8 +236,11 @@ export type SiteDict = {
       lines: { label: string; tech?: string; value: string; step: CuriosityStepId }[]; // 4 (C8)
       total: { label: string; value: string };
       note: string;                // "render de 10–20 min num Mac"
+      /** "Ver a conta": tabela + nota. */
+      more?: MoreBlock;
     };
-    facts: { title: string; items: FactLine[] };                     // 4 (C11–C14)
+    /** more: "Contexto dos números" (datas, retenção, CTR, frase de medição). */
+    facts: { title: string; items: FactLine[]; more?: MoreBlock };   // 4 (C11–C14)
     channel: {
       name: string;                // "Regras Para Dormir"
       handle: string;              // "@RegrasParaDormir"
@@ -227,6 +269,8 @@ export type SiteDict = {
     /** Resumo factual em Markdown para "Copiar perfil". */
     profileMarkdown: string;
     links: LinkItem[];
+    /** "Mais sobre mim": os parágrafos de `about` que saem da vista. */
+    more?: MoreBlock;
   };
   footer: {
     copyright: string;

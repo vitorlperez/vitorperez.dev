@@ -1,0 +1,116 @@
+/**
+ * Marcas das empresas (direcao-v2.md §1.2–1.4). Fonte única para hero, ledger, citações e
+ * DemoFrame: o id vira `data-brand` (globals.css resolve --brand/-wash/-line) e o logo sai daqui,
+ * não de `content/` (os campos `logo` de content/site/* deixam de ser lidos; a V3 os remove).
+ *
+ * Os arquivos ficam em public/media/logos/ e são gerados pela esteira V2 (scripts/media/logos.mjs).
+ * `w`/`h` são as dimensões do arquivo exportado (2× a altura de exibição, sem upscale): vão no
+ * HTML como proporção, para reservar o espaço (CLS 0). Quem exibe escala pela altura.
+ */
+
+/** Empresas com território de cor e logo. */
+export const COMPANY_BRAND_IDS = ["allstacks", "estoca", "cloudia", "wasion"] as const;
+export type CompanyBrandId = (typeof COMPANY_BRAND_IDS)[number];
+
+/** Todo território de cor: as 4 empresas + o Arquivio (produto do Vitor, sem logo raster). */
+export type BrandId = CompanyBrandId | "arquivio";
+
+/**
+ * "image": o arquivo já tem as cores certas para o fundo escuro (Allstacks original, Cloudia com o
+ * preto invertido em papel-50).
+ * "mask": logo de cor única, usado como `mask-image` e pintado com o tom de tela (`bg-<id>`).
+ */
+export type LogoMode = "image" | "mask";
+
+export type BrandAsset = {
+  src: `/media/logos/${string}.webp`;
+  w: number;
+  h: number;
+  mode: LogoMode;
+};
+
+export type Brand = {
+  id: CompanyBrandId;
+  /** Nome como está no site (alt/sr-only), ex.: "Cloudiabot" e não a marca atual "Cloudia". */
+  name: string;
+  /** Tom de tela (AA sobre rio-950/900/800). Também existe como `--color-<id>`. */
+  tone: string;
+  /** Cor oficial da marca: só logo e cortina do hero, nunca texto. `--color-<id>-marca`. */
+  official: string;
+  logo: BrandAsset;
+  /** Marca compacta (16–20px). Ausente → usar o logo inteiro na altura pequena (Estoca). */
+  mark?: BrandAsset;
+};
+
+export const BRANDS: Record<CompanyBrandId, Brand> = {
+  allstacks: {
+    id: "allstacks",
+    name: "Allstacks",
+    tone: "#A983FF",
+    official: "#8433FF",
+    // Fonte 500×115 → h 48.
+    logo: { src: "/media/logos/allstacks.webp", w: 209, h: 48, mode: "image" },
+    // Símbolo (triângulo) → 49×48.
+    mark: { src: "/media/logos/allstacks-mark.webp", w: 49, h: 48, mode: "image" },
+  },
+  estoca: {
+    id: "estoca",
+    name: "Estoca",
+    tone: "#4DB8F5",
+    official: "#0066FF",
+    // Fonte 1920×601 com margem; aparada = 1742×339 → h 48.
+    logo: { src: "/media/logos/estoca.webp", w: 247, h: 48, mode: "mask" },
+  },
+  cloudia: {
+    id: "cloudia",
+    name: "Cloudiabot",
+    tone: "#7B93FF",
+    official: "#256EFF",
+    // Fonte 226×52 → h 48; pixels #181818 viram papel-50, o "ia" mantém o degradê.
+    logo: { src: "/media/logos/cloudia.webp", w: 209, h: 48, mode: "image" },
+    // Símbolo até a 1ª coluna transparente (V2, v2-estado.md) → 66×48.
+    mark: { src: "/media/logos/cloudia-mark.webp", w: 66, h: 48, mode: "image" },
+  },
+  wasion: {
+    id: "wasion",
+    name: "Wasion",
+    tone: "#8FA9C9",
+    official: "#2B78EC",
+    // Fonte 224×46, sem upscale (exibir até 23px).
+    logo: { src: "/media/logos/wasion.webp", w: 224, h: 46, mode: "mask" },
+    // "W" até a 1ª coluna transparente (V2, v2-estado.md) → 71×46.
+    mark: { src: "/media/logos/wasion-mark.webp", w: 71, h: 46, mode: "mask" },
+  },
+};
+
+/** Ordem do hero: atual primeiro, depois as anteriores. */
+export const BRAND_ORDER: readonly CompanyBrandId[] = ["allstacks", "estoca", "cloudia", "wasion"];
+
+/** `ExperienceEntry.id` → território. Só "cloudiabot" difere (marca atual Cloudia). */
+const EXPERIENCE_TO_BRAND: Record<string, CompanyBrandId> = {
+  allstacks: "allstacks",
+  estoca: "estoca",
+  cloudiabot: "cloudia",
+  wasion: "wasion",
+};
+
+/** Território de uma linha de experiência (ou `undefined`: sem cor, cai no ocre). */
+export function brandIdForExperience(experienceId: string): CompanyBrandId | undefined {
+  return EXPERIENCE_TO_BRAND[experienceId];
+}
+
+/** Marca de uma linha de experiência. */
+export function brandForExperience(experienceId: string): Brand | undefined {
+  const id = brandIdForExperience(experienceId);
+  return id ? BRANDS[id] : undefined;
+}
+
+/** Asset compacto (16–20px): a marca, ou o logo inteiro quando a empresa não tem símbolo. */
+export function compactAsset(brand: Brand): BrandAsset {
+  return brand.mark ?? brand.logo;
+}
+
+/** Largura de exibição para uma altura (proporção do arquivo, arredondada). */
+export function widthAt(asset: BrandAsset, height: number): number {
+  return Math.round((asset.w * height) / asset.h);
+}

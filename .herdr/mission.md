@@ -1,0 +1,3 @@
+# Portfólio interativo pessoal
+Construir o site-portfólio do usuário: página sobre ele, com experiência, empresas e projetos apresentados de forma interativa (demos/usabilidade dos projetos), visual de nível premium, bilíngue (pt-BR e EN com seletor de idioma), baseado em fatos dos links fornecidos e em referências de portfólios da web. Stack Next.js + Tailwind v4 + Framer Motion, deploy no Vercel Hobby (gratuito) — ver `.herdr/roles/_vercel.md`.
+Pronto quando: site completo aprovado pelo usuário, todas as esteiras com APROVADO do revisor-visual e do reviewer, `verificador-vercel` APROVADO, e deploy feito com autorização do usuário.

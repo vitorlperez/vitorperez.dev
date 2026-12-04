@@ -11,7 +11,8 @@ export type DemoPassage = {
   text: string;
   /**
    * "Embedding simulado": ids de conceito (chaves de `concepts`) pré-calculados para o trecho.
-   * A busca semântica compara os conceitos da consulta com estes.
+   * A busca semântica compara os conceitos da consulta com estes. O 1º é o conceito PRINCIPAL
+   * (sobre o que o trecho é); ele pesa mais no ranking.
    */
   concepts: string[];
 };
@@ -97,13 +98,8 @@ export type ArquivioDemoData = {
     stepDone: string;
     stepCurrent: string;
   };
-  /** Fallback estático (sem JS / antes de carregar). */
+  /** Legenda da demo (2 frases): o que ela mostra. Aparece abaixo da janela em todos os estados. */
   fallback: {
-    query: string;
-    textCount: string;
-    semanticCount: string;
-    resultTitle: string;
-    resultSnippet: string;
     sentences: [string, string];
   };
   /** Rótulos dos nós do diagrama de arquitetura da seção. */

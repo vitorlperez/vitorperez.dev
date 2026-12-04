@@ -23,7 +23,7 @@ const pt: ArquivioDemoData = {
       source: "drive",
       passages: [
         { text: "O regime híbrido permite até 3 dias por semana fora do escritório, combinados com a liderança.", concepts: ["remoto", "horario"] },
-        { text: "Quem atua em regime remoto recebe auxílio home office de R$ 150 por mês.", concepts: ["remoto", "beneficio", "pagamento"] },
+        { text: "Quem atua em regime remoto recebe auxílio home office de R$ 150 por mês.", concepts: ["beneficio", "remoto", "pagamento"] },
         { text: "O horário núcleo vai das 10h às 16h; reuniões fixas ficam dentro dessa janela.", concepts: ["horario", "reuniao"] },
         { text: "Notebook e cadeira podem ser retirados na sede mediante termo de responsabilidade.", concepts: ["equipamento", "remoto"] },
       ],
@@ -196,11 +196,6 @@ const pt: ArquivioDemoData = {
     stepCurrent: "agora",
   },
   fallback: {
-    query: "quantos dias de descanso tenho?",
-    textCount: "Textual: nenhum documento",
-    semanticCount: "Semântica: 1 documento",
-    resultTitle: "Política de férias",
-    resultSnippet: "Cada cooperado tem direito a 30 dias corridos de férias a cada 12 meses de trabalho.",
     sentences: [
       "Num acervo fictício de 8 documentos, a busca textual exige a palavra exata e não acha “descanso”. A semântica entende a ideia e chega à política de férias.",
       "A demo também responde perguntas com citações que abrem o documento no trecho certo.",

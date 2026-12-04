@@ -2,7 +2,7 @@
 // (Node ≥ 23.6 remove os tipos dos .ts sozinho; usa os dados reais de content/demos/arquivio.)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { askLibrary, highlight, queryConcepts, search, stem } from "./engine.ts";
+import { askLibrary, displayTerm, highlight, queryConcepts, search, stem } from "./engine.ts";
 import pt from "../../../content/demos/arquivio/pt.ts";
 import en from "../../../content/demos/arquivio/en.ts";
 
@@ -95,4 +95,23 @@ test("perguntar: sugeridas são pré-escritas; livre compõe; sem match vira dir
   assert.equal(free.citations[0][0], "reembolso");
   assert.equal(askLibrary("qual a capital da França?", pt).kind, "none");
   assert.equal(askLibrary("", pt).kind, "none");
+});
+
+const bestText = (data, q) => {
+  const r = search(q, "semantic", data).results[0];
+  return r.doc.passages[r.passages[0].index].text;
+};
+
+test("o 1º trecho semântico responde a pergunta (conceito principal pesa)", () => {
+  assert.match(bestText(pt, "quantos dias de descanso tenho?"), /30 dias corridos/);
+  assert.match(bestText(en, "how many days off do I get?"), /30 calendar days/);
+  assert.match(bestText(pt, "posso trabalhar de casa?"), /regime híbrido/);
+  assert.match(bestText(en, "can I work from home?"), /hybrid setup/);
+});
+
+test("termos exibidos como digitados (acento e caixa)", () => {
+  assert.equal(displayTerm("reembolso do almoço", "almoco"), "almoço");
+  assert.equal(displayTerm("LGPD", "lgpd"), "LGPD");
+  assert.equal(displayTerm("Home Office já", "home office"), "Home Office");
+  assert.equal(displayTerm("x", "y"), "y");
 });

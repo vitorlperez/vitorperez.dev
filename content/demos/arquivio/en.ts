@@ -23,7 +23,7 @@ const en: ArquivioDemoData = {
       source: "drive",
       passages: [
         { text: "The hybrid setup allows up to 3 days a week away from the office, agreed with your lead.", concepts: ["remoto", "horario"] },
-        { text: "Remote members receive a monthly home-office allowance of R$ 150.", concepts: ["remoto", "beneficio", "pagamento"] },
+        { text: "Remote members receive a monthly home-office allowance of R$ 150.", concepts: ["beneficio", "remoto", "pagamento"] },
         { text: "Core hours run from 10 am to 4 pm; recurring meetings stay inside that window.", concepts: ["horario", "reuniao"] },
         { text: "A laptop and a chair can be picked up at headquarters after signing a liability form.", concepts: ["equipamento", "remoto"] },
       ],
@@ -195,11 +195,6 @@ const en: ArquivioDemoData = {
     stepCurrent: "now",
   },
   fallback: {
-    query: "how many days off do I get?",
-    textCount: "Text: no documents",
-    semanticCount: "Semantic: 1 document",
-    resultTitle: "Vacation policy",
-    resultSnippet: "Each member is entitled to 30 calendar days of vacation for every 12 months of work.",
     sentences: [
       "In a fictional library of 8 documents, text search needs the exact words and finds nothing for “days off”. Semantic search gets the idea and lands on the vacation policy.",
       "The demo also answers questions with citations that open the document at the right passage.",

@@ -1,5 +1,5 @@
 import ArquivioDemo from "@/components/demos/arquivio";
-import ArquivioFallback from "@/components/demos/arquivio/ArquivioFallback";
+import { ArquivioCaption, ArquivioReplica } from "@/components/demos/arquivio/ArquivioFallback";
 import ArchitectureDiagram from "./ArchitectureDiagram";
 import { Chip } from "@/components/ui/Chip";
 import { LinkOut } from "@/components/ui/LinkOut";
@@ -53,7 +53,12 @@ export default async function ArquivioSection({ dict, lang }: SectionProps) {
       </div>
 
       <div className="mt-12">
-        <ArquivioDemo lang={lang} title={arquivio.demoTitle} fallback={<ArquivioFallback data={demo} />} />
+        <ArquivioDemo
+          lang={lang}
+          title={arquivio.demoTitle}
+          fallback={<ArquivioReplica data={demo} title={arquivio.demoTitle} lang={lang} />}
+          caption={<ArquivioCaption data={demo} />}
+        />
       </div>
 
       <div className="mt-16">

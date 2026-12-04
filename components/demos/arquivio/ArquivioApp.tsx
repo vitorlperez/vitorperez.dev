@@ -12,7 +12,7 @@ import { cx } from "@/components/ui/cx";
 import type { ArquivioDemoData, PassageRef } from "@/content/demos/arquivio/types";
 import type { Lang } from "@/lib/i18n/config";
 import { getUiStrings } from "@/lib/i18n/ui";
-import { askLibrary, countLabel, highlight, search, type SearchMode, type SearchOutcome } from "./engine";
+import { askLibrary, countLabel, displayTerm, highlight, search, type SearchMode, type SearchOutcome } from "./engine";
 
 type Tab = "search" | "ask";
 type Viewer = { docId: string; passage: number };
@@ -58,7 +58,9 @@ export default function ArquivioApp({ lang, title, data }: ArquivioAppProps) {
   const [asked, setAsked] = useState<string | null>(null);
   const [viewer, setViewer] = useState<Viewer | null>(null);
 
-  const returnFocus = useRef<HTMLElement | null>(null);
+  /** Chave estável (data-ret) do botão que abriu o documento: o painel é remontado ao fechar. */
+  const returnFocus = useRef<string | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const viewerHeading = useRef<HTMLHeadingElement>(null);
   const markedPassage = useRef<HTMLParagraphElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
@@ -97,15 +99,22 @@ export default function ArquivioApp({ lang, title, data }: ArquivioAppProps) {
   }
 
   function openDoc(ref: PassageRef, from: HTMLElement) {
-    returnFocus.current = from;
+    returnFocus.current = from.dataset.ret ?? null;
     setViewer({ docId: ref[0], passage: ref[1] });
   }
 
   function closeDoc() {
     setViewer(null);
-    const back = returnFocus.current;
+    const key = returnFocus.current;
     returnFocus.current = null;
-    requestAnimationFrame(() => back?.isConnected && back.focus());
+    // Depois do re-render: procura o gatilho no painel remontado; senão, a aba ativa.
+    requestAnimationFrame(() => {
+      const root = rootRef.current;
+      const target =
+        (key ? root?.querySelector<HTMLElement>(`[data-ret="${CSS.escape(key)}"]`) : null) ??
+        tabRefs.current[tab];
+      target?.focus();
+    });
   }
 
   function reset() {
@@ -193,7 +202,7 @@ export default function ArquivioApp({ lang, title, data }: ArquivioAppProps) {
             runSearch(query);
           }}
         >
-          <label htmlFor={`${uid}-q`} className="text-sm text-papel-300">
+          <label htmlFor={`${uid}-q`} className="block text-sm text-papel-300">
             {ui.searchLabel}
           </label>
           <div className="mt-1.5 flex gap-2">
@@ -214,7 +223,7 @@ export default function ArquivioApp({ lang, title, data }: ArquivioAppProps) {
               spellCheck={false}
               className={input}
             />
-            <button type="submit" className={buttonClasses("secondary", "sm", "shrink-0")}>
+            <button type="submit" className={buttonClasses("secondary", "sm", "min-w-11 shrink-0")}>
               <Search aria-hidden="true" className="size-4" strokeWidth={1.75} />
               <span className="max-sm:sr-only">{ui.submitSearch}</span>
             </button>
@@ -259,13 +268,15 @@ export default function ArquivioApp({ lang, title, data }: ArquivioAppProps) {
                     onChange={() => setMode(md)}
                     className="sr-only"
                   />
-                  <span className="flex flex-wrap items-baseline justify-between gap-x-2">
-                    <span className="font-semibold text-papel-50">{md === "text" ? ui.modeText : ui.modeSemantic}</span>
-                    {n !== null ? (
-                      <span className="text-sm tabular-nums text-papel-300">{countLabel(n, ui.resultsCount)}</span>
-                    ) : null}
+                  <span className="font-semibold text-papel-50">{md === "text" ? ui.modeText : ui.modeSemantic}</span>
+                  {/* Sobre o fundo marca-900 o papel-400 cai para 4:1; ativo usa papel-300 (≥ 7:1). */}
+                  <span className={cx("text-xs", on ? "text-papel-300" : "text-papel-400")}>
+                    {md === "text" ? ui.modeTextHint : ui.modeSemanticHint}
                   </span>
-                  <span className="text-xs text-papel-400">{md === "text" ? ui.modeTextHint : ui.modeSemanticHint}</span>
+                  {/* Linha própria e altura fixa: os dois cartões não mudam de altura ao contar. */}
+                  <span aria-hidden={n === null} className="mt-1 block min-h-5 text-sm tabular-nums text-papel-50">
+                    {n !== null ? countLabel(n, ui.resultsCount) : ""}
+                  </span>
                 </label>
               );
             })}
@@ -277,6 +288,7 @@ export default function ArquivioApp({ lang, title, data }: ArquivioAppProps) {
             <SearchResults
               outcome={outcome}
               data={data}
+              query={submitted ?? ""}
               onOpen={openDoc}
               onSwitch={() => setMode("semantic")}
             />
@@ -295,7 +307,7 @@ export default function ArquivioApp({ lang, title, data }: ArquivioAppProps) {
             runAsk(question);
           }}
         >
-          <label htmlFor={`${uid}-a`} className="text-sm text-papel-300">
+          <label htmlFor={`${uid}-a`} className="block text-sm text-papel-300">
             {ui.askLabel}
           </label>
           <div className="mt-1.5 flex gap-2">
@@ -340,7 +352,7 @@ export default function ArquivioApp({ lang, title, data }: ArquivioAppProps) {
   return (
     <MotionProvider features="max">
       <DemoFrame title={title} fictionalLabel={kit.fictional} actions={<ResetButton label={kit.reset} onReset={reset} />}>
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-8">
+        <div ref={rootRef} className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-8">
           <div className="min-w-0">
             <div role="tablist" aria-label={ui.tabsLabel} className="flex gap-1 border-b border-linha-700">
               {tabs.map((t) => {
@@ -394,11 +406,13 @@ export default function ArquivioApp({ lang, title, data }: ArquivioAppProps) {
 
 function SearchResults({
   outcome,
+  query,
   data,
   onOpen,
   onSwitch,
 }: {
   outcome: SearchOutcome;
+  query: string;
   data: ArquivioDemoData;
   onOpen: (ref: PassageRef, from: HTMLElement) => void;
   onSwitch: () => void;
@@ -409,7 +423,7 @@ function SearchResults({
       outcome.terms.length ? (
         <>
           {ui.textReason.split("{terms}")[0]}
-          <span className="font-mono text-xs text-papel-300">{outcome.terms.join(" + ")}</span>
+          <span className="font-mono text-xs text-papel-300">{outcome.terms.map((t) => displayTerm(query, t)).join(" + ")}</span>
         </>
       ) : null
     ) : outcome.concepts.length ? (
@@ -418,7 +432,7 @@ function SearchResults({
         {outcome.concepts.map((c, i) => (
           <span key={c.concept} className="whitespace-nowrap">
             {i > 0 ? ", " : null}
-            <span className="font-mono text-xs text-papel-300">{c.term}</span>
+            <span className="font-mono text-xs text-papel-300">{displayTerm(query, c.term)}</span>
             <span aria-hidden="true"> → </span>
             <span className="sr-only"> </span>
             <span className="rounded-[2px] bg-marca-900 px-1 text-papel-50">{c.label}</span>
@@ -462,6 +476,7 @@ function SearchResults({
               >
                 <button
                   type="button"
+                  data-ret={`r-${r.doc.id}`}
                   onClick={(e) => onOpen([r.doc.id, best.index], e.currentTarget)}
                   className="group block w-full cursor-pointer py-3 text-left transition-colors duration-(--duration-micro) hover:bg-rio-900"
                 >
@@ -511,6 +526,7 @@ function Library({
           <li key={d.id} className="border-b border-linha-700">
             <button
               type="button"
+              data-ret={`l-${d.id}`}
               onClick={(e) => onOpen([d.id, 0], e.currentTarget)}
               className="flex min-h-11 w-full cursor-pointer items-center gap-2 py-2 text-left text-sm text-papel-300 transition-colors duration-(--duration-micro) hover:text-papel-50"
             >
@@ -592,6 +608,7 @@ function AnswerView({
           <li key={i}>
             <button
               type="button"
+              data-ret={`c-${i}`}
               onClick={(e) => onOpen(ref, e.currentTarget)}
               className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-left text-sm text-papel-300 underline decoration-controle-500 underline-offset-4 transition-colors duration-(--duration-micro) hover:text-barro-300 hover:decoration-barro-300"
             >

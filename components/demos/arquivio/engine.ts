@@ -122,9 +122,11 @@ export function search(query: string, mode: SearchMode, data: ArquivioDemoData):
       : collect(data, (text, passageConcepts) => {
           const overlap = passageConcepts.filter((c) => wanted.has(c)).length;
           if (overlap === 0) return 0;
-          // Similaridade "de cosseno" simulada: sobreposição / tamanho do trecho + bônus literal.
+          // Conceitos em comum + bônus se o conceito PRINCIPAL do trecho (o 1º) bateu: o trecho
+          // que é "sobre" a ideia vence o que só a menciona. Palavra literal só desempata.
+          const primary = passageConcepts[0] !== undefined && wanted.has(passageConcepts[0]) ? 0.5 : 0;
           const literal = tokens(text).filter((w) => terms.includes(w)).length;
-          return overlap / Math.sqrt(passageConcepts.length * wanted.size) + overlap + literal * 0.25;
+          return overlap + primary + literal * 0.1;
         });
   return { mode, results, terms, concepts };
 }
@@ -179,6 +181,19 @@ export function askLibrary(question: string, data: ArquivioDemoData): AskOutcome
     .slice(0, 2)
     .flatMap((r): PassageRef[] => (r.passages[0] ? [[r.doc.id, r.passages[0].index]] : []));
   return citations.length ? { kind: "composed", citations, search: outcome } : { kind: "none" };
+}
+
+/**
+ * Termo como a pessoa digitou (com acento e caixa): "almoco" → "almoço", "lgpd" → "LGPD".
+ * Frases ("home office") são remontadas palavra a palavra. Sem correspondência, devolve o termo.
+ */
+export function displayTerm(query: string, term: string): string {
+  const words = query.split(/[^\p{L}\p{N}%]+/u).filter(Boolean);
+  const byNorm = new Map(words.map((w) => [normalize(w), w] as const));
+  return term
+    .split(" ")
+    .map((t) => byNorm.get(t) ?? t)
+    .join(" ");
 }
 
 export function countLabel(n: number, labels: { zero: string; one: string; other: string }): string {

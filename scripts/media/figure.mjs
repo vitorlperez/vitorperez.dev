@@ -4,7 +4,7 @@
 // Plano A grava em docs/pesquisa/qa/v2/planA (nunca em public/); B1 grava em public/media/hero.
 // 1) Vision (portrait-cutout.swift) gera a máscara só da instância do rosto (333,430).
 // 2) Pós-processo: erode 2px, suaviza ~1,5px, descontamina a borda (2px) puxando a cor para o tom do terno.
-// 3) Recorta full e waist (proporção 380×852 e 380×550) da MESMA máscara; exporta 1140/760/380/190 em AVIF e WebP com alfa.
+// 3) Recorta full e waist (proporção 380×852 e 380×630) da MESMA máscara; exporta 1140/760/380/190 em AVIF e WebP com alfa.
 // V2b: insumo = original 2268×4032 (08-terno-noite-original.jpg, escala S = 2268/665 ≈ 3,41× da antiga 06). Coordenadas, raios e polígono
 // ficam em unidades da foto de 665 px e são multiplicados por S. A saída NÃO leva metadado (sharp remove EXIF/GPS por padrão; verificado no QA).
 import sharp from "sharp";
@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { applyFixes, dropYellowSlivers } from "./figure-fixes.mjs";
+import { retouch } from "./figure-retouch.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const PHOTO = path.join(root, "docs/pesquisa/assets/instagram/08-terno-noite-original.jpg");
@@ -31,7 +32,8 @@ const sc = (v) => Math.round(v * S);
 const FACE = [sc(333), sc(430)]; // ≈ (1136,1466)
 const CROPS = {
   full: { left: sc(148), top: sc(330), width: sc(380), height: sc(852) },
-  waist: { left: sc(148), top: sc(330), width: sc(380), height: sc(550) },
+  // V2b r2: a cintura ganha folga acima da cabeça (topo da cabeça ≈ y 350 na foto de 665 px): 100 px de margem em vez de 20.
+  waist: { left: sc(148), top: sc(250), width: sc(380), height: sc(630) },
 };
 const WIDTHS = [1140, 760, 380, 190];
 await mkdir(OUT, { recursive: true });
@@ -62,6 +64,8 @@ try {
   mask = await applyFixes(plan, mask, W, H, S);
   if (plan !== "A") { const r = await dropYellowSlivers(mask, rgb, W, H, S); mask = r.mask; console.log(`fatias amarelas removidas (px): ${r.n}`); }
 
+  // V2b r2: retoque leve (olho vermelho, ponto da manga, poeira) — só no plano B1; muda `rgb` e fecha o furo da manga na máscara.
+  if (plan !== "A") console.log("retoque", JSON.stringify(await retouch(rgb, mask, W)));
   // 1) erode 2px (da foto antiga) + suaviza ~1,5px; raios escalados por S
   // V2b: a máscara do Vision vem de um buffer pequeno e chega mole; uma curva em torno de 50% estreita a transição (borda nítida, sem serrilhar).
   const softRaw = await blurGray(erode(mask, sc(2)), 0.8 * S);

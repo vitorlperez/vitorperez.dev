@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 import type { SiteDict } from "@/content/site/types";
-import { HTML_LANG, otherLang, type Lang } from "@/lib/i18n/config";
+import type { Lang } from "@/lib/i18n/config";
+import { Footer } from "./Footer";
+import { MobileBar } from "./MobileBar";
+import { Rail } from "./Rail";
+import ShellEffects from "./ShellEffects";
+import { SkipLink } from "./SkipLink";
 
 export type ShellProps = {
   dict: SiteDict;
@@ -8,25 +13,25 @@ export type ShellProps = {
   children: ReactNode;
 };
 
-// STUB da esteira E1 — posse transferida para E3 (Rail, MobileBar, IndexSheet, LangSwitch,
-// Scrollspy, SkipLink, Footer, atalho "/"). Mantém a assinatura `Shell({ dict, lang, children })`.
+/**
+ * Shell (E3, direcao.md §4): rail fixo ≥1024px, barra fina + bottom sheet abaixo disso.
+ * `main` vai até max-w-demo (60rem) para as janelas de demo "vazarem"; cada seção limita o
+ * próprio texto a max-w-column (44rem). Tudo alinhado à esquerda.
+ */
 export default function Shell({ dict, lang, children }: ShellProps) {
-  const other = otherLang(lang);
+  const ids = dict.nav.items.map((item) => item.id);
   return (
     <>
-      <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4">
-        {dict.nav.skipToContent}
-      </a>
-      <header className="mx-auto flex max-w-column items-center justify-between px-4 py-4">
-        <span className="font-semibold">{dict.hero.name}</span>
-        {/* <a> e não next/link: troca de idioma é navegação de rota (§3) e poupa 3,3 KB gz do First Load. */}
-        <a href={`/${other}`} hrefLang={HTML_LANG[other]} aria-label={dict.nav.langSwitch.ariaLabel} className="text-sm text-papel-400 hover:text-papel-50">
-          {other.toUpperCase()}
-        </a>
-      </header>
-      <main id="conteudo" className="mx-auto max-w-column px-4">
-        {children}
-      </main>
+      <SkipLink label={dict.nav.skipToContent} />
+      <ShellEffects ids={ids} />
+      <MobileBar dict={dict} lang={lang} />
+      <Rail dict={dict} lang={lang} />
+      <div data-shell-inert className="px-4 sm:px-8 lg:pl-[calc(var(--spacing-rail)+4rem)] lg:pr-16">
+        <main id="conteudo" tabIndex={-1} className="max-w-demo">
+          {children}
+        </main>
+        <Footer dict={dict} />
+      </div>
     </>
   );
 }

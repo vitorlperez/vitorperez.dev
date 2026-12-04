@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import "../../globals.css";
-import { MotionProvider } from "@/components/motion/MotionProvider";
 import Shell from "@/components/shell";
 import { fontVariables } from "@/lib/fonts";
 import { HTML_LANG, LANGS, isLang } from "@/lib/i18n/config";
@@ -36,11 +35,9 @@ export default async function LangLayout({ children, params }: { children: React
   return (
     <html lang={HTML_LANG[lang]} className={fontVariables}>
       <body>
-        <MotionProvider>
-          <Shell dict={dict} lang={lang}>
-            {children}
-          </Shell>
-        </MotionProvider>
+        <Shell dict={dict} lang={lang}>
+          {children}
+        </Shell>
       </body>
     </html>
   );

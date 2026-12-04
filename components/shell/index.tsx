@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import type { SiteDict } from "@/content/site/types";
 import { HTML_LANG, otherLang, type Lang } from "@/lib/i18n/config";
@@ -20,9 +19,10 @@ export default function Shell({ dict, lang, children }: ShellProps) {
       </a>
       <header className="mx-auto flex max-w-column items-center justify-between px-4 py-4">
         <span className="font-semibold">{dict.hero.name}</span>
-        <Link href={`/${other}`} hrefLang={HTML_LANG[other]} aria-label={dict.nav.langSwitch.ariaLabel} className="text-sm text-papel-400 hover:text-papel-50">
+        {/* <a> e não next/link: troca de idioma é navegação de rota (§3) e poupa 3,3 KB gz do First Load. */}
+        <a href={`/${other}`} hrefLang={HTML_LANG[other]} aria-label={dict.nav.langSwitch.ariaLabel} className="text-sm text-papel-400 hover:text-papel-50">
           {other.toUpperCase()}
-        </Link>
+        </a>
       </header>
       <main id="conteudo" className="mx-auto max-w-column px-4">
         {children}

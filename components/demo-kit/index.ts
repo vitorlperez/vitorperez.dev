@@ -1,4 +1,5 @@
 export { DemoFrame, type DemoFrameProps } from "./DemoFrame";
-export { LazyDemo, type LazyDemoProps, type LazyDemoTrigger } from "./LazyDemo";
+export { LazyDemo, DemoLoading, type LazyDemoProps, type LazyDemoTrigger } from "./LazyDemo";
+export { DemoErrorBoundary } from "./DemoErrorBoundary";
 export { FictionalBadge } from "./FictionalBadge";
 export { ResetButton } from "./ResetButton";

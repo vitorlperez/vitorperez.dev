@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { LANG_STORAGE_KEY } from "@/lib/i18n/config";
 
 // §7: escolhe o idioma sem middleware. localStorage.lang → navigator.language (pt*) → /pt, senão /en.
@@ -14,12 +13,15 @@ export default function EntradaPage() {
       <main className="mx-auto flex min-h-dvh max-w-column flex-col justify-center gap-6 px-4">
         <p className="text-3xl font-bold">Vitor Perez</p>
         <nav aria-label="Idioma / Language" className="flex gap-6 text-lg">
-          <Link href="/pt" hrefLang="pt-BR" lang="pt-BR" className="underline decoration-controle-500 underline-offset-4 hover:text-barro-300">
+          {/* <a> e não next/link: /pt e /en usam outro root layout (navegação dura de qualquer jeito) e o Link custaria 3,3 KB gz. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/pt" hrefLang="pt-BR" lang="pt-BR" className="underline decoration-controle-500 underline-offset-4 hover:text-barro-300">
             Português
-          </Link>
-          <Link href="/en" hrefLang="en" lang="en" className="underline decoration-controle-500 underline-offset-4 hover:text-barro-300">
+          </a>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/en" hrefLang="en" lang="en" className="underline decoration-controle-500 underline-offset-4 hover:text-barro-300">
             English
-          </Link>
+          </a>
         </nav>
         <noscript>
           <p className="text-sm text-papel-400">Escolha um idioma acima. · Choose a language above.</p>

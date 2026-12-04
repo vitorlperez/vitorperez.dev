@@ -14,6 +14,7 @@ export const UI_STRINGS = {
     demoError: "A demo não carregou. Recarregue a página para tentar de novo.",
     copy: "Copiar",
     copied: "Copiado",
+    copyFailed: "Não foi possível copiar",
     opensNewTab: "(abre em nova aba)",
   },
   en: {
@@ -24,6 +25,7 @@ export const UI_STRINGS = {
     demoError: "The demo didn't load. Reload the page to try again.",
     copy: "Copy",
     copied: "Copied",
+    copyFailed: "Couldn't copy",
     opensNewTab: "(opens in a new tab)",
   },
 } as const satisfies Record<Lang, Record<string, string>>;

@@ -302,7 +302,7 @@ const dict: SiteDict = {
       id: "ia-trabalho",
       question: "How does he use AI at work?",
       keywords: [
-        "ai", "artificial intelligence", "agent", "agents", "harness", "herdr", "hub financeiro",
+        "agent", "agents", "harness", "herdr", "hub financeiro",
         "claude", "workflow", "automation", "behind the scenes", "pilot",
       ],
       answer:

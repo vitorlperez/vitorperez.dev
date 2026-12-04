@@ -301,7 +301,7 @@ const dict: SiteDict = {
       id: "ia-trabalho",
       question: "Como ele usa IA no trabalho?",
       keywords: [
-        "ia", "inteligencia artificial", "agente", "agentes", "harness", "herdr", "hub financeiro",
+        "agente", "agentes", "harness", "herdr", "hub financeiro",
         "claude", "fluxo", "automacao", "bastidores", "piloto", "workflow",
       ],
       answer:

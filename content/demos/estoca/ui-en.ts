@@ -1,11 +1,11 @@
 import type { EstocaUi } from "./types";
 
-// Window copy (ships in First Load: draws the static replica). Orders live in ./en.ts.
+// Window copy (lazy demo chunk, together with the orders in ./en.ts).
 
 export const ui: EstocaUi = {
   title: "Multi-tenant routing by subdomain",
   caption:
-    "A teaching rebuild of the routing Vitor implemented in Estoca's Django app: the subdomain picks the tenant and the tenant picks the database. Change the subdomain and watch the same code open a different database, or stop at a 404 when the tenant doesn't exist.",
+    "A tenant is each client company on the platform, with its own address and database. A teaching rebuild of the routing Vitor implemented in Estoca's Django app: the subdomain picks the tenant and the tenant picks the database. Change the subdomain and watch the same code open a different database, or stop at a 404 when the tenant doesn't exist.",
   addressLabel: "Request subdomain",
   send: "Send request",
   shortcutsLabel: "Tenants",

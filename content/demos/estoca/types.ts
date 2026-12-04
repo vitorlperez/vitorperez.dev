@@ -20,7 +20,7 @@ export type Tenant = {
   orders: readonly Order[];
 };
 
-/** Textos da janela. Só o necessário para desenhar o estado inicial vive aqui (vai no First Load). */
+/** Textos da janela. */
 export type EstocaUi = {
   title: string;
   /** 2 frases sob a janela: o que a demo mostra. */
@@ -28,8 +28,7 @@ export type EstocaUi = {
   addressLabel: string;
   send: string;
   shortcutsLabel: string;
-  /** Slugs dos atalhos (= slugs de `tenants`, conferido no teste). Fica no ui para a réplica
-   *  estática desenhar os atalhos sem levar os pedidos para o First Load. */
+  /** Slugs dos atalhos (= slugs de `tenants`, conferido no teste). */
   shortcuts: readonly string[];
   /** Rótulo do atalho de tenant inexistente. */
   tryMissing: string;

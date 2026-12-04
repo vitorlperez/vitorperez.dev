@@ -7,7 +7,7 @@ type State = { failed: boolean };
 
 /**
  * Captura a falha do chunk (offline, deploy novo) antes do boundary genérico do LazyDemo, para
- * mostrar a réplica + "Tentar de novo" em vez de uma linha solta. O pai troca a `key` para remontar.
+ * mostrar o aviso + "Tentar de novo" (o genérico só manda recarregar). O pai troca a `key` para remontar.
  */
 export class EstocaBoundary extends Component<Props, State> {
   state: State = { failed: false };

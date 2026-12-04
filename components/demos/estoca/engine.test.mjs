@@ -99,4 +99,7 @@ test("dados: PT e EN espelhados, 4 pedidos por tenant, atalho 404 não existe", 
     en.tenants.flatMap((t) => t.orders.map((o) => o.id)),
   );
   assert.deepEqual(Object.keys(pt.ui).sort(), Object.keys(en.ui).sort());
+  // A legenda define "tenant" para leigo na 1ª frase (revisão r1, item 3).
+  assert.match(pt.ui.caption, /^Tenant é cada empresa-cliente/);
+  assert.match(en.ui.caption, /^A tenant is each client company/);
 });

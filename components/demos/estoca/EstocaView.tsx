@@ -7,9 +7,7 @@ import type { EstocaUi } from "@/content/demos/estoca/types";
 import { activeLines, CODE, dbName, fill, finalPhase, hostOf, ROOT_DOMAIN, type Phase, type RouteResult } from "./engine";
 
 /**
- * Markup único da demo Estoca. O app interativo (EstocaApp) e a réplica estática do fallback
- * (EstocaReplica, no index) renderizam ESTE componente com o mesmo estado inicial, então o
- * fallback tem exatamente a altura do app: trocar um pelo outro não mexe na página.
+ * Markup da demo Estoca (só no chunk lazy, nunca no First Load).
  * Toda área que muda de conteúdo tem altura fixa (passos h-24, tabela h-53, código 6 linhas),
  * então enviar requests também não mexe na altura. Sem Framer: o "request viajando" é um
  * marcador com CSS transform (some no reduced-motion pela regra global do globals.css).
@@ -21,10 +19,12 @@ export type ViewState = {
   /** Request enviado (null = nenhum ainda). */
   result: RouteResult | null;
   phase: Phase;
+  /** Passo (0–2) onde a moldura do request está. Fica parado quando ela some (fase 0). */
+  marker: number;
 };
 
 export const INITIAL_SLUG = "acme";
-export const INITIAL_STATE: ViewState = { input: INITIAL_SLUG, error: null, result: null, phase: 0 };
+export const INITIAL_STATE: ViewState = { input: INITIAL_SLUG, error: null, result: null, phase: 0, marker: 0 };
 
 export type ViewProps = {
   ui: EstocaUi;
@@ -37,6 +37,8 @@ export type ViewProps = {
   onSend?: (raw: string) => void;
   onReset?: () => void;
   inputRef?: Ref<HTMLInputElement>;
+  /** Caixa do resultado (o app rola até ela quando o request chega). */
+  resultRef?: Ref<HTMLDivElement>;
   /** Anúncio do aria-live (vazio enquanto o request viaja). */
   announce?: string;
 };
@@ -57,6 +59,7 @@ export function EstocaView({
   onSend = noop,
   onReset = noop,
   inputRef,
+  resultRef,
   announce = "",
 }: ViewProps) {
   const id = useId();
@@ -162,10 +165,10 @@ export function EstocaView({
         </div>
 
         {/* Caminho do request: 3 passos; vertical no mobile */}
-        <Steps id={`${id}steps`} ui={ui} result={result} phase={phase} done={done} />
+        <Steps id={`${id}steps`} ui={ui} result={result} phase={phase} marker={state.marker} done={done} />
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
-          <Result ui={ui} result={result} done={done} />
+          <Result ui={ui} result={result} done={done} boxRef={resultRef} />
           <figure className="min-w-0">
             <figcaption className="text-sm text-papel-400">{ui.codeLabel}</figcaption>
             <pre className="mt-1.5 overflow-x-auto rounded-control border border-linha-700 bg-rio-950 py-2 font-mono text-xs leading-6 text-papel-300">
@@ -197,7 +200,7 @@ export function EstocaView({
   );
 }
 
-function Steps({ id, ui, result, phase, done }: { id: string; ui: EstocaUi; result: RouteResult | null; phase: Phase; done: boolean }) {
+function Steps({ id, ui, result, phase, marker, done }: { id: string; ui: EstocaUi; marker: number; result: RouteResult | null; phase: Phase; done: boolean }) {
   const notFound = result?.kind === "not_found";
   const reached = (step: number) => result !== null && phase >= step;
 
@@ -256,7 +259,7 @@ function Steps({ id, ui, result, phase, done }: { id: string; ui: EstocaUi; resu
         {/* O request: moldura que anda de passo em passo (transform). Decorativa. */}
         <span
           aria-hidden="true"
-          style={{ "--p": Math.max(phase - 1, 0) } as CSSProperties}
+          style={{ "--p": marker } as CSSProperties}
           className={cx(
             "pointer-events-none absolute top-0 left-0 h-24 w-full rounded-control border-2",
             "sm:w-[calc((100%-1.5rem)/3)]",
@@ -271,7 +274,7 @@ function Steps({ id, ui, result, phase, done }: { id: string; ui: EstocaUi; resu
   );
 }
 
-function Result({ ui, result, done }: { ui: EstocaUi; result: RouteResult | null; done: boolean }) {
+function Result({ ui, result, done, boxRef }: { ui: EstocaUi; result: RouteResult | null; done: boolean; boxRef?: Ref<HTMLDivElement> }) {
   const ok = done && result?.kind === "ok" ? result : null;
 
   let body: ReactNode;
@@ -329,7 +332,7 @@ function Result({ ui, result, done }: { ui: EstocaUi; result: RouteResult | null
         <span className="shrink-0 font-mono text-papel-300">{ok ? ok.db : ""}</span>
       </p>
       {/* Altura fixa = cabeçalho (h-9) + 4 linhas (h-11): nenhum estado muda a altura. */}
-      <div className="mt-1.5 h-53 overflow-hidden rounded-control border border-linha-700 bg-rio-950">{body}</div>
+      <div ref={boxRef} className="mt-1.5 h-53 scroll-mb-4 overflow-hidden rounded-control border border-linha-700 bg-rio-950">{body}</div>
     </div>
   );
 }

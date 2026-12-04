@@ -1,11 +1,11 @@
 import type { EstocaUi } from "./types";
 
-// Textos da janela (vão no First Load: desenham a réplica estática). Pedidos ficam em ./pt.ts.
+// Textos da janela (chunk lazy da demo, junto com os pedidos de ./pt.ts).
 
 export const ui: EstocaUi = {
   title: "Roteamento multi-tenant por subdomínio",
   caption:
-    "Reconstrução didática do roteamento que o Vitor implementou no Django da Estoca: o subdomínio escolhe o tenant e o tenant escolhe o banco. Troque o subdomínio e veja o mesmo código abrir outro banco, ou parar no 404 quando o tenant não existe.",
+    "Tenant é cada empresa-cliente da plataforma, com endereço e banco de dados próprios. Reconstrução didática do roteamento que o Vitor implementou no Django da Estoca: o subdomínio escolhe o tenant e o tenant escolhe o banco. Troque o subdomínio e veja o mesmo código abrir outro banco, ou parar no 404 quando o tenant não existe.",
   addressLabel: "Subdomínio do request",
   send: "Enviar request",
   shortcutsLabel: "Tenants",

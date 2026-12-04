@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+/* Tokens — docs/pesquisa/direcao.md §2. Tema único escuro. Edição só pela esteira E1. */
+@theme {
+  --color-rio-950: #14110D;  --color-rio-900: #1C1814;  --color-rio-800: #27211B;
+  --color-linha-700: #3B332A; --color-controle-500: #857867;
+  --color-papel-50: #F3ECE0; --color-papel-300: #BDB09B; --color-papel-400: #968A77;
+  --color-barro-400: #E2A64B; --color-barro-300: #EDC07A; --color-marca-900: #3A2C15;
+  --color-varzea-300: #93C6A6; --color-alerta-300: #EE9A84;
+
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-xs: 0.75rem;      --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;     --text-sm--line-height: 1.55;
+  --text-base: 1rem;       --text-base--line-height: 1.65;
+  --text-md: 1.125rem;     --text-md--line-height: 1.6;
+  --text-lg: 1.3125rem;    --text-lg--line-height: 1.4;
+  --text-xl: 1.5rem;       --text-xl--line-height: 1.3;
+  --text-2xl: clamp(1.75rem, 1.2rem + 2vw, 2.25rem);     --text-2xl--line-height: 1.15; --text-2xl--letter-spacing: -0.02em;
+  --text-3xl: clamp(2.25rem, 1.4rem + 3.4vw, 3.75rem);   --text-3xl--line-height: 1.02; --text-3xl--letter-spacing: -0.02em;
+  --text-display: clamp(2.75rem, 1.2rem + 6vw, 4.5rem);  --text-display--line-height: 0.98; --text-display--letter-spacing: -0.035em;
+
+  --spacing: 0.25rem;
+  --radius-none: 0;
+  --radius-control: 6px;
+  --radius-window: 14px;
+  --shadow-window: 0 1px 0 0 rgb(243 236 224 / .06) inset, 0 32px 64px -32px rgb(0 0 0 / .7);
+
+  /* Layout §4: rail 17rem, coluna ≤ 44rem, janelas de demo até 60rem. */
+  --width-rail: 17rem;
+  --container-column: 44rem;
+  --container-demo: 60rem;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in-quick: cubic-bezier(0.4, 0, 1, 1);
+  --animate-caret: caret 1s steps(1) infinite;
+  @keyframes caret { 50% { opacity: 0; } }
+}
+
+:root {
+  --space-section: clamp(5rem, 3rem + 8vw, 9rem);
+  --z-rail: 20; --z-sheet: 40; --z-toast: 50;
+  /* Durações §3 (espelham components/motion/transitions.ts). */
+  --duration-micro: 140ms; --duration-ui: 240ms; --duration-reveal: 480ms;
+  color-scheme: dark;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--color-rio-950);
+  color: var(--color-papel-50);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+/* Grão: único ornamento (§2.1). Fica atrás do conteúdo, acima do fundo. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection { background: var(--color-marca-900); color: var(--color-papel-50); }
+
+/* Foco visível em tudo que é focável (§2.3) — nunca remover. */
+:focus-visible {
+  outline: 2px solid var(--color-barro-400);
+  outline-offset: 3px;
+}
+
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+@utility section-y {
+  padding-block: var(--space-section);
+}
+
+@utility measure {
+  max-width: 68ch;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-caret { animation: none !important; }
+}

@@ -306,7 +306,7 @@ const dict: SiteDict = {
         "claude", "workflow", "automation", "behind the scenes", "pilot",
       ],
       answer:
-        "He built Herdr, a harness where an AI pilot delegates work to agents and accepts only what comes with evidence from a separate reviewer. He uses the method at hub financeiro and built this site with it. The behind-the-scenes demo shows the rejections.",
+        "He adapted Herdr, a third-party open source project, and built the hh harness on top of it: an AI pilot delegates work to agents and accepts only what comes with evidence from a separate reviewer. He uses the method at hub financeiro and built this site with it. The behind-the-scenes demo shows the rejections.",
       citations: [
         { label: "Herdr", href: "#fluxo" },
         { label: "Behind the scenes", href: "#fluxo-bastidores" },
@@ -320,7 +320,7 @@ const dict: SiteDict = {
         "haiku", "sonnet", "opus", "reviewer", "plan",
       ],
       answer:
-        "It's the agent harness Vitor created, with its own Python CLI, hh. Each role has its own model and effort, and the smallest one that works wins (haiku, sonnet, opus). Implementation only starts once a person has approved the plan.",
+        "Herdr is a third-party open source project (herdr.dev, Apache-2.0) for running coding agents. Vitor adapted it and built hh, a Python CLI, on top of it. Each role has its own model and effort, and the smallest one that works wins (haiku, sonnet, opus). Implementation only starts once a person has approved the plan.",
       citations: [{ label: "Herdr", href: "#fluxo" }],
     },
     {
@@ -508,12 +508,15 @@ const dict: SiteDict = {
     herdr: {
       title: "Herdr",
       body: [
-        "Herdr is the agent harness Vitor created. A pilot breaks a mission down and delegates each activity to workers: Claude terminals with their own model, effort, skills and instructions per role. It then verifies the deliveries with evidence and closes out, without executing anything itself.",
-        "The hh CLI, written in Python (about 3,000 lines), handles roles, delegation, lanes and deliveries, on top of a terminal core.",
+        "Herdr is a third-party open source project (herdr.dev, Apache-2.0): the runtime where coding agents live. Vitor adapted it and built the hh harness on top, to automate the work and raise code quality. In hh, a pilot breaks a mission down and delegates each activity to workers: Claude terminals with their own model, effort, skills and instructions per role. It then verifies the deliveries with evidence and closes out, without executing anything itself.",
+        "The hh CLI, written in Python by Vitor (about 3,000 lines), handles roles, delegation, lanes and deliveries. Lanes let him work on several tasks at once, and hh links each one to Linear or Jira (hh lane set --source).",
       ],
       stack: ["Python", "Claude Code", "git worktrees", "skills"],
-      links: [],
-      principlesTitle: "How Herdr decides",
+      links: [
+        { label: "hh harness repo", href: "https://github.com/vitorlperez/herdr-harness" },
+        { label: "Official Herdr", href: "https://herdr.dev" },
+      ],
+      principlesTitle: "How hh decides",
       principles: [
         {
           term: "The pilot doesn't execute",
@@ -529,13 +532,30 @@ const dict: SiteDict = {
         },
         {
           term: "Human gate",
-          detail: "In Herdr, each lane has its own git worktree. Implementation requires the approved, untouched plan (sha256), and a person approves it, never the agent.",
+          detail: "In hh, each lane has its own git worktree. Implementation requires the approved, untouched plan (sha256), and a person approves it, never the agent.",
         },
       ],
     },
+    setup: {
+      title: "Reproduce my setup",
+      lead: "Herdr is third-party and stays as it is. What I added is the hh harness: roles, a pilot, lanes with a plan lock, and tasks linked to Linear and Jira. Install the official Herdr, then my layer, or paste the prompt below into Claude Code and let it do it step by step. Read the repo README first: some hh commands check the usage of your Claude Code accounts.",
+      steps: [
+        { label: "1. Install herdr-core (hc), official", code: "curl -fsSL https://releases.herdr.dev/core/install.sh | sh" },
+        { label: "2. Install the Herdr app (herdr-app), official", code: "curl -fsSL https://releases.herdr.dev/app/install.sh | sh" },
+        { label: "3. Clone the harness and install it", code: "git clone https://github.com/vitorlperez/herdr-harness\ncd herdr-harness\n./install.sh --dry-run\n./install.sh" },
+        { label: "4. Check", code: "hh --help\nhh config" },
+        { label: "5. Use it in a repo", code: "mkdir -p .herdr/roles\ncp <herdr-harness>/templates/space/pilot.md   .herdr/roles/pilot.md\ncp <herdr-harness>/templates/space/mission.md .herdr/mission.md\nhh pilot \"your mission\"\nhh lane new --id ENG-1 --title \"My task\"" },
+      ],
+      prompt: {
+        title: "Prompt to paste into Claude Code",
+        text: "You will set up my Mac with the Herdr agent runtime plus a harness layer (\"hh\") so it matches the author's setup.\nRepo with the harness: https://github.com/vitorlperez/herdr-harness\nHerdr is third-party (Apache-2.0): https://herdr.dev . What the harness needs: herdr-core (`hc`): https://github.com/herdrdev/herdr-core ,\nand the Herdr app (`herdr-app`): https://github.com/herdrdev/herdr-app . NOT the Herdr TUI (herdrdev/herdr): it does not provide them.\n\nRules: go in order, tell me what you are about to run before each step, never invent or ask for secrets,\nnever print tokens/keys, never read or copy my credentials (the only exception is the account-usage check of `hh`, described in step 4), and stop and ask whenever something is missing.\nI do the Claude Code login myself. Do not push, publish or create remote repos.\n\n0. Prerequisites: macOS, git, Python 3.9+, Claude Code logged in. Check each with a version command and report.\n1. Install the official herdr-core and Herdr app, using ONLY these official commands (herdr.dev/core, herdr.dev/download, and the READMEs of\n   herdrdev/herdr-core and herdrdev/herdr-app). Show me each command before running it:\n   `curl -fsSL https://releases.herdr.dev/core/install.sh | sh`   (herdr-core, provides `hc`)\n   `curl -fsSL https://releases.herdr.dev/app/install.sh | sh`    (Herdr app, provides `herdr-app`; or I download the .dmg at https://herdr.dev/download)\n   Do NOT install `herdr` via brew/mise (that is the TUI, not needed). Verify `hc --version` and `herdr-app --version` work and ~/.local/bin is on\n   PATH; if not, ask me before editing my shell profile.\n2. Clone the harness: `git clone https://github.com/vitorlperez/herdr-harness ~/herdr-harness && cd ~/herdr-harness`.\n   Read README.md and skim bin/hh and install.sh before running anything, and tell me anything that looks unexpected.\n3. Run `./install.sh --dry-run`, show me the output, then `./install.sh`. (It copies `hh` to ~/.local/bin, role templates to\n   ~/.config/herdr-core/harness/, never overwrites an existing harness.json, and installs the skill `herdr-pilot` to ~/.claude/skills.)\n   Make sure ~/.local/bin is on PATH (ask me before editing the profile).\n4. Verify: `hh --help`, `hh config` (8 roles: pilot opus/medium; scout haiku/low read-only; builder sonnet/medium;\n   reviewer sonnet/high read-only; runner haiku/low; writer sonnet/low; architect opus/high read-only; harness-smith opus/high), and `hh skills`.\n   Warning to tell me, before I ever run `hh spawn`, `hh pilot` or `hh lane new`: to pick the Claude Code account with headroom, those commands and\n   `hh accounts` read, for every account in hh's config (even if there is only one), my Claude Code OAuth token from the macOS Keychain and send it only to\n   https://api.anthropic.com/api/oauth/usage to fetch usage, whenever the local 90-second usage cache is stale; if the token expired, hh runs\n   `claude auth status` so Claude Code renews it. That endpoint is undocumented and there is no switch to disable this. Do NOT run these commands\n   unless I ask and accept it; `hh --help`, `hh config`, `hh skills` and `hh lanes` do not do this.\n5. Optional skills: the author also attaches third-party skills to some roles (oc-blackbox, oc-stamp, oc-route, advanced-evaluation,\n   pr-review-toolkit, agent-harness-construction). They are NOT in the repo. Ask me if I want them; if yes, help me find each one at its\n   own official source (and check its license) and then re-run `./install.sh --full-skills`. If no, keep the default (no skills on roles).\n6. In a test repo of mine (ask me which, or create an empty one), create `.herdr/roles/pilot.md` and `.herdr/mission.md` from\n   ~/herdr-harness/templates/space/, then run `hh config` there and show me the result.\n7. Lanes with plan lock: explain that `hh lane new --id <ID> --title \"<title>\"` creates 1 worktree + 1 Herdr Space + 1 pilot;\n   the pilot writes the lane's plano.md; ONLY I approve it (`hh lane approve <ID>`), approval is a sha256 of the file and a changed\n   plan closes the lock again. You must never approve a plan yourself. Do a dry run only if I ask.\n8. Optional task tracker: if I use Linear or Jira, help me connect its MCP connector in Claude Code (I log in), then show\n   `hh lane set --source linear` or `--source jira`. Skip if I don't.\n9. Final check: run `hh lanes` and `hh pilot --help`, summarize what was installed, where, and how to undo it\n   (delete ~/.local/bin/hh, ~/.config/herdr-core/harness/, ~/.claude/skills/herdr-pilot; backups end in .bak-<timestamp>).\n\nWhat I provide: the Claude Code login, a test repo, my tracker connector (if any), and approval of every plan.",
+        copyLabel: "Copy prompt",
+      },
+      repo: { label: "Harness repo on GitHub", href: "https://github.com/vitorlperez/herdr-harness" },
+    },
     method: {
       title: "At hub financeiro",
-      lead: "The same method on a real product: hub financeiro has a Herdr Space of its own.",
+      lead: "The same method on a real product: hub financeiro runs hh in a Herdr Space of its own.",
       facts: [
         {
           value: "12",
@@ -548,9 +568,12 @@ const dict: SiteDict = {
         { value: "139", label: "deliveries logged" },
       ],
     },
+    skills: [
+      { name: "herdr-pilot", description: "Turns a Claude Code session into the pilot: it thinks, delegates (hh spawn), verifies and never executes." },
+    ],
     behindTheScenes: {
       title: "Behind the scenes of this site",
-      lead: "Agents running on Herdr built this site, and reviewers rejected work {rejected} times before approving it. Replay the real log of the delivery units (e1 to e10), one by one.",
+      lead: "Agents working under hh, on top of Herdr, built this site, and reviewers rejected work {rejected} times before approving it. Replay the real log of the delivery units (e1 to e10), one by one.",
       demoTitle: "Real log of this site's delivery units",
     },
   },
@@ -738,7 +761,7 @@ Python, Django, FastAPI and LLMs. 5+ years of experience. Fluent professional En
 - Arquivio (personal project): a document-intelligence platform. Connects Google Drive, OneDrive, Notion and ClickUp; text and semantic search; AI-assisted questions over indexed documents. FastAPI, Celery, Redis, PostgreSQL, React 19, Next.js. https://github.com/vitorlperez/Document-AI
 
 ## AI workflow
-- Created Herdr, an agent harness with its own Python CLI (hh): a pilot delegates to workers and accepts only with evidence from a separate reviewer. Used at hub financeiro and to build this site.
+- Adapted Herdr (third-party open source) and built the hh harness, with its own Python CLI: a pilot delegates to workers and accepts only with evidence from a separate reviewer. Used at hub financeiro and to build this site.
 
 ## Results (reported by Vitor)
 - 10x faster Django view by swapping .all() for prefetching.

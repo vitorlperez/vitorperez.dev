@@ -159,6 +159,16 @@ export type SiteDict = {
       lead: string;                // 1 frase
       facts: FactLine[];           // exatamente 3 (A9–A11)
     };
+    /** "Reproduza o meu setup": guia de instalação + prompt literal do repo herdr-harness. */
+    setup?: {
+      title: string;
+      lead: string;
+      steps: { label: string; code: string }[];        // passos do README do repo
+      prompt: { title: string; text: string; copyLabel: string }; // texto literal de PROMPT.md
+      repo: LinkItem;                                  // repo público do harness
+    };
+    /** Skills próprias do Vitor (só as dele). */
+    skills?: { name: string; description: string }[];
     behindTheScenes: {
       title: string;               // "Bastidores deste site"
       /** Frase com {rejected} preenchido pelo motor da demo (nunca escrito à mão). */

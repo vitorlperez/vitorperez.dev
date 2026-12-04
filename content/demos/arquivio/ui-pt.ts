@@ -1,0 +1,100 @@
+import type { ArquivioRealUi } from "./types";
+
+/**
+ * Strings da cópia adaptada da UI real do Arquivio (Document-AI @ c2d495af). O texto é o da UI
+ * real; onde a demo não tem o recurso (menção com @, seletor de ferramentas, histórico), a frase
+ * foi encurtada para não prometer o que não existe aqui. Ver components/demos/arquivio/real/SOURCE.md.
+ */
+const uiPt: ArquivioRealUi = {
+  shell: {
+    brandLabel: "Arquivio, ir para a conversa",
+    navLabel: "Navegação principal",
+    chat: "Conversa",
+    library: "Biblioteca",
+    orgLabel: "Organização ativa: {name}",
+  },
+  chat: {
+    logLabel: "Conversa com seus documentos",
+    newConversation: "Nova conversa",
+    assistant: "Arquivio",
+    context: "Todas as ferramentas",
+    emptyTitle: "O que você quer descobrir?",
+    emptyBody: "Pergunte sobre conteúdo indexado.",
+    thinking: "Pensando na sua resposta…",
+    preparing: "Preparando a resposta e consultando documentos…",
+    preparingSources: "Preparando as fontes da resposta…",
+    noAnswer: "Não achei isso no acervo fictício. Tente uma das sugestões em Nova conversa.",
+    composedIntro: "Estes são os trechos mais próximos da sua pergunta:",
+  },
+  reading: {
+    reading: "Lendo {source}…",
+    readingReduced: "Consultando suas fontes…",
+    readingLibrary: "Lendo documentos da Biblioteca…",
+    consulted: "Fontes consultadas",
+    consultedOne: "Fonte consultada: {source}",
+    library: "Biblioteca",
+  },
+  sources: {
+    sectionLabel: "Documentos utilizados como fonte",
+    title: "Fontes",
+    rowLabel: "Visualizar arquivo {n}: {name}",
+    rowTitle: "Visualizar arquivo",
+    askOnly: "Perguntar só neste arquivo",
+    askOnlyLabel: "Continuar perguntando só sobre {name}",
+    more: { one: "Ver mais {n} documento", other: "Ver mais {n} documentos" },
+    less: "Mostrar menos",
+    cite: "Fonte {n}: {name}",
+    highlighted: "Fonte {n} destacada na lista de fontes: {name}",
+  },
+  reader: {
+    label: "Visualização do arquivo {n}: {name}",
+    kicker: "Fonte {n}",
+    close: "Fechar visualização",
+    back: "Voltar ao chat",
+    tabsLabel: "Modo de leitura",
+    tabView: "Visualizar",
+    tabSnippet: "Trecho",
+    passage: "Trecho {n}",
+  },
+  composer: {
+    label: "Sua pergunta",
+    placeholder: "O que você gostaria de saber? Enter envia, Shift+Enter quebra linha",
+    placeholderNarrow: "Pergunte sobre seus documentos…",
+    scopeKind: "Ferramentas",
+    scopeValue: "Todas",
+    scopeLabel: "Ferramentas: Todas as ferramentas",
+    scopeTitle: "Na demo, todas as fontes",
+    send: "Enviar",
+    waiting: "Aguarde",
+    waitingLabel: "Aguardando resposta",
+    hint: "Sem LLM nesta demo: as respostas saem dos trechos citados.",
+    askPrefix: "Sobre {file}: ",
+  },
+  library: {
+    crumb: "Todos os arquivos",
+    resultsFor: "Resultados para “{q}”",
+    items: { one: "{n} item", other: "{n} itens" },
+    viewLabel: "Modo de visualização",
+    list: "Lista",
+    grid: "Grade",
+    searchLabel: "Buscar na biblioteca",
+    searchPlaceholder: "Buscar pelo nome em toda a biblioteca",
+    listLabel: "Arquivos e pastas",
+    indexed: "Indexado",
+    indexedDescription: "O conteúdo deste arquivo está disponível nas respostas da biblioteca.",
+    ask: "Perguntar sobre este arquivo",
+    emptyTitle: "Nenhum resultado encontrado",
+    emptyBody: "Tente uma palavra diferente ou parte do nome do arquivo.",
+    kinds: { pdf: "PDF", doc: "Documento", sheet: "Planilha", slides: "Apresentação", image: "Imagem", generic: "Arquivo" },
+  },
+  poster: {
+    alt: "Tela do Arquivio: resposta sobre venda de férias com duas fontes citadas e o trecho destacado na Política de férias (dados fictícios).",
+    open: "Abrir demo interativa",
+    zoom: "Ampliar imagem",
+    zoomTitle: "Tela do Arquivio (dados fictícios)",
+    close: "Fechar",
+    loading: "Carregando demo…",
+  },
+};
+
+export default uiPt;

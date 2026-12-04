@@ -40,6 +40,11 @@ export type DemoQuestion = {
   /** Resposta pré-escrita a partir dos trechos citados. */
   answer: string;
   citations: PassageRef[];
+  /**
+   * A mesma resposta com os marcadores de citação do parser real ("(fonte n)" / "(source n)"),
+   * numerados pela ordem de `citations` agrupadas por documento (V7, UI real).
+   */
+  marked?: string;
 };
 
 export type ArquivioDemoData = {
@@ -108,4 +113,73 @@ export type ArquivioDemoData = {
   architecture: {
     nodes: { title: string; detail: string }[];
   };
+};
+
+/**
+ * Strings da cópia adaptada da UI real (V7, direcao-v2 §4.2). A UI real só existe em PT: o PT é
+ * o texto dela (com as adaptações da demo) e o EN é tradução fiel, sem fato novo.
+ * "{n}", "{name}", "{source}", "{q}" e "{file}" são trocados no componente.
+ */
+export type ArquivioRealUi = {
+  shell: { brandLabel: string; navLabel: string; chat: string; library: string; orgLabel: string };
+  chat: {
+    logLabel: string;
+    newConversation: string;
+    assistant: string;
+    context: string;
+    emptyTitle: string;
+    emptyBody: string;
+    thinking: string;
+    preparing: string;
+    preparingSources: string;
+    noAnswer: string;
+    composedIntro: string;
+  };
+  reading: { reading: string; readingReduced: string; readingLibrary: string; consulted: string; consultedOne: string; library: string };
+  sources: {
+    sectionLabel: string;
+    title: string;
+    rowLabel: string;
+    rowTitle: string;
+    askOnly: string;
+    askOnlyLabel: string;
+    more: { one: string; other: string };
+    less: string;
+    cite: string;
+    highlighted: string;
+  };
+  reader: { label: string; kicker: string; close: string; back: string; tabsLabel: string; tabView: string; tabSnippet: string; passage: string };
+  composer: {
+    label: string;
+    placeholder: string;
+    placeholderNarrow: string;
+    scopeKind: string;
+    scopeValue: string;
+    scopeLabel: string;
+    scopeTitle: string;
+    send: string;
+    waiting: string;
+    waitingLabel: string;
+    hint: string;
+    askPrefix: string;
+  };
+  library: {
+    crumb: string;
+    resultsFor: string;
+    items: { one: string; other: string };
+    viewLabel: string;
+    list: string;
+    grid: string;
+    searchLabel: string;
+    searchPlaceholder: string;
+    listLabel: string;
+    indexed: string;
+    indexedDescription: string;
+    ask: string;
+    emptyTitle: string;
+    emptyBody: string;
+    kinds: Record<"pdf" | "doc" | "sheet" | "slides" | "image" | "generic", string>;
+  };
+  /** Textos da seção em volta da demo (pôster, zoom). Candidatos a ir para content/site numa V3b. */
+  poster: { alt: string; open: string; zoom: string; zoomTitle: string; close: string; loading: string };
 };

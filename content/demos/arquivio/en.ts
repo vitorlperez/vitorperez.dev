@@ -130,23 +130,27 @@ const en: ArquivioDemoData = {
   questions: [
     {
       question: "Can I sell part of my vacation?",
-      answer: "Yes. Up to 10 of the 30 vacation days can be sold back for cash, as long as the request goes in with the vacation notice.",
-      citations: [["ferias", 2], ["ferias", 0]],
+      answer: "Yes. Up to 10 of the 30 vacation days can be sold back for cash, as long as the request goes in with the vacation notice. Questions about benefits go to the people channel in the internal chat.",
+      citations: [["ferias", 2], ["ferias", 0], ["onboarding", 3]],
+      marked: "Yes. Up to 10 of the 30 vacation days can be sold back for cash, as long as the request goes in with the vacation notice (source 1). Questions about benefits go to the people channel in the internal chat (source 2).",
     },
     {
       question: "What's the lunch cap when traveling?",
       answer: "R$ 80 per meal. Anything above that is on the member, and reimbursement needs the invoice within 5 business days.",
       citations: [["reembolso", 1], ["reembolso", 0]],
+      marked: "R$ 80 per meal. Anything above that is on the member, and reimbursement needs the invoice within 5 business days (source 1).",
     },
     {
       question: "How much does ending the supplier contract cost?",
       answer: "Ending it early without cause carries a 10% penalty on the remaining value. The contract runs 12 months from March 2026.",
       citations: [["contrato", 1], ["contrato", 0]],
+      marked: "Ending it early without cause carries a 10% penalty on the remaining value. The contract runs 12 months from March 2026 (source 1).",
     },
     {
       question: "What happens on my first day?",
       answer: "You get a badge, a laptop and your access, plus a mentor for the first 90 days. LGPD training is due in the first week.",
       citations: [["onboarding", 0], ["onboarding", 1], ["onboarding", 2]],
+      marked: "You get a badge, a laptop and your access, plus a mentor for the first 90 days. LGPD training is due in the first week (source 1).",
     },
   ],
   sources: { drive: "Drive", onedrive: "OneDrive", notion: "Notion", clickup: "ClickUp" },
@@ -197,8 +201,8 @@ const en: ArquivioDemoData = {
   },
   fallback: {
     sentences: [
-      "In a fictional library of 8 documents, text search needs the exact words and finds nothing for “days off”. Semantic search gets the idea and lands on the vacation policy.",
-      "The demo also answers questions with citations that open the document at the right passage.",
+      "An adapted copy of Arquivio's Conversation and Library screens, with 8 fictional documents. The answer cites its sources and opens the document at the right passage.",
+      "There's no LLM in this demo: answers are put together in your browser from the cited passages.",
     ],
   },
   architecture: {

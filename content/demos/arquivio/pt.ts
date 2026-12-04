@@ -131,23 +131,27 @@ const pt: ArquivioDemoData = {
   questions: [
     {
       question: "Posso vender parte das férias?",
-      answer: "Pode. Até 10 dos 30 dias de férias podem virar abono pecuniário, desde que o pedido saia junto com o aviso de férias.",
-      citations: [["ferias", 2], ["ferias", 0]],
+      answer: "Pode. Até 10 dos 30 dias de férias podem virar abono pecuniário, desde que o pedido saia junto com o aviso de férias. Dúvidas sobre benefícios vão para o canal de pessoas no chat interno.",
+      citations: [["ferias", 2], ["ferias", 0], ["onboarding", 3]],
+      marked: "Pode. Até 10 dos 30 dias de férias podem virar abono pecuniário, desde que o pedido saia junto com o aviso de férias (fonte 1). Dúvidas sobre benefícios vão para o canal de pessoas no chat interno (fonte 2).",
     },
     {
       question: "Qual o limite para almoço em viagem?",
       answer: "R$ 80 por refeição. O que passar disso fica por conta do cooperado, e o reembolso pede nota fiscal em até 5 dias úteis.",
       citations: [["reembolso", 1], ["reembolso", 0]],
+      marked: "R$ 80 por refeição. O que passar disso fica por conta do cooperado, e o reembolso pede nota fiscal em até 5 dias úteis (fonte 1).",
     },
     {
       question: "Quanto custa romper o contrato do fornecedor?",
       answer: "Rescindir antes do fim, sem justa causa, gera multa de 10% sobre o saldo. O contrato vale por 12 meses a partir de março de 2026.",
       citations: [["contrato", 1], ["contrato", 0]],
+      marked: "Rescindir antes do fim, sem justa causa, gera multa de 10% sobre o saldo. O contrato vale por 12 meses a partir de março de 2026 (fonte 1).",
     },
     {
       question: "O que acontece no meu primeiro dia?",
       answer: "Você recebe crachá, notebook e os acessos, e ganha um mentor para os primeiros 90 dias. O treinamento de LGPD fica para a primeira semana.",
       citations: [["onboarding", 0], ["onboarding", 1], ["onboarding", 2]],
+      marked: "Você recebe crachá, notebook e os acessos, e ganha um mentor para os primeiros 90 dias. O treinamento de LGPD fica para a primeira semana (fonte 1).",
     },
   ],
   sources: { drive: "Drive", onedrive: "OneDrive", notion: "Notion", clickup: "ClickUp" },
@@ -198,8 +202,8 @@ const pt: ArquivioDemoData = {
   },
   fallback: {
     sentences: [
-      "Num acervo fictício de 8 documentos, a busca textual exige a palavra exata e não acha “descanso”. A semântica entende a ideia e chega à política de férias.",
-      "A demo também responde perguntas com citações que abrem o documento no trecho certo.",
+      "Cópia adaptada das telas Conversa e Biblioteca do Arquivio, com 8 documentos fictícios. A resposta cita as fontes e abre o documento no trecho certo.",
+      "Nesta demo não há LLM: as respostas são montadas no seu navegador a partir dos trechos citados.",
     ],
   },
   architecture: {

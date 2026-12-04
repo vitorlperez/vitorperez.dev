@@ -332,10 +332,11 @@ const dict: SiteDict = {
         summary:
           "Inteligência de engenharia: a Allstacks transforma dados do ciclo de desenvolvimento em métricas e insights. No time de IA, o Vitor trabalha para que as equipes consultem os próprios números em linguagem natural.",
         highlights: [
-          "Consulta de métricas de projetos e equipes em linguagem natural, com Django e LangChain.",
-          "Novas features de IA com LLMs e IA generativa.",
-          "Manutenção e evolução do back-end em Python/Django com PostgreSQL.",
-          "Tarefas pontuais de front-end em Vue.js.",
+          "Constrói, no time de IA, a consulta de métricas de projetos e equipes em linguagem natural, com Django e LangChain.",
+          "Desenvolve novas features de IA com LLMs e IA generativa em cima do back-end existente.",
+          "Implementa APIs no back-end da plataforma Allstacks Analytics, em Python/Django com PostgreSQL.",
+          "Mantém e melhora o back-end da plataforma.",
+          "Assume tarefas pontuais de front-end em Vue.js.",
         ],
         stack: ["Python", "Django", "LLM", "IA generativa", "LangChain", "PostgreSQL", "SQLAlchemy", "Vue.js"],
         demo: "allstacks",
@@ -362,9 +363,12 @@ const dict: SiteDict = {
         summary:
           "Plataforma de logística para clientes na América Latina. Full stack com foco em back-end: microsserviços e integrações com ERPs e transportadoras.",
         highlights: [
-          "Novo portal do cliente em microsserviços: APIs REST em FastAPI e front-end em React, para o cliente ver e gerenciar os dados em tempo real.",
-          "Redesenho para um cliente de alta escala, depois um dos maiores parceiros da empresa: multi-tenant por subdomínio no Django, com roteamento dinâmico para bancos distintos conforme o slug do domínio.",
-          "Força-tarefa de 3 devs para estabilizar problemas críticos. Após 2 meses, os incidentes críticos caíram de forma significativa.",
+          "Atuou no novo portal do cliente em microsserviços: APIs REST em FastAPI e front-end em React, para o cliente ver e gerenciar os próprios dados em tempo real.",
+          "Redesenhou a arquitetura para um cliente de alta escala, depois um dos maiores parceiros da empresa, com multi-tenant por subdomínio no Django.",
+          "Implementou o roteamento dinâmico para bancos distintos conforme o slug do domínio.",
+          "Trabalhou em microsserviços e em integrações com ERPs e transportadoras.",
+          "Integrou uma força-tarefa de 3 devs para estabilizar problemas críticos. Após 2 meses, os incidentes críticos caíram de forma significativa.",
+          "Trabalhou com testes (Pytest, TDD) e monitoramento (Datadog) em pipelines de CI/CD na AWS.",
         ],
         stack: [
           "Python", "Django", "FastAPI", "React", "AWS", "CI/CD", "REST", "PostgreSQL", "Redis",
@@ -404,9 +408,12 @@ const dict: SiteDict = {
         summary:
           "Plataforma de chatbot. O Vitor cuidou de serviços centrais: APIs REST e integrações com WhatsApp, Meta e plataformas de saúde.",
         highlights: [
-          "APIs do construtor de fluxo de chatbot.",
-          "Integrações com a API oficial do WhatsApp, com a Meta e com plataformas de saúde, para agendamento automático de consultas.",
-          "Automações em AWS Lambda; serviços em Flask e Docker sobre ECS e RDS.",
+          "Desenvolveu APIs REST dos serviços centrais da plataforma de chatbot, em Python.",
+          "Construiu as APIs do construtor de fluxo de chatbot.",
+          "Integrou a plataforma à API oficial do WhatsApp e à Meta API.",
+          "Integrou plataformas de saúde para agendamento automático de consultas.",
+          "Criou automações em AWS Lambda.",
+          "Rodou serviços em Flask com Docker sobre AWS (ECS e RDS), com testes em Pytest e Postman.",
         ],
         stack: ["Python", "Flask", "FastAPI", "AWS Lambda", "ECS", "RDS", "CloudWatch", "Docker", "MariaDB", "MySQL", "Pytest"],
         demo: "cloudiabot",
@@ -433,8 +440,9 @@ const dict: SiteDict = {
         summary:
           "Estágio full stack em uma fábrica de medidores inteligentes de energia. Aplicações web internas de controle e rastreamento de produtos.",
         highlights: [
-          "Apps web internos de controle e rastreamento de produto em Flask, JavaScript, jQuery e Bootstrap.",
-          "Persistência em MySQL e MariaDB.",
+          "Desenvolveu apps web internos de controle de produtos em Flask, JavaScript, jQuery e Bootstrap.",
+          "Construiu o rastreamento de produtos em fábrica de medidores inteligentes de energia.",
+          "Usou MySQL e MariaDB para guardar os dados das aplicações.",
         ],
         stack: ["Python", "Flask", "JavaScript", "jQuery", "Bootstrap", "MySQL", "MariaDB"],
         metrics: [

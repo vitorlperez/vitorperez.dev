@@ -541,6 +541,7 @@ p { text-wrap: pretty; }
     transition: color var(--duration-micro) var(--ease-standard), background-color var(--duration-micro) var(--ease-standard);
   }
   .ui-dialog__close:hover { background: var(--color-rio-800); color: var(--color-papel-50); }
+  .ui-dialog__close svg { width: 1.25rem; height: 1.25rem; stroke-width: 1.75; }
   .ui-dialog__body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem 1.5rem; }
   @media (max-width: 47.98rem) {
     .ui-dialog__head { padding-left: 1rem; }

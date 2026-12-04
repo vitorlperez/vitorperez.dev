@@ -64,9 +64,9 @@ export function Dialog({
   const titleId = `${id}-titulo`;
   const Heading = headingLevel === 3 ? "h3" : "h2";
 
-  // Como a página foi aberta: "push" = hashchange na sessão (fechar volta no histórico),
-  // "load" = carga com #id (fechar só limpa o hash), null = pelo gatilho.
-  const viaHashRef = useRef<"push" | "load" | null>(null);
+  // Aberto pelo hash? true = hashchange na sessão (fechar volta no histórico), false = carga com
+  // #id (fechar só limpa o hash), null = pelo gatilho.
+  const viaHashRef = useRef<boolean | null>(null);
 
   const open = (opener: Element | null, viaCommand = false) => {
     const d = dialogRef.current;
@@ -92,8 +92,8 @@ export function Dialog({
       viaHashRef.current = null;
       // Ainda com #id na URL (fechou por Esc/X/fundo): sai do hash sem deixar entrada repetida.
       if (location.hash !== `#${id}`) return;
-      if (via === "push") history.back();
-      else history.replaceState(history.state, "", location.pathname + location.search);
+      if (via) history.back();
+      else history.replaceState(history.state, "", location.href.split("#")[0]);
     };
     // Fallback de closedby="any": o <dialog> não tem padding e o painel o preenche, então um clique
     // cujo alvo é o próprio <dialog> veio do fundo (::backdrop).
@@ -103,14 +103,14 @@ export function Dialog({
     // No hashchange o navegador já tirou o foco do link: o link citado é guardado no click.
     let cited: Element | null = null;
     const onDocClick = (e: MouseEvent) => {
-      cited = (e.target as Element | null)?.closest?.(`a[href$="#${id}"]`) ?? null;
+      cited = (e.target as Element).closest(`a[href$="#${id}"]`);
     };
     const onHash = (e?: Event) => {
       if (!openOnHash) return;
       if (location.hash === `#${id}`) {
-        if (!d.open) viaHashRef.current = e ? "push" : "load";
+        if (!d.open) viaHashRef.current = !!e;
         open(cited ?? document.activeElement);
-      } else if (d.open && viaHashRef.current) {
+      } else if (d.open && viaHashRef.current != null) {
         // Voltar (Back) tirou o #id: fecha o modal que o hash abriu.
         d.close();
       }
@@ -120,7 +120,7 @@ export function Dialog({
     d.addEventListener("close", onClose);
     d.addEventListener("click", onClick);
     window.addEventListener("hashchange", onHash);
-    if (openOnHash) document.addEventListener("click", onDocClick, true);
+    document.addEventListener("click", onDocClick, true);
     onHash();
     return () => {
       d.removeEventListener("toggle", onToggle);
@@ -155,11 +155,11 @@ export function Dialog({
             </Heading>
             <form method="dialog">
               <button type="submit" aria-label={closeLabel} className="ui-dialog__close">
-                <X aria-hidden="true" className="size-5" strokeWidth={1.75} />
+                <X aria-hidden="true" />
               </button>
             </form>
           </header>
-          <div className={bodyClassName ? `ui-dialog__body ${bodyClassName}` : "ui-dialog__body"}>{children}</div>
+          <div className={`ui-dialog__body ${bodyClassName ?? ""}`}>{children}</div>
         </div>
       </dialog>
     </>

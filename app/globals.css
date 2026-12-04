@@ -348,10 +348,10 @@ p { text-wrap: pretty; }
   }
   html[data-motion="on"][data-motion-ready] .stack-strip__list { flex-wrap: nowrap; padding-inline: 0.25rem 2.5rem; }
   html[data-motion="on"][data-motion-ready] .stack-strip__list + .stack-strip__list { display: flex; }
-  /* Pausa sem mudar a posição: hover, foco (o mousedown foca o link, e o alvo do clique não
-     pode sair de baixo do cursor) e fora da tela (data-offscreen vai no wrapper, não na trilha
-     de ~6700px, que nunca passaria do limiar do IO). */
-  html[data-motion="on"][data-motion-ready] .stack-strip:is(:hover, :focus-within, [data-offscreen]) .stack-strip__track {
+  /* Pausa sem mudar a posição: hover (cobre o mousedown: o alvo não sai de baixo do cursor) e
+     fora da tela (data-offscreen vai no wrapper, não na trilha de ~6700px). Sem :focus-within:
+     o clique com mouse deixa o foco no link e a faixa congelaria até o foco sair. */
+  html[data-motion="on"][data-motion-ready] .stack-strip:is(:hover, [data-offscreen]) .stack-strip__track {
     animation-play-state: paused;
   }
   /* Só teclado: a trilha volta ao início e a janela rola até o item focado (sem máscara). */

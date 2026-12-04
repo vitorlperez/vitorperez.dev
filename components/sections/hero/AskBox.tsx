@@ -37,6 +37,9 @@ const SHAKE: Keyframe[] = [
   { transform: "none" },
 ];
 const POP: Keyframe[] = [{ transform: "none" }, { transform: "scale(1.06)" }, { transform: "none" }];
+/** Pop no campo inteiro (quando a dica "/" não está à vista): 1.06 num campo largo cresceria
+ *  ~30px por cima do botão; 1.02 dá o mesmo "toque" sem invadir os vizinhos. */
+const POP_FIELD: Keyframe[] = [{ transform: "none" }, { transform: "scale(1.02)" }, { transform: "none" }];
 
 export default function AskBox({ strings, entries }: Props) {
   const initialQuery = firstQuestion(strings);
@@ -160,7 +163,13 @@ export default function AskBox({ strings, entries }: Props) {
       input.scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" });
       input.focus({ preventScroll: true });
       input.select();
-      if (!reduced()) kbdRef.current?.animate?.(POP, { duration: 240, easing: EASE_SPRING });
+      if (!reduced()) {
+        // Feedback do atalho: na dica "/" quando ela está à vista; senão (campo com texto, ou
+        // ponteiro grosso) no próprio campo.
+        const kbd = kbdRef.current;
+        const target = kbd && kbd.getClientRects().length > 0 ? kbd : input;
+        target.animate?.(target === kbd ? POP : POP_FIELD, { duration: 240, easing: EASE_SPRING });
+      }
     };
     window.addEventListener(ASK_FOCUS_EVENT, onFocusAsk);
     return () => window.removeEventListener(ASK_FOCUS_EVENT, onFocusAsk);
@@ -256,7 +265,7 @@ export default function AskBox({ strings, entries }: Props) {
       <form
         role="search"
         aria-label={strings.label}
-        className="flex items-center gap-2 border-b border-linha-700 p-2 sm:p-3"
+        className="flex flex-wrap items-center gap-2 border-b border-linha-700 p-2 sm:flex-nowrap sm:p-3"
         onSubmit={(e) => {
           e.preventDefault();
           submit(query);
@@ -265,7 +274,9 @@ export default function AskBox({ strings, entries }: Props) {
         <label htmlFor={ASK_INPUT_ID} className="sr-only">
           {strings.label}
         </label>
-        <div className="relative flex min-w-0 flex-1 items-center">
+        {/* Abaixo de sm o campo ocupa a linha toda e "Perguntar" desce: com o botão ao lado, a
+            360–390px a pergunta da intro não cabia (EN: 22 caracteres em mono). */}
+        <div className="relative flex min-w-0 flex-1 basis-full items-center sm:basis-auto">
           <input
             ref={inputRef}
             id={ASK_INPUT_ID}
@@ -288,7 +299,7 @@ export default function AskBox({ strings, entries }: Props) {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onInputKey}
             className={
-              "min-h-11 w-full min-w-0 rounded-control border border-controle-500 bg-rio-800 py-2 pr-12 pl-3 font-mono text-base text-papel-50 placeholder:font-sans placeholder:text-papel-400 transition-colors duration-(--duration-ui) ease-standard focus:border-barro-400 [&::-webkit-search-cancel-button]:hidden" +
+              "min-h-11 w-full min-w-0 rounded-control border border-controle-500 bg-rio-800 py-2 pr-12 pl-3 font-mono text-base text-ellipsis text-papel-50 placeholder:font-sans placeholder:text-papel-400 transition-colors duration-(--duration-ui) ease-standard focus:border-barro-400 [&::-webkit-search-cancel-button]:hidden" +
               (idle ? " placeholder:text-transparent" : "")
             }
           />
@@ -330,7 +341,7 @@ export default function AskBox({ strings, entries }: Props) {
           type="submit"
           data-sweep="once"
           data-magnetic=""
-          className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-control bg-barro-400 px-4 text-base font-semibold text-rio-950 transition-colors duration-(--duration-micro) ease-standard hover:bg-barro-300"
+          className="inline-flex min-h-11 w-full shrink-0 cursor-pointer items-center justify-center rounded-control bg-barro-400 px-4 sm:w-auto text-base font-semibold text-rio-950 transition-colors duration-(--duration-micro) ease-standard hover:bg-barro-300"
         >
           {strings.submit}
         </button>

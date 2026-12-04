@@ -100,6 +100,7 @@ export function startMotion(): () => void {
             timeZone: el.dataset.clock,
             hour: "2-digit",
             minute: "2-digit",
+            hourCycle: "h23", // 24h também em EN (decisão do usuário, pendencias-e12.md)
           });
           el.textContent = `· ${fmt.format(now)}`;
         } catch {

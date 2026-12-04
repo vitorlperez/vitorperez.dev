@@ -9,10 +9,11 @@ import type { SiteDict } from "@/content/site/types";
  *
  * Duas cópias da trilha (a 2ª aria-hidden, de <span> clicáveis e não focáveis) e marquee de
  * -50%. O movimento só existe com o runtime de pé e sem RM (globals.css, bloco E12-b); sem
- * isso a lista quebra em linhas e a cópia some. Pausa sem mudar de posição no hover, com foco
- * dentro e fora da tela (data-offscreen no wrapper: a trilha tem ~6700px e nunca passaria do
- * limiar do IO). Só com foco de teclado (:focus-visible) a trilha volta ao início e a janela
- * rola até o item focado.
+ * isso a lista quebra em linhas e a cópia some. Pausa sem mudar de posição no hover e fora da
+ * tela (data-offscreen no wrapper: a trilha tem ~6700px e nunca passaria do limiar do IO). O
+ * foco deixado por um clique de mouse não pausa (senão a faixa congelaria). Só com foco de
+ * teclado (:focus-visible) a trilha volta ao início e a janela rola até o item focado: pausada
+ * no meio da volta, os primeiros itens ficariam à esquerda da janela, fora do alcance da rolagem.
  */
 /** Âncora de fallback sem JS (com JS o runtime rola até lá e despacha pa:filter). */
 const FILTER_TARGET = "experiencia";

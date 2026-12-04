@@ -32,21 +32,14 @@ const ogPath = (lang: Lang) => `/og/og-${lang}.png`;
 /** Locale do Open Graph (formato ll_CC). */
 const OG_LOCALE: Record<Lang, string> = { pt: "pt_BR", en: "en_US" };
 
-export function buildMetadata(lang: Lang, dict: SiteDict): Metadata {
+/** og:* e twitter:* de um idioma. `url` é o og:url (relativo ao metadataBase). */
+function social(lang: Lang, dict: SiteDict, url: string): Pick<Metadata, "openGraph" | "twitter"> {
   const { title, description, ogImageAlt } = dict.meta;
   const image = { url: ogPath(lang), width: OG.width, height: OG.height, alt: ogImageAlt, type: "image/png" };
-
   return {
-    metadataBase: new URL(SITE_URL),
-    title,
-    description,
-    alternates: {
-      canonical: langPath(lang),
-      languages: LANG_ALTERNATES,
-    },
     openGraph: {
       type: "website",
-      url: langPath(lang),
+      url,
       siteName: dict.hero.name,
       title,
       description,
@@ -54,11 +47,36 @@ export function buildMetadata(lang: Lang, dict: SiteDict): Metadata {
       alternateLocale: LANGS.filter((l) => l !== lang).map((l) => OG_LOCALE[l]),
       images: [image],
     },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [image],
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  };
+}
+
+export function buildMetadata(lang: Lang, dict: SiteDict): Metadata {
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: dict.meta.title,
+    description: dict.meta.description,
+    alternates: {
+      canonical: langPath(lang),
+      languages: LANG_ALTERNATES,
     },
+    ...social(lang, dict, langPath(lang)),
+  };
+}
+
+/**
+ * Raiz "/": só escolhe o idioma e redireciona, então fica fora do índice (noindex, follow) e sem
+ * canonical (canonical + noindex mandam sinais opostos). Mas é a URL mais colada em WhatsApp,
+ * Slack e LinkedIn, cujos leitores de prévia não rodam o script: leva o cartão do idioma padrão
+ * (EN). O og:url aponta para /en, a página indexável que o cartão representa.
+ */
+export function buildRootMetadata(dict: SiteDict): Metadata {
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: dict.meta.title,
+    description: dict.meta.description,
+    alternates: { languages: LANG_ALTERNATES },
+    robots: { index: false, follow: true },
+    ...social(SEO_DEFAULT_LANG, dict, langPath(SEO_DEFAULT_LANG)),
   };
 }

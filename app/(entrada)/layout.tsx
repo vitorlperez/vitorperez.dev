@@ -3,16 +3,13 @@ import type { ReactNode } from "react";
 import "../globals.css";
 import { fontVariables } from "@/lib/fonts";
 import { DEFAULT_LANG, HTML_LANG } from "@/lib/i18n/config";
-import { LANG_ALTERNATES, SITE_URL } from "@/lib/seo";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { buildRootMetadata } from "@/lib/seo";
 
-// A raiz só escolhe o idioma e redireciona: fica fora do índice (noindex) e sem canonical próprio
-// (canonical + noindex mandam sinais opostos). hreflang absoluto, com x-default em /en (lib/seo.ts).
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: "Vitor Perez",
-  alternates: { languages: LANG_ALTERNATES },
-  robots: { index: false, follow: true },
-};
+// Raiz: noindex, sem canonical, hreflang absoluto e o cartão OG/Twitter do idioma padrão (lib/seo.ts).
+export async function generateMetadata(): Promise<Metadata> {
+  return buildRootMetadata(await getDictionary(DEFAULT_LANG));
+}
 
 export const viewport: Viewport = {
   themeColor: "#14110D", // = --color-rio-950

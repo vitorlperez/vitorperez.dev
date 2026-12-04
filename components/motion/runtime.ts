@@ -1,15 +1,20 @@
 /**
  * M0 · runtime de movimento (direcao-motion.md §(b) "Base compartilhada"). Sem framer-motion, sem
- * listener de scroll: um IntersectionObserver para [data-reveal], um pointermove delegado (rAF)
- * para [data-spotlight]/[data-magnetic] e um clique delegado em [data-tec]. Iniciado pelo
- * ShellEffects; devolve a função de limpeza.
+ * listener de scroll: um IntersectionObserver (reveal 1× de [data-reveal] e pausa de [data-loop]
+ * fora da tela), um pointermove delegado (rAF) para [data-spotlight]/[data-magnetic], um clique
+ * delegado em [data-tec], o relógio de [data-clock] (H4) e o fim da coreografia do hero (H2).
+ * Iniciado pelo ShellEffects; devolve a função de limpeza.
  *
  * O estado "escondido antes do reveal" só existe sob html[data-motion="on"], que o script do
- * <head> põe sem reduced-motion (MOTION_HEAD_SCRIPT). Aqui o runtime marca data-motion-ready;
- * se ele não subir em 4s, o próprio script tira data-motion e tudo aparece.
+ * <head> põe sem reduced-motion (MOTION_HEAD_SCRIPT). O runtime só marca data-motion-ready
+ * depois de o IO estar de pé; sem IntersectionObserver (ou se ele falhar) tira data-motion e
+ * tudo aparece. Se o runtime nem subir em 4s, o próprio script do <head> faz o mesmo.
  */
 
-/** Evento que a faixa de stack (S1) despacha e o ledger de Experiência escuta. */
+/**
+ * Evento que a faixa de stack (S1, hero/StackStrip) dispara via clique em [data-tec]; o Ledger de
+ * Experiência (experience/Ledger.tsx) escuta e aplica o filtro daquela tecnologia.
+ */
 export const FILTER_EVENT = "pa:filter";
 /** Seção que o clique em [data-tec] rola até ela antes de filtrar. */
 const FILTER_TARGET_ID = "experiencia";
@@ -29,23 +34,74 @@ export const MOTION_HEAD_SCRIPT =
 export function startMotion(): () => void {
   const root = document.documentElement;
   const cleanups: Array<() => void> = [];
+
+  // Um IO só: M1 revela [data-reveal] 1× ao entrar; [data-loop] (halo H3, faixa S1, placeholder
+  // da caixa) ganha data-offscreen fora da tela para pausar. Sem data-motion (RM, failsafe) nada
+  // está escondido nem em loop: não observa.
+  if (root.dataset.motion === "on") {
+    try {
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            const el = e.target;
+            if (el.hasAttribute("data-loop")) {
+              el.toggleAttribute("data-offscreen", !e.isIntersecting);
+              continue;
+            }
+            if (!e.isIntersecting) continue;
+            el.setAttribute("data-revealed", "");
+            io.unobserve(el);
+          }
+        },
+        { threshold: 0.15, rootMargin: "0px 0px -10% 0px" },
+      );
+      document.querySelectorAll("[data-reveal]:not([data-revealed]), [data-loop]").forEach((el) => io.observe(el));
+      cleanups.push(() => io.disconnect());
+    } catch {
+      // Sem IntersectionObserver: nada pode ficar esperando um reveal que não vem.
+      delete root.dataset.motion;
+    }
+  }
   root.dataset.motionReady = "";
   cleanups.push(() => delete root.dataset.motionReady);
 
-  // M1: revela uma vez ao entrar. Sem data-motion (RM, failsafe), nada está escondido: não observa.
-  if (root.dataset.motion === "on" && "IntersectionObserver" in window) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          e.target.setAttribute("data-revealed", "");
-          io.unobserve(e.target);
+  // H2: o 1º foco ou toque no hero encerra a coreografia (tudo vai ao estado final, e não volta a
+  // animar quando o foco sai). data-done é pegajoso; a CSS só o lê sob data-motion.
+  const hero = document.querySelector<HTMLElement>("[data-hero]");
+  if (hero && !hero.hasAttribute("data-done")) {
+    const done = () => {
+      hero.setAttribute("data-done", "");
+      hero.removeEventListener("focusin", done);
+      hero.removeEventListener("pointerdown", done);
+    };
+    hero.addEventListener("focusin", done);
+    hero.addEventListener("pointerdown", done);
+    if (hero.contains(document.activeElement)) done();
+    cleanups.push(done);
+  }
+
+  // H4: hora local de [data-clock="<fuso>"], no idioma da página, atualizada no minuto cheio.
+  const clocks = document.querySelectorAll<HTMLElement>("[data-clock]");
+  if (clocks.length) {
+    let timer = 0;
+    const tick = () => {
+      const now = new Date();
+      clocks.forEach((el) => {
+        try {
+          const fmt = new Intl.DateTimeFormat(root.lang || undefined, {
+            timeZone: el.dataset.clock,
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+          el.textContent = `· ${fmt.format(now)}`;
+        } catch {
+          /* fuso desconhecido: fica o texto do server */
         }
-      },
-      { threshold: 0.15, rootMargin: "0px 0px -10% 0px" },
-    );
-    document.querySelectorAll("[data-reveal]:not([data-revealed])").forEach((el) => io.observe(el));
-    cleanups.push(() => io.disconnect());
+      });
+      timer = window.setTimeout(tick, 60_000 - (now.getTime() % 60_000) + 50);
+    };
+    tick();
+    cleanups.push(() => window.clearTimeout(timer));
   }
 
   // M3 + M5: só com ponteiro fino e sem RM (o CSS também exige isso para desenhar).

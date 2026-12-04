@@ -1,8 +1,8 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { STREAM_MS_PER_WORD, TYPE_MAX_MS, TYPE_MS_PER_CHAR } from "@/components/motion/transitions";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { EASE_SPRING, STREAM_MS_PER_WORD, TYPE_MAX_MS, TYPE_MS_PER_CHAR } from "@/components/motion/transitions";
 import { ASK_FOCUS_EVENT, ASK_INPUT_ID } from "@/components/shell/contract";
 import type { AskEntry, SiteDict } from "@/content/site/types";
 import { ask, MAX_QUERY, segment, wordCount, type AskResult } from "@/lib/ask";
@@ -25,6 +25,19 @@ const chip =
 const firstQuestion = (strings: Strings) => strings.suggestions[0] ?? "";
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** H5 (direcao-motion.md): skeleton "lendo o arquivo" antes do streaming, troca do placeholder. */
+const READ_MS = 280;
+const PLACEHOLDER_MS = 3500;
+const SHAKE: Keyframe[] = [
+  { transform: "none" },
+  { transform: "translateX(-4px)" },
+  { transform: "translateX(4px)" },
+  { transform: "translateX(-4px)" },
+  { transform: "translateX(4px)" },
+  { transform: "none" },
+];
+const POP: Keyframe[] = [{ transform: "none" }, { transform: "scale(1.06)" }, { transform: "none" }];
+
 export default function AskBox({ strings, entries }: Props) {
   const initialQuery = firstQuestion(strings);
   const [query, setQuery] = useState("");
@@ -38,10 +51,20 @@ export default function AskBox({ strings, entries }: Props) {
   const [typing, setTyping] = useState(false);
   /** Só respostas pedidas (Enter/sugestão) vão para o aria-live; a intro não fala sozinha. */
   const [announce, setAnnounce] = useState(false);
+  /** Pergunta sendo "lida" (skeleton por READ_MS); null = fora disso. */
+  const [reading, setReading] = useState<string | null>(null);
+  /** Citações entram com rise + stagger só quando a resposta foi pedida com movimento. */
+  const [citeIn, setCiteIn] = useState(false);
+  /** Sem resultado com RM: em vez do shake, a mensagem fica na cor de alerta. */
+  const [missed, setMissed] = useState(false);
+  /** Placeholder rotativo (aria-hidden): sugestão atual e a que está saindo. */
+  const [ph, setPh] = useState<{ cur: number; prev: number | null }>({ cur: 0, prev: null });
+  const [focused, setFocused] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const suggestionsRef = useRef<HTMLDivElement>(null);
+  const kbdRef = useRef<HTMLElement>(null);
   const timers = useRef<number[]>([]);
   const ids = useId();
   const hintId = `${ids}-hint`;
@@ -53,19 +76,35 @@ export default function AskBox({ strings, entries }: Props) {
   };
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
 
-  /** Mostra a resposta; com movimento, ela "chega" palavra a palavra (12ms/palavra). */
-  const show = (q: string, animate: boolean, speak: boolean) => {
+  /**
+   * Mostra a resposta; com movimento, ela "chega" palavra a palavra (12ms/palavra). Pedida pela
+   * pessoa (read), antes passa READ_MS no skeleton. Sem resultado: shake na moldura (ou, com RM,
+   * a mensagem em cor de alerta).
+   */
+  const show = (q: string, animate: boolean, speak: boolean, read = false) => {
     clearTimers();
     const result = ask(q, entries, strings.suggestions);
-    setShown({ query: q, result });
-    setAnnounce(speak);
-    if (!animate || result.kind !== "answer" || reduced()) {
-      setStreamed(null);
-      return;
-    }
-    const total = wordCount(segment(result.entry.answer, []));
-    setStreamed(0);
-    for (let i = 1; i <= total; i++) later(() => setStreamed(i === total ? null : i), i * STREAM_MS_PER_WORD);
+    const motion = animate && !reduced();
+    const reveal = () => {
+      setReading(null);
+      setShown({ query: q, result });
+      setAnnounce(speak);
+      setCiteIn(motion);
+      setMissed(result.kind === "none" && animate && !motion);
+      if (result.kind === "none" && motion) rootRef.current?.animate?.(SHAKE, { duration: 320, easing: "ease-out" });
+      if (!motion || result.kind !== "answer") {
+        setStreamed(null);
+        return;
+      }
+      const total = wordCount(segment(result.entry.answer, []));
+      setStreamed(0);
+      for (let i = 1; i <= total; i++) later(() => setStreamed(i === total ? null : i), i * STREAM_MS_PER_WORD);
+    };
+    if (motion && read) {
+      setReading(q);
+      setAnnounce(false);
+      later(reveal, READ_MS);
+    } else reveal();
   };
 
   const endIntro = () => rootRef.current?.removeAttribute(INTRO_ATTR);
@@ -75,7 +114,7 @@ export default function AskBox({ strings, entries }: Props) {
     if (!trimmed) return;
     endIntro();
     setTyping(false);
-    show(trimmed, true, true);
+    show(trimmed, true, true, true);
   };
 
   // Timers de qualquer origem (intro, streaming) morrem no unmount (ex.: troca PT/EN).
@@ -121,10 +160,23 @@ export default function AskBox({ strings, entries }: Props) {
       input.scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" });
       input.focus({ preventScroll: true });
       input.select();
+      if (!reduced()) kbdRef.current?.animate?.(POP, { duration: 240, easing: EASE_SPRING });
     };
     window.addEventListener(ASK_FOCUS_EVENT, onFocusAsk);
     return () => window.removeEventListener(ASK_FOCUS_EVENT, onFocusAsk);
   }, []);
+
+  // Placeholder rotativo: só ociosa (sem foco, vazia, fora da intro), na tela e com a aba visível.
+  // O runtime marca data-offscreen na raiz (data-loop). Com RM fica na 1ª sugestão.
+  const phCount = strings.suggestions.length;
+  useEffect(() => {
+    if (query || typing || focused || phCount < 2 || reduced()) return;
+    const id = window.setInterval(() => {
+      if (document.hidden || rootRef.current?.hasAttribute("data-offscreen")) return;
+      setPh((p) => ({ cur: (p.cur + 1) % phCount, prev: p.cur }));
+    }, PLACEHOLDER_MS);
+    return () => window.clearInterval(id);
+  }, [query, typing, focused, phCount]);
 
   /** Interrompe a intro se a pessoa começar a interagir: a resposta pronta volta. */
   const takeOver = () => {
@@ -179,6 +231,8 @@ export default function AskBox({ strings, entries }: Props) {
 
   const { result } = shown;
   const streaming = streamed !== null;
+  /** Caixa ociosa: o placeholder rotativo (aria-hidden) cobre o placeholder real. */
+  const idle = !query && !typing && !focused && phCount > 0;
   const segments = result.kind === "answer" ? segment(result.entry.answer, result.terms) : [];
   const caretAt = streaming ? segments.findIndex((s) => s.word >= (streamed ?? 0)) : -1;
   const suggestionList =
@@ -195,7 +249,9 @@ export default function AskBox({ strings, entries }: Props) {
       ref={rootRef}
       id={ASK_BOX_ID}
       suppressHydrationWarning
-      className="group/ask w-full max-w-[48rem] rounded-window border border-linha-700 bg-rio-900 shadow-window"
+      data-spotlight="focus"
+      data-loop=""
+      className="group/ask relative w-full max-w-[48rem] rounded-window border border-linha-700 bg-rio-900 shadow-window"
     >
       <form
         role="search"
@@ -224,11 +280,30 @@ export default function AskBox({ strings, entries }: Props) {
             aria-controls={answerId}
             readOnly={typing}
             onPointerDown={takeOver}
-            onFocus={takeOver}
+            onFocus={() => {
+              setFocused(true);
+              takeOver();
+            }}
+            onBlur={() => setFocused(false)}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onInputKey}
-            className="min-h-11 w-full min-w-0 rounded-control border border-controle-500 bg-rio-800 py-2 pr-12 pl-3 font-mono text-base text-papel-50 placeholder:font-sans placeholder:text-papel-400 focus-visible:border-barro-400 [&::-webkit-search-cancel-button]:hidden"
+            className={
+              "min-h-11 w-full min-w-0 rounded-control border border-controle-500 bg-rio-800 py-2 pr-12 pl-3 font-mono text-base text-papel-50 placeholder:font-sans placeholder:text-papel-400 transition-colors duration-(--duration-ui) ease-standard focus:border-barro-400 [&::-webkit-search-cancel-button]:hidden" +
+              (idle ? " placeholder:text-transparent" : "")
+            }
           />
+          {idle ? (
+            <span aria-hidden="true" className="ask-ph pointer-events-none absolute inset-y-0 right-12 left-px grid items-center overflow-hidden pl-3 text-base text-papel-400">
+              {ph.prev !== null ? (
+                <span key={`o${ph.prev}-${ph.cur}`} className="ask-ph__out truncate [grid-area:1/1]">
+                  {strings.suggestions[ph.prev]}
+                </span>
+              ) : null}
+              <span key={`i${ph.cur}`} className={(ph.prev !== null ? "ask-ph__in " : "") + "truncate [grid-area:1/1]"}>
+                {strings.suggestions[ph.cur]}
+              </span>
+            </span>
+          ) : null}
           {query && !typing ? (
             <button
               type="button"
@@ -243,6 +318,7 @@ export default function AskBox({ strings, entries }: Props) {
             </button>
           ) : (
             <kbd
+              ref={kbdRef}
               aria-hidden="true"
               className="pointer-events-none absolute right-2 hidden min-w-6 items-center justify-center rounded-control border border-linha-700 bg-rio-900 px-1.5 font-mono text-xs text-papel-400 [@media(pointer:fine)]:inline-flex"
             >
@@ -252,6 +328,8 @@ export default function AskBox({ strings, entries }: Props) {
         </div>
         <button
           type="submit"
+          data-sweep="once"
+          data-magnetic=""
           className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-control bg-barro-400 px-4 text-base font-semibold text-rio-950 transition-colors duration-(--duration-micro) ease-standard hover:bg-barro-300"
         >
           {strings.submit}
@@ -259,19 +337,24 @@ export default function AskBox({ strings, entries }: Props) {
       </form>
 
       <div className="px-4 pt-5 pb-4 sm:px-6">
-        {/* Durante a intro a área recolhe: a caixa fica compacta (input + sugestões) e a
-            resposta abre de uma vez, já com a altura final (palavras ainda não chegadas
-            ocupam espaço invisíveis), então nada treme durante o streaming. */}
+        {/* Durante a intro a área fica invisível mas ocupa a altura da resposta que vai chegar
+            (é a resposta da 1ª sugestão, já calculada no server): chips e dica não descem quando
+            ela aparece (CLS 0). No streaming, palavras ainda não chegadas ocupam espaço invisíveis. */}
         <div
           id={answerId}
-          aria-busy={streaming || typing}
-          className={"mb-5 group-data-intro/ask:hidden " + (typing ? "hidden" : "")}
+          aria-busy={streaming || typing || reading !== null}
+          className={"mb-5 group-data-intro/ask:invisible " + (typing ? "invisible" : "")}
         >
           <p className="font-mono text-sm text-papel-400">
             <span className="sr-only">{strings.label}: </span>
-            {shown.query}
+            {reading ?? shown.query}
           </p>
-          {result.kind === "answer" ? (
+          {reading !== null ? (
+            <div aria-hidden="true" className="mt-3 grid gap-2.5">
+              <span className="ask-skel h-3.5 w-full rounded-[2px]" />
+              <span className="ask-skel h-3.5 w-3/5 rounded-[2px]" />
+            </div>
+          ) : result.kind === "answer" ? (
             <>
               <p className="measure mt-2 text-md text-papel-50" aria-hidden={streaming || undefined}>
                 {segments.map((s, i) => {
@@ -296,20 +379,23 @@ export default function AskBox({ strings, entries }: Props) {
                 })}
               </p>
               <div
+                key={shown.query}
+                data-cite-in={citeIn && !streaming ? "" : undefined}
                 className={
                   "mt-4 flex flex-wrap items-center gap-2 transition-opacity duration-(--duration-ui) " +
                   (streaming ? "invisible opacity-0" : "opacity-100")
                 }
               >
                 <span className="text-sm text-papel-400">{strings.citationsLabel}</span>
-                {result.entry.citations.map((c) => (
+                {result.entry.citations.map((c, i) => (
                   <a
                     key={c.href}
                     href={c.href}
+                    style={{ "--i": i } as CSSProperties}
                     onClick={(e) => {
                       if (goToCitation(c.href)) e.preventDefault();
                     }}
-                    className="inline-flex min-h-11 items-center rounded-control border border-barro-400/60 px-3 text-sm text-barro-400 transition-colors duration-(--duration-micro) hover:border-barro-300 hover:text-barro-300"
+                    className="ask-cite inline-flex min-h-11 items-center rounded-control border border-barro-400/60 px-3 text-sm text-barro-400 hover:border-barro-300 hover:text-barro-300"
                   >
                     {c.label}
                   </a>
@@ -317,7 +403,7 @@ export default function AskBox({ strings, entries }: Props) {
               </div>
             </>
           ) : (
-            <p className="measure mt-2 text-md text-papel-50">{strings.noMatch}</p>
+            <p className={"measure mt-2 text-md " + (missed ? "text-alerta-300" : "text-papel-50")}>{strings.noMatch}</p>
           )}
         </div>
 

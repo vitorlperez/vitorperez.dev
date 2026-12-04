@@ -208,16 +208,22 @@ p { text-wrap: pretty; }
     mask: radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%), #000, transparent 70%);
   }
   html[data-motion-ready] [data-spotlight]:hover::before,
-  html[data-motion-ready] [data-spotlight]:not(li):hover::after { opacity: 1; }
+  html[data-motion-ready] [data-spotlight]:not(li):hover::after,
+  html[data-motion-ready] [data-spotlight="focus"]:focus-within::before,
+  html[data-motion-ready] [data-spotlight="focus"]:focus-within::after { opacity: 1; }
 
   html[data-motion-ready] [data-magnetic] {
     translate: var(--mag-x, 0px) var(--mag-y, 0px);
-    /* Repete o transition-colors do Button: esta regra substitui a lista inteira. */
+    /* Repete a lista inteira do transition-colors do Tailwind: esta regra substitui a do botão. */
     transition:
       translate 420ms var(--ease-spring),
       color var(--duration-micro) var(--ease-standard),
       background-color var(--duration-micro) var(--ease-standard),
-      border-color var(--duration-micro) var(--ease-standard);
+      border-color var(--duration-micro) var(--ease-standard),
+      outline-color var(--duration-micro) var(--ease-standard),
+      text-decoration-color var(--duration-micro) var(--ease-standard),
+      fill var(--duration-micro) var(--ease-standard),
+      stroke var(--duration-micro) var(--ease-standard);
   }
   html[data-motion-ready] [data-magnetic][data-magnet] {
     transition-duration: var(--duration-micro);
@@ -225,9 +231,127 @@ p { text-wrap: pretty; }
   }
 }
 
-/* M7 pressionar: 1px, sem scale. Em base: utilitários de transform das ilhas continuam valendo. */
+/* M7 pressionar: 1px, sem scale. Em base: utilitários de transform das ilhas continuam valendo.
+   Com RM nada se desloca (nem 1px). */
 @layer base {
-  :where(button, a[data-magnetic]):not(:disabled):active { transform: translateY(1px); }
+  @media (prefers-reduced-motion: no-preference) {
+    :where(button, a[data-magnetic]):not(:disabled):active { transform: translateY(1px); }
+  }
+}
+
+/* ───────── E12-b · hero (H1–H5) e faixa de stack (S1) ─────────
+ * Estado estático (sem JS, RM, troca de idioma) = estado final: nada some, nada se desloca.
+ * A coreografia H2 só existe sob html[data-motion="on"] sem data-arrival="vt", enquanto o hero
+ * não tem data-done (o runtime marca no 1º foco/toque) nem foco dentro. Atrasos em --h2 (HTML). */
+@keyframes hero-photo { from { clip-path: circle(0% at 50% 42%); } }
+@keyframes hero-word { from { transform: translateY(0.5em); filter: blur(4px); } }
+@keyframes hero-ring {
+  0% { stroke-dashoffset: 100; stroke-opacity: 1; }
+  66% { stroke-dashoffset: 0; stroke-opacity: 1; }
+}
+@keyframes halo { to { background-position: 100% 0; } }
+@keyframes ph-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes ph-out { to { opacity: 0; transform: translateY(-4px); } }
+
+/* H1 · foto "revelada": monocromo quente, a cor revela no hover da placa (sem scale/zoom). */
+.hero-photo {
+  clip-path: circle(50% at 50% 50%);
+  filter: grayscale(1) sepia(0.28) contrast(1.06) brightness(0.92);
+  transition: filter var(--duration-reveal) var(--ease-standard);
+  view-transition-name: avatar;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero-plate:hover .hero-photo { filter: none; }
+}
+.hero-ring circle { stroke-dasharray: 100; stroke-opacity: 0.35; }
+
+/* H3 · halo "encontro das águas": 1,6× a placa, só a partir de md; anda só com motion. */
+.hero-halo { display: none; }
+@media (min-width: 48rem) {
+  .hero-halo {
+    display: block; position: absolute; inset: -30%; pointer-events: none;
+    background: linear-gradient(90deg,
+      var(--color-rio-800), var(--color-marca-900), rgb(226 166 75 / 0.22), var(--color-rio-800),
+      var(--color-marca-900), rgb(226 166 75 / 0.22), var(--color-rio-800), var(--color-marca-900),
+      rgb(226 166 75 / 0.22), var(--color-rio-800)) 0 0 / 200% 100%;
+    filter: blur(24px);
+    mask: radial-gradient(closest-side, #000 60%, transparent);
+  }
+}
+
+/* H5 · caixa: citação com marca-texto crescendo da esquerda; skeleton com brilho. */
+.ask-cite {
+  background: linear-gradient(var(--color-marca-900), var(--color-marca-900)) no-repeat 0 0 / 0% 100%;
+  transition:
+    background-size var(--duration-ui) var(--ease-standard),
+    color var(--duration-micro) var(--ease-standard),
+    border-color var(--duration-micro) var(--ease-standard);
+}
+.ask-cite:is(:hover, :focus-visible) { background-size: 100% 100%; }
+.ask-skel {
+  display: block;
+  background: linear-gradient(90deg, var(--color-rio-800) 25%, var(--color-linha-700) 50%, var(--color-rio-800) 75%) 0 0 / 200% 100%;
+}
+
+/* S1 · sem motion (sem JS, RM): a lista quebra em linhas e a cópia some. */
+.stack-strip__list + .stack-strip__list { display: none; }
+.stack-strip__item {
+  background: linear-gradient(var(--color-marca-900), var(--color-marca-900)) no-repeat 0 85% / 0% 0.45em;
+  transition: color var(--duration-micro) var(--ease-standard), background-size var(--duration-ui) var(--ease-standard);
+}
+.stack-strip__item:is(:hover, :focus-visible) { background-size: 100% 0.45em; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  html[data-motion="on"]:not([data-arrival="vt"]) [data-hero]:not([data-done]):not(:focus-within) .hero-photo {
+    animation: hero-photo var(--duration-enter) var(--ease-out-expo) backwards;
+  }
+  html[data-motion="on"]:not([data-arrival="vt"]) [data-hero]:not([data-done]):not(:focus-within) .hero-ring circle {
+    animation: hero-ring calc(var(--duration-draw) * 1.5) var(--ease-in-out-quart) 120ms backwards;
+  }
+  html[data-motion="on"]:not([data-arrival="vt"]) [data-hero]:not([data-done]):not(:focus-within) .hero-word {
+    clip-path: inset(-0.25em -0.25em 0 -0.25em);
+  }
+  /* O nome nunca começa em opacity 0 (LCP): só deslocado meia linha e desfocado. */
+  html[data-motion="on"]:not([data-arrival="vt"]) [data-hero]:not([data-done]):not(:focus-within) .hero-word > span {
+    display: inline-block;
+    animation: hero-word var(--duration-enter) var(--ease-out-expo) var(--h2) backwards;
+  }
+  html[data-motion="on"]:not([data-arrival="vt"]) [data-hero]:not([data-done]):not(:focus-within) .hero-in {
+    animation: word var(--duration-enter) var(--ease-out-expo) var(--h2) backwards;
+  }
+  html[data-motion="on"]:not([data-arrival="vt"]) [data-hero]:not([data-done]):not(:focus-within) .hero-rise {
+    animation: rise var(--duration-reveal) var(--ease-out-soft) var(--h2) backwards;
+  }
+  html[data-motion="on"]:not([data-arrival="vt"]) [data-hero]:not([data-done]):not(:focus-within) .hero-box {
+    animation: rv var(--duration-reveal) var(--ease-out-soft) var(--h2) backwards;
+  }
+
+  html[data-motion="on"] .hero-halo { animation: halo 24s linear infinite alternate; }
+  html[data-motion="on"] .hero-halo[data-offscreen] { animation-play-state: paused; }
+
+  .ask-ph__in { animation: ph-in var(--duration-ui) var(--ease-out-soft) both; }
+  .ask-ph__out { animation: ph-out var(--duration-ui) var(--ease-in-quick) both; }
+  .ask-skel { animation: shim 900ms linear; }
+  [data-cite-in] > .ask-cite {
+    animation: rise var(--duration-ui) var(--ease-out-soft) backwards;
+    animation-delay: calc(min(var(--i, 0), var(--stagger-max)) * 40ms);
+  }
+
+  /* S1 em movimento: trilha dupla, -50% por volta, máscara nas bordas. */
+  html[data-motion-ready] .stack-strip__window {
+    overflow: hidden; padding-block: 4px;
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  html[data-motion-ready] .stack-strip__track {
+    display: flex; width: max-content;
+    animation: marquee var(--marquee-loop) linear infinite;
+  }
+  html[data-motion-ready] .stack-strip__list { flex-wrap: nowrap; padding-inline: 0.25rem 2.5rem; }
+  html[data-motion-ready] .stack-strip__list + .stack-strip__list { display: flex; }
+  html[data-motion-ready] .stack-strip__track:is(:hover, [data-offscreen]) { animation-play-state: paused; }
+  /* Teclado: a trilha volta ao início e a janela rola até o botão focado (sem máscara). */
+  html[data-motion-ready] .stack-strip:focus-within .stack-strip__window { mask-image: none; }
+  html[data-motion-ready] .stack-strip:focus-within .stack-strip__track { animation: none; }
 }
 
 /* M8 troca de idioma: view transition entre documentos (LangSwitch navega por <a href>). */

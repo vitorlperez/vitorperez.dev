@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
+import { FILTER_EVENT } from "@/components/motion/runtime";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import AllstacksDemo from "@/components/demos/allstacks";
@@ -314,6 +315,21 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
     const list = new Intl.ListFormat(s.listLocale, { style: "long", type: "conjunction" }).format(users);
     setStatus(s.usedAt(next, list, users.length, rows.length));
   }
+
+  // Faixa de stack do hero (S1): o runtime despacha pa:filter com o nome da tecnologia e já rola
+  // até #experiencia. Aplica (não alterna) o filtro; nome fora da lista é ignorado.
+  useEffect(() => {
+    const onFilter = (e: Event) => {
+      const t = (e as CustomEvent<unknown>).detail;
+      if (typeof t !== "string" || !techs.includes(t)) return;
+      setTech(t);
+      const users = rows.filter((r) => r.stack.includes(t)).map((r) => r.company);
+      const list = new Intl.ListFormat(s.listLocale, { style: "long", type: "conjunction" }).format(users);
+      setStatus(s.usedAt(t, list, users.length, rows.length));
+    };
+    window.addEventListener(FILTER_EVENT, onFilter);
+    return () => window.removeEventListener(FILTER_EVENT, onFilter);
+  }, [techs, rows, s]);
 
   // O chip ativo nunca fica escondido atrás de "Mais tecnologias".
   const hiddenCount = Math.max(0, techs.length - VISIBLE_TECH);

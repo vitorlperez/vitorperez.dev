@@ -84,7 +84,7 @@ const dict: SiteDict = {
       question: "O que ele faz hoje?",
       keywords: [
         "hoje", "agora", "atual", "atualmente", "trabalha", "emprego", "empresa", "cargo",
-        "allstacks",
+        "allstacks", "onde trabalha",
       ],
       answer:
         "Desde junho de 2025 é engenheiro de software no time de IA da Allstacks, empresa de inteligência de engenharia dos EUA. Trabalha remoto, a partir de Manaus, em back-end Python/Django e em consultas de métricas em linguagem natural com LangChain.",
@@ -95,10 +95,10 @@ const dict: SiteDict = {
       question: "Já fez multi-tenant?",
       keywords: [
         "multi-tenant", "multitenant", "multi tenant", "tenant", "subdominio", "slug",
-        "banco por cliente", "arquitetura", "escala", "alta escala",
+        "banco por cliente", "arquitetura", "escala", "alta escala", "estoca",
       ],
       answer:
-        "Sim. Na Estoca redesenhou a arquitetura para um cliente de alta escala, depois um dos maiores parceiros da empresa: multi-tenant por subdomínio no Django, com roteamento dinâmico para bancos distintos conforme o slug do domínio. Dá para testar a ideia na demo da Estoca.",
+        "Na Estoca redesenhou a arquitetura para um cliente de alta escala, depois um dos maiores parceiros da empresa: multi-tenant por subdomínio no Django, com roteamento dinâmico para bancos distintos conforme o slug do domínio. Dá para testar a ideia na demo da Estoca.",
       citations: [{ label: "Estoca", href: "#experiencia-estoca" }],
     },
     {
@@ -113,11 +113,38 @@ const dict: SiteDict = {
       citations: [{ label: "Arquivio", href: "#arquivio" }],
     },
     {
+      id: "empresas",
+      question: "Em quais empresas ele trabalhou?",
+      keywords: [
+        "empresas", "empregos", "trabalhou", "onde trabalhou", "historico", "trajetoria",
+        "passou", "curriculo", "estoca", "allstacks", "cloudiabot", "cloudia", "wasion",
+      ],
+      answer:
+        "Em quatro: Allstacks (desde jun/2025, time de IA), Estoca (fev/2023 a jun/2025, logística), Cloudiabot (set/2021 a jan/2023, chatbots) e Wasion International (estágio em 2021, fábrica de medidores de energia).",
+      citations: [
+        { label: "Allstacks", href: "#experiencia-allstacks" },
+        { label: "Estoca", href: "#experiencia-estoca" },
+        { label: "Cloudiabot", href: "#experiencia-cloudiabot" },
+        { label: "Wasion", href: "#experiencia-wasion" },
+      ],
+    },
+    {
+      id: "wasion",
+      question: "O que ele fez na Wasion?",
+      keywords: [
+        "wasion", "estagio", "estagiario", "fabrica", "medidores", "energia", "manufatura",
+        "primeira", "rastreamento", "controle de produto",
+      ],
+      answer:
+        "Foi estagiário full stack na Wasion International, fábrica de medidores inteligentes de energia, em Manaus, de jan a ago/2021. Fez apps web internos de controle e rastreamento de produtos, em Flask, JavaScript, jQuery e Bootstrap, com MySQL e MariaDB.",
+      citations: [{ label: "Wasion", href: "#experiencia-wasion" }],
+    },
+    {
       id: "contato",
       question: "Como falo com ele?",
       keywords: [
-        "contato", "falar", "email", "e-mail", "whatsapp", "zap", "linkedin", "github",
-        "telefone", "contratar", "contact", "chamar",
+        "contato", "falar", "email", "e-mail", "whatsapp", "zap", "numero", "telefone",
+        "linkedin", "github", "contratar", "chamar",
       ],
       answer:
         "Por e-mail (vitorlperez1@gmail.com), WhatsApp (+55 92 98271-9710), LinkedIn ou GitHub. Os quatro links estão na seção de contato, junto de um botão para copiar o perfil em Markdown.",
@@ -127,11 +154,11 @@ const dict: SiteDict = {
       id: "llm",
       question: "Ele já trabalhou com LLMs?",
       keywords: [
-        "llm", "llms", "ai", "inteligencia artificial", "generativa", "langchain",
+        "llm", "llms", "inteligencia artificial", "generativa", "langchain",
         "rag", "openai", "gpt", "chatbot", "modelo",
       ],
       answer:
-        "Sim, é o foco recente. Na Allstacks usa LangChain e Django para consultar métricas de projetos e equipes em linguagem natural. No Arquivio, projeto pessoal, combina busca semântica e perguntas com IA sobre documentos.",
+        "É o foco recente. Na Allstacks usa LangChain e Django para consultar métricas de projetos e equipes em linguagem natural. No Arquivio, projeto pessoal, combina busca semântica e perguntas com IA sobre documentos.",
       citations: [
         { label: "Allstacks", href: "#experiencia-allstacks" },
         { label: "Arquivio", href: "#arquivio" },
@@ -167,22 +194,33 @@ const dict: SiteDict = {
         "lambda", "deploy", "devops", "github actions", "circleci", "datadog",
       ],
       answer:
-        "Sim. Usou AWS (ECS, RDS, Lambda, CloudWatch), Docker e pipelines de CI/CD com GitHub Actions e CircleCI. Na Cloudiabot trabalhou com serviços em ECS e automações em Lambda, e na Estoca usou Datadog.",
+        "Usou AWS (ECS, RDS, Lambda, CloudWatch), Docker e pipelines de CI/CD com GitHub Actions e CircleCI. Na Cloudiabot trabalhou com serviços em ECS e automações em Lambda, e na Estoca usou Datadog.",
       citations: [
         { label: "Cloudiabot", href: "#experiencia-cloudiabot" },
         { label: "Estoca", href: "#experiencia-estoca" },
       ],
     },
     {
-      id: "remoto-ingles",
-      question: "Trabalha remoto e fala inglês?",
+      id: "remoto",
+      question: "Ele trabalha remoto?",
+      keywords: ["remoto", "remote", "fuso", "internacional", "eua", "home office", "allstacks"],
+      answer:
+        "Trabalha remoto para a Allstacks, empresa dos EUA, em projeto internacional. Também trabalhou remoto na Estoca.",
+      citations: [
+        { label: "Allstacks", href: "#experiencia-allstacks" },
+        { label: "Estoca", href: "#experiencia-estoca" },
+      ],
+    },
+    {
+      id: "local-idiomas",
+      question: "Onde ele mora e que idiomas fala?",
       keywords: [
-        "remoto", "remote", "ingles", "english", "idioma", "idiomas", "onde mora", "manaus",
-        "localizacao", "fuso", "internacional", "eua",
+        "onde mora", "mora", "moro", "cidade", "localizacao", "baseado", "manaus", "brasil",
+        "amazonas", "ingles", "english", "idioma", "idiomas", "fala",
       ],
       answer:
-        "As duas coisas. Mora em Manaus e trabalha remoto para a Allstacks, empresa dos EUA, em projeto internacional. Tem inglês profissional completo.",
-      citations: [{ label: "Allstacks", href: "#experiencia-allstacks" }],
+        "Mora em Manaus, no Amazonas, Brasil. Tem inglês profissional completo.",
+      citations: [{ label: "Sobre", href: "#contato" }],
     },
     {
       id: "performance",
@@ -192,18 +230,19 @@ const dict: SiteDict = {
         "query", "consulta", "prefetch", "10x", "80%", "carga", "banco de dados", "n+1",
       ],
       answer:
-        "Sim, em Django. Relato do próprio Vitor em posts no LinkedIn: 10x de performance numa view trocando .all() por prefetch, e 80% menos carga de banco numa query de relatório com values_list().",
+        "Em Django, segundo relato do próprio Vitor em posts no LinkedIn: 10x de performance numa view trocando .all() por prefetch, e 80% menos carga de banco numa query de relatório com values_list().",
       citations: [{ label: "Contato", href: "#contato" }],
     },
     {
       id: "whatsapp",
       question: "Já integrou com WhatsApp?",
       keywords: [
-        "whatsapp", "chatbot", "mensagens", "agendamento", "saude", "clinica",
-        "fluxo", "webhook", "cloudia", "cloudiabot",
+        "integrou", "integrar", "integracao", "integracoes", "api oficial", "chatbot",
+        "mensagens", "agendamento", "saude", "clinica", "fluxo", "webhook", "cloudia",
+        "cloudiabot",
       ],
       answer:
-        "Sim. Na Cloudiabot, entre 2021 e 2023, construiu serviços centrais da plataforma de chatbot: APIs REST, integrações com a API oficial do WhatsApp, com a Meta e com plataformas de saúde para agendamento automático de consultas.",
+        "Na Cloudiabot, entre 2021 e 2023, construiu serviços centrais da plataforma de chatbot: APIs REST, integrações com a API oficial do WhatsApp, com a Meta e com plataformas de saúde para agendamento automático de consultas.",
       citations: [{ label: "Cloudiabot", href: "#experiencia-cloudiabot" }],
     },
     {
@@ -212,9 +251,10 @@ const dict: SiteDict = {
       keywords: [
         "crise", "incidente", "incidentes", "estabilizar", "pressao", "critico", "criticos",
         "task force", "forca-tarefa", "forca tarefa", "producao", "confiabilidade", "sozinho",
+        "estoca",
       ],
       answer:
-        "Sim. Na Estoca fez parte de uma força-tarefa de 3 devs para estabilizar problemas críticos. Depois de 2 meses, os incidentes críticos caíram de forma significativa. Já foi também o único dev responsável pela infraestrutura em outro contexto.",
+        "Na Estoca fez parte de uma força-tarefa de 3 devs para estabilizar problemas críticos. Depois de 2 meses, os incidentes críticos caíram de forma significativa. Já foi também o único dev responsável pela infraestrutura em outro contexto.",
       citations: [{ label: "Estoca", href: "#experiencia-estoca" }],
     },
     {
@@ -225,7 +265,7 @@ const dict: SiteDict = {
         "tailwind", "interface", "full stack", "fullstack",
       ],
       answer:
-        "Mexe, com o back-end como foco. Participou do novo portal do cliente da Estoca (APIs FastAPI e front React), pegou tarefas em Vue.js na Allstacks e escreveu a interface em React 19 e Next.js do Arquivio.",
+        "Com o back-end como foco, também mexe com front. Participou do novo portal do cliente da Estoca (APIs FastAPI e front React), pegou tarefas em Vue.js na Allstacks e escreveu a interface em React 19 e Next.js do Arquivio.",
       citations: [
         { label: "Estoca", href: "#experiencia-estoca" },
         { label: "Arquivio", href: "#arquivio" },

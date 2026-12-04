@@ -85,7 +85,7 @@ const dict: SiteDict = {
       question: "What does he do today?",
       keywords: [
         "today", "currently", "present", "job", "works", "company",
-        "role", "allstacks", "hoje", "agora", "atual", "trabalha",
+        "role", "allstacks",
       ],
       answer:
         "Since June 2025 he has been a software engineer on the AI team at Allstacks, a US engineering-intelligence company. He works remotely from Manaus, on Python/Django back-end code and on natural-language queries over engineering metrics with LangChain.",
@@ -96,10 +96,10 @@ const dict: SiteDict = {
       question: "Has he built multi-tenant systems?",
       keywords: [
         "multi-tenant", "multitenant", "multi tenant", "tenant", "tenancy", "subdomain",
-        "slug", "database per customer", "architecture", "scale", "large scale", "subdominio",
+        "slug", "database per customer", "architecture", "scale", "large scale", "estoca",
       ],
       answer:
-        "Yes. At Estoca he redesigned the architecture for a high-scale customer that later became one of the company's largest partners: subdomain-based multi-tenancy in Django, with requests routed dynamically to separate databases by domain slug. You can try the idea in the Estoca demo.",
+        "At Estoca he redesigned the architecture for a high-scale customer that later became one of the company's largest partners: subdomain-based multi-tenancy in Django, with requests routed dynamically to separate databases by domain slug. You can try the idea in the Estoca demo.",
       citations: [{ label: "Estoca", href: "#experiencia-estoca" }],
     },
     {
@@ -114,11 +114,38 @@ const dict: SiteDict = {
       citations: [{ label: "Arquivio", href: "#arquivio" }],
     },
     {
+      id: "empresas",
+      question: "Which companies has he worked at?",
+      keywords: [
+        "companies", "employers", "worked", "where has he worked", "history", "career",
+        "resume", "cv", "estoca", "allstacks", "cloudiabot", "cloudia", "wasion",
+      ],
+      answer:
+        "Four: Allstacks (since Jun 2025, AI team), Estoca (Feb 2023 to Jun 2025, logistics), Cloudiabot (Sep 2021 to Jan 2023, chatbots) and Wasion International (2021 internship, energy-meter factory).",
+      citations: [
+        { label: "Allstacks", href: "#experiencia-allstacks" },
+        { label: "Estoca", href: "#experiencia-estoca" },
+        { label: "Cloudiabot", href: "#experiencia-cloudiabot" },
+        { label: "Wasion", href: "#experiencia-wasion" },
+      ],
+    },
+    {
+      id: "wasion",
+      question: "What did he do at Wasion?",
+      keywords: [
+        "wasion", "intern", "internship", "factory", "meters", "meter", "energy", "manufacturing",
+        "first", "tracking",
+      ],
+      answer:
+        "He was a full-stack intern at Wasion International, a smart energy-meter maker, in Manaus from Jan to Aug 2021. He built internal web apps for product control and tracking in Flask, JavaScript, jQuery and Bootstrap, on MySQL and MariaDB.",
+      citations: [{ label: "Wasion", href: "#experiencia-wasion" }],
+    },
+    {
       id: "contato",
       question: "How do I reach him?",
       keywords: [
         "contact", "reach", "email", "e-mail", "whatsapp", "linkedin", "github", "phone",
-        "hire", "hiring", "message", "talk", "contato", "falar",
+        "number", "hire", "hiring", "message", "talk",
       ],
       answer:
         "By email (vitorlperez1@gmail.com), WhatsApp (+55 92 98271-9710), LinkedIn or GitHub. All four links are in the contact section, next to a button that copies his profile as Markdown.",
@@ -132,7 +159,7 @@ const dict: SiteDict = {
         "rag", "openai", "gpt", "chatbot", "model",
       ],
       answer:
-        "Yes, it's his recent focus. At Allstacks he uses LangChain and Django to query project and team metrics in natural language. In Arquivio, his personal project, he combines semantic search with AI-assisted questions over documents.",
+        "It's his recent focus. At Allstacks he uses LangChain and Django to query project and team metrics in natural language. In Arquivio, his personal project, he combines semantic search with AI-assisted questions over documents.",
       citations: [
         { label: "Allstacks", href: "#experiencia-allstacks" },
         { label: "Arquivio", href: "#arquivio" },
@@ -168,22 +195,33 @@ const dict: SiteDict = {
         "deploy", "devops", "github actions", "circleci", "datadog", "infrastructure",
       ],
       answer:
-        "Yes. He has used AWS (ECS, RDS, Lambda, CloudWatch), Docker and CI/CD pipelines with GitHub Actions and CircleCI. At Cloudiabot he worked with services on ECS and automations on Lambda, and at Estoca he used Datadog.",
+        "He has used AWS (ECS, RDS, Lambda, CloudWatch), Docker and CI/CD pipelines with GitHub Actions and CircleCI. At Cloudiabot he worked with services on ECS and automations on Lambda, and at Estoca he used Datadog.",
       citations: [
         { label: "Cloudiabot", href: "#experiencia-cloudiabot" },
         { label: "Estoca", href: "#experiencia-estoca" },
       ],
     },
     {
-      id: "remoto-ingles",
-      question: "Does he work remotely, and in English?",
+      id: "remoto",
+      question: "Does he work remotely?",
+      keywords: ["remote", "remotely", "timezone", "time zone", "international", "home office", "allstacks"],
+      answer:
+        "He works remotely for Allstacks, a US company, on an international project. He worked remotely at Estoca too.",
+      citations: [
+        { label: "Allstacks", href: "#experiencia-allstacks" },
+        { label: "Estoca", href: "#experiencia-estoca" },
+      ],
+    },
+    {
+      id: "local-idiomas",
+      question: "Where does he live and what languages does he speak?",
       keywords: [
-        "remote", "remotely", "english", "languages", "location",
-        "timezone", "time zone", "international", "manaus", "brazil", "remoto", "ingles",
+        "where", "live", "lives", "based", "location", "located", "city", "country", "brazil",
+        "manaus", "amazonas", "english", "language", "languages", "speak", "fluent",
       ],
       answer:
-        "Both. He lives in Manaus, Brazil, and works remotely for Allstacks, a US company, on an international project. His English is fluent and professional.",
-      citations: [{ label: "Allstacks", href: "#experiencia-allstacks" }],
+        "He lives in Manaus, in Amazonas, Brazil. His English is fluent and professional.",
+      citations: [{ label: "About", href: "#contato" }],
     },
     {
       id: "performance",
@@ -193,18 +231,19 @@ const dict: SiteDict = {
         "prefetch", "10x", "80%", "load", "database", "n+1", "desempenho",
       ],
       answer:
-        "Yes, in Django. Vitor's own account, from his LinkedIn posts: a 10x speedup on a view by swapping .all() for prefetching, and 80% less database load on a report query using values_list().",
+        "In Django, by Vitor's own account, from his LinkedIn posts: a 10x speedup on a view by swapping .all() for prefetching, and 80% less database load on a report query using values_list().",
       citations: [{ label: "Contact", href: "#contato" }],
     },
     {
       id: "whatsapp",
       question: "Has he integrated with WhatsApp?",
       keywords: [
-        "whatsapp", "chatbot", "messaging", "messages", "booking", "appointment",
+        "integrated", "integrate", "integration", "integrations", "official api", "chatbot",
+        "messaging", "messages", "booking", "appointment",
         "appointments", "healthcare", "clinic", "flow", "webhook", "cloudia", "cloudiabot",
       ],
       answer:
-        "Yes. At Cloudiabot, from 2021 to 2023, he built core services of the chatbot platform: REST APIs, integrations with the official WhatsApp API, with Meta, and with healthcare platforms for automated appointment booking.",
+        "At Cloudiabot, from 2021 to 2023, he built core services of the chatbot platform: REST APIs, integrations with the official WhatsApp API, with Meta, and with healthcare platforms for automated appointment booking.",
       citations: [{ label: "Cloudiabot", href: "#experiencia-cloudiabot" }],
     },
     {
@@ -213,10 +252,10 @@ const dict: SiteDict = {
       keywords: [
         "crisis", "incident", "incidents", "stabilize", "stabilise", "pressure", "critical",
         "task force", "taskforce", "production", "reliability", "solo", "only developer",
-        "sozinho", "incidentes",
+        "sozinho", "incidentes", "estoca",
       ],
       answer:
-        "Yes. At Estoca he was part of a three-developer task force that stabilized critical problems; after two months, critical incidents dropped significantly. In another context he was also the only developer responsible for the whole infrastructure.",
+        "At Estoca he was part of a three-developer task force that stabilized critical problems; after two months, critical incidents dropped significantly. In another context he was also the only developer responsible for the whole infrastructure.",
       citations: [{ label: "Estoca", href: "#experiencia-estoca" }],
     },
     {
@@ -227,7 +266,7 @@ const dict: SiteDict = {
         "tailwind", "full stack", "fullstack", "full-stack",
       ],
       answer:
-        "Yes, with the back end as his focus. He worked on Estoca's new customer portal (FastAPI APIs and a React front end), picked up Vue.js tasks at Allstacks, and wrote Arquivio's React 19 and Next.js interface.",
+        "Back end is his focus, but he does front end too. He worked on Estoca's new customer portal (FastAPI APIs and a React front end), picked up Vue.js tasks at Allstacks, and wrote Arquivio's React 19 and Next.js interface.",
       citations: [
         { label: "Estoca", href: "#experiencia-estoca" },
         { label: "Arquivio", href: "#arquivio" },

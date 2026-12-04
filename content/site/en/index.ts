@@ -1,18 +1,30 @@
 import type { SiteDict } from "../types";
 
-// STUB da esteira E1 — conteúdo real é da esteira E2 (content/site/en/**).
-// Todo texto marcado TODO-E2 é placeholder e deve sair antes do deploy.
+/**
+ * English content (E2 lane). Written for English readers, not translated line by line.
+ * Facts come from docs/pesquisa/perfil.md (user decisions win), linkedin.md and
+ * numeros-verificados.md ("Usar no site"). Company numbers are always the company's own,
+ * with source and date in the label.
+ */
+
+const LINKEDIN = "https://www.linkedin.com/in/vitor-perez-1992a01a4/";
+const GITHUB = "https://github.com/vitorlperez";
+const WHATSAPP = "https://wa.me/5592982719710";
+const EMAIL = "vitorlperez1@gmail.com";
+const REPO = (name: string) => `${GITHUB}/${name}`;
+
 const dict: SiteDict = {
   meta: {
-    title: "Vitor Perez",
-    description: "TODO-E2: meta description (en)",
-    ogImageAlt: "TODO-E2: alt da imagem OG (en)",
+    title: "Vitor Perez · Back-end software engineer",
+    description:
+      "Back-end software engineer working in Python, Django, FastAPI and LLMs, with 5+ years of experience. Ask the archive and see the work running.",
+    ogImageAlt: "Vitor Perez, back-end software engineer. Python, Django, FastAPI and LLMs.",
   },
   nav: {
     skipToContent: "Skip to content",
     indexLabel: "Index",
-    openIndex: "TODO-E2: abrir índice (en)",
-    closeIndex: "TODO-E2: fechar índice (en)",
+    openIndex: "Open index",
+    closeIndex: "Close index",
     items: [
       { id: "pergunte", label: "Ask" },
       { id: "arquivio", label: "Arquivio" },
@@ -24,60 +36,502 @@ const dict: SiteDict = {
   },
   hero: {
     name: "Vitor Perez",
-    role: "TODO-E2: cargo (en)",
-    tagline: "TODO-E2: linha do hero (en)",
-    current: "TODO-E2: onde trabalha hoje (en)",
-    avatarAlt: "TODO-E2: alt do avatar (en)",
-    companies: [],
+    role: "Back-end software engineer",
+    tagline: "Python, Django, FastAPI and LLMs for 5+ years.",
+    current: "Now on the AI team at Allstacks, working remotely from Manaus, Brazil.",
+    avatarAlt: "Portrait of Vitor Perez",
+    companies: [
+      {
+        name: "Allstacks",
+        href: "#experiencia-allstacks",
+        logo: { src: "/media/logos/allstacks.svg", alt: "Allstacks" },
+      },
+      {
+        name: "Estoca",
+        href: "#experiencia-estoca",
+        logo: { src: "/media/logos/estoca.svg", alt: "Estoca" },
+      },
+      {
+        name: "Cloudiabot",
+        href: "#experiencia-cloudiabot",
+        logo: { src: "/media/logos/cloudiabot.svg", alt: "Cloudiabot" },
+      },
+      {
+        name: "Wasion",
+        href: "#experiencia-wasion",
+        logo: { src: "/media/logos/wasion.svg", alt: "Wasion" },
+      },
+    ],
     ask: {
-      label: "TODO-E2: rótulo da caixa (en)",
-      placeholder: "TODO-E2: placeholder (en)",
-      submit: "TODO-E2: enviar (en)",
-      clear: "TODO-E2: limpar (en)",
-      shortcutHint: "TODO-E2: dica do atalho / (en)",
-      suggestions: [],
-      noMatch: "TODO-E2: sem resultado (en)",
-      disclaimer: "TODO-E2: aviso de respostas pré-escritas (en)",
-      citationsLabel: "TODO-E2: fontes (en)",
+      label: "Ask about Vitor",
+      placeholder: "Ask about Vitor…",
+      submit: "Ask",
+      clear: "Clear question",
+      shortcutHint: "Press / to ask",
+      suggestions: [
+        "What does he do today?",
+        "Has he built multi-tenant systems?",
+        "What is Arquivio?",
+        "How do I reach him?",
+      ],
+      noMatch: "I couldn't find that in the archive. Try one of these:",
+      disclaimer: "Pre-written answers drawn from this site · nothing leaves your browser",
+      citationsLabel: "Sources in the archive",
     },
   },
-  ask: [],
+  ask: [
+    {
+      id: "hoje",
+      question: "What does he do today?",
+      keywords: [
+        "today", "now", "current", "currently", "present", "job", "work", "works", "company",
+        "role", "allstacks", "hoje", "agora", "atual", "trabalha",
+      ],
+      answer:
+        "Since June 2025 he has been a software engineer on the AI team at Allstacks, a US engineering-intelligence company. He works remotely from Manaus, on Python/Django back-end code and on natural-language queries over engineering metrics with LangChain.",
+      citations: [{ label: "Allstacks", href: "#experiencia-allstacks" }],
+    },
+    {
+      id: "multi-tenant",
+      question: "Has he built multi-tenant systems?",
+      keywords: [
+        "multi-tenant", "multitenant", "multi tenant", "tenant", "tenancy", "subdomain",
+        "slug", "database per customer", "architecture", "scale", "large scale", "subdominio",
+      ],
+      answer:
+        "Yes. At Estoca he redesigned the architecture for a high-scale customer that later became one of the company's largest partners: subdomain-based multi-tenancy in Django, with requests routed dynamically to separate databases by domain slug. You can try the idea in the Estoca demo.",
+      citations: [{ label: "Estoca", href: "#experiencia-estoca" }],
+    },
+    {
+      id: "arquivio",
+      question: "What is Arquivio?",
+      keywords: [
+        "arquivio", "document-ai", "document ai", "side project", "personal project",
+        "featured", "documents", "semantic search", "platform", "rag", "drive", "notion",
+      ],
+      answer:
+        "It's his featured personal project: a document-intelligence platform. It connects Google Drive, OneDrive, Notion and ClickUp, runs text and semantic search, and answers questions with AI over the indexed files. This site is built as an Arquivio of his career.",
+      citations: [{ label: "Arquivio", href: "#arquivio" }],
+    },
+    {
+      id: "contato",
+      question: "How do I reach him?",
+      keywords: [
+        "contact", "reach", "email", "e-mail", "whatsapp", "linkedin", "github", "phone",
+        "hire", "hiring", "message", "talk", "contato", "falar",
+      ],
+      answer:
+        "By email (vitorlperez1@gmail.com), WhatsApp (+55 92 98271-9710), LinkedIn or GitHub. All four links are in the contact section, next to a button that copies his profile as Markdown.",
+      citations: [{ label: "Contact", href: "#contato" }],
+    },
+    {
+      id: "llm",
+      question: "Has he worked with LLMs?",
+      keywords: [
+        "llm", "llms", "ai", "artificial intelligence", "generative", "genai", "langchain",
+        "rag", "openai", "gpt", "chatbot", "model", "ia",
+      ],
+      answer:
+        "Yes, it's his recent focus. At Allstacks he uses LangChain and Django to query project and team metrics in natural language. In Arquivio, his personal project, he combines semantic search with AI-assisted questions over documents.",
+      citations: [
+        { label: "Allstacks", href: "#experiencia-allstacks" },
+        { label: "Arquivio", href: "#arquivio" },
+      ],
+    },
+    {
+      id: "stack",
+      question: "What is his main stack?",
+      keywords: [
+        "stack", "technology", "technologies", "tech", "language", "languages", "python",
+        "django", "fastapi", "flask", "postgres", "postgresql", "redis", "skills", "tools",
+      ],
+      answer:
+        "Python on the back end, with Django and FastAPI, over PostgreSQL and Redis. React and some Vue.js on the front. AWS (ECS, RDS, Lambda), Docker and CI/CD for infrastructure. Use the technology filter in the experience section to see where each one shipped.",
+      citations: [{ label: "Experience", href: "#experiencia" }],
+    },
+    {
+      id: "anos",
+      question: "How much experience does he have?",
+      keywords: [
+        "years", "experience", "seniority", "senior", "career", "background", "history",
+        "how long", "anos", "tempo", "experiencia",
+      ],
+      answer:
+        "5+ years. He started as a full-stack intern in 2021, moved through chatbots and logistics, and now works on applied AI. Four companies, in reverse chronological order in the experience section.",
+      citations: [{ label: "Experience", href: "#experiencia" }],
+    },
+    {
+      id: "aws",
+      question: "Does he know AWS and CI/CD?",
+      keywords: [
+        "aws", "cloud", "ci/cd", "cicd", "ci", "cd", "docker", "ecs", "rds", "lambda",
+        "deploy", "devops", "github actions", "circleci", "datadog", "infrastructure",
+      ],
+      answer:
+        "Yes. He has used AWS (ECS, RDS, Lambda, CloudWatch), Docker and CI/CD pipelines with GitHub Actions and CircleCI. At Cloudiabot he ran services on ECS and automations on Lambda, and at Estoca he monitored with Datadog.",
+      citations: [
+        { label: "Cloudiabot", href: "#experiencia-cloudiabot" },
+        { label: "Estoca", href: "#experiencia-estoca" },
+      ],
+    },
+    {
+      id: "remoto-ingles",
+      question: "Does he work remotely, and in English?",
+      keywords: [
+        "remote", "remotely", "english", "language", "languages", "where", "location",
+        "timezone", "time zone", "international", "us", "manaus", "brazil", "remoto", "ingles",
+      ],
+      answer:
+        "Both. He lives in Manaus, Brazil, and works remotely for Allstacks, a US company, on an international project. His English is fluent and professional.",
+      citations: [{ label: "Allstacks", href: "#experiencia-allstacks" }],
+    },
+    {
+      id: "performance",
+      question: "Has he optimized performance?",
+      keywords: [
+        "performance", "optimize", "optimization", "slow", "fast", "orm", "query", "queries",
+        "prefetch", "10x", "80%", "load", "database", "n+1", "desempenho",
+      ],
+      answer:
+        "Yes, in Django. In his own posts he describes a 10x speedup on a view by swapping .all() for prefetching, and an 80% drop in database load on a report query by using values_list().",
+      citations: [{ label: "Experience", href: "#experiencia" }],
+    },
+    {
+      id: "whatsapp",
+      question: "Has he integrated with WhatsApp?",
+      keywords: [
+        "whatsapp", "meta", "chatbot", "bot", "messaging", "messages", "booking", "appointment",
+        "appointments", "healthcare", "clinic", "flow", "webhook", "cloudia", "cloudiabot",
+      ],
+      answer:
+        "Yes. At Cloudiabot, from 2021 to 2023, he built core services of the chatbot platform: REST APIs, integrations with the official WhatsApp API, with Meta, and with healthcare platforms for automated appointment booking.",
+      citations: [{ label: "Cloudiabot", href: "#experiencia-cloudiabot" }],
+    },
+    {
+      id: "pressao",
+      question: "Has he stabilized a system in crisis?",
+      keywords: [
+        "crisis", "incident", "incidents", "stabilize", "stabilise", "pressure", "critical",
+        "task force", "taskforce", "production", "reliability", "solo", "only developer",
+        "sozinho", "incidentes",
+      ],
+      answer:
+        "Yes. At Estoca he was part of a three-developer task force that stabilized critical problems; after two months, critical incidents dropped significantly. In another context he was also the only developer responsible for the whole infrastructure.",
+      citations: [{ label: "Estoca", href: "#experiencia-estoca" }],
+    },
+    {
+      id: "front",
+      question: "Does he also do front end?",
+      keywords: [
+        "front", "frontend", "front-end", "react", "vue", "next", "nextjs", "typescript",
+        "tailwind", "ui", "full stack", "fullstack", "full-stack",
+      ],
+      answer:
+        "Yes, with the back end as his focus. He built the React front end of Estoca's new customer portal, picked up Vue.js tasks at Allstacks, and wrote Arquivio's React 19 and Next.js interface.",
+      citations: [
+        { label: "Estoca", href: "#experiencia-estoca" },
+        { label: "Arquivio", href: "#arquivio" },
+      ],
+    },
+  ],
   arquivio: {
     title: "Arquivio",
-    lead: "TODO-E2: lead do Arquivio (en)",
-    body: [],
-    stack: [],
-    links: [],
-    demoTitle: "TODO-E2: título da demo (en)",
-    architecture: { title: "TODO-E2: arquitetura (en)", alt: "TODO-E2: alt do diagrama (en)" },
+    lead: "A document-intelligence platform. Vitor's personal project.",
+    body: [
+      "A company's documents live in too many places: Drive, OneDrive, Notion, ClickUp. Arquivio connects those sources, indexes the content and lets a team find what it needs two ways: text search for the exact term, semantic search for the idea.",
+      "On top of the indexed library you can ask in plain language and get an AI answer with the source passages attached. The product is multi-organization, with usage tracking and health checks.",
+      "The demo beside this text runs on a fictional library. Switch between text and semantic search and watch the same question return different results.",
+    ],
+    stack: [
+      "Python", "FastAPI", "SQLAlchemy", "Alembic", "Celery", "Redis", "PostgreSQL 16",
+      "React 19", "Next.js", "TypeScript", "Tailwind", "OpenAI", "WorkOS", "Resend",
+      "Docker Compose",
+    ],
+    links: [{ label: "View code on GitHub", href: REPO("Document-AI") }],
+    demoTitle: "Arquivio demo with fictional documents",
+    architecture: {
+      title: "How Arquivio works",
+      alt: "Diagram: connectors for Drive, OneDrive, Notion and ClickUp feed Celery queues backed by Redis, which index into PostgreSQL; search and the AI layer answer through the Next.js app.",
+    },
   },
   experience: {
     title: "Experience",
-    filter: { label: "TODO-E2: filtrar por tecnologia (en)", all: "TODO-E2: todas (en)" },
-    showDemo: "TODO-E2: ver na prática (en)",
-    hideDemo: "TODO-E2: fechar demo (en)",
-    entries: [],
+    lead: "Four companies, newest first. Company numbers are the company's own, with source and date.",
+    filter: { label: "Filter by technology", all: "All" },
+    showDemo: "See it in action",
+    hideDemo: "Close demo",
+    entries: [
+      {
+        id: "allstacks",
+        company: "Allstacks",
+        role: "Software engineer",
+        period: "Jun 2025 – present",
+        location: "International project (US) · remote",
+        summary:
+          "Engineering intelligence: Allstacks turns software-delivery data into metrics and insights. On the AI team, Vitor lets teams ask questions about their own numbers in plain language.",
+        highlights: [
+          "Natural-language querying of project and team metrics, built with Django and LangChain.",
+          "New AI features using LLMs and generative AI.",
+          "Maintenance and evolution of the Python/Django back end on PostgreSQL.",
+          "Occasional front-end tasks in Vue.js.",
+        ],
+        stack: ["Python", "Django", "LLM", "Generative AI", "LangChain", "PostgreSQL", "SQLAlchemy", "Vue.js"],
+        demo: "allstacks",
+        metrics: [
+          {
+            value: "US$10M",
+            label: "Series A announced Aug 20, 2024 (Allstacks' own figure)",
+            sourceUrl: "https://allstacks.com/blog/allstacks-announces-10m-in-series-a-funding",
+          },
+          {
+            value: "2017",
+            label: "Year the company was founded (Allstacks' own figure, Aug 2024)",
+            sourceUrl: "https://allstacks.com/blog/allstacks-announces-10m-in-series-a-funding",
+          },
+        ],
+        logo: { src: "/media/logos/allstacks.svg", alt: "Allstacks logo" },
+      },
+      {
+        id: "estoca",
+        company: "Estoca",
+        role: "Software engineer",
+        period: "Feb 2023 – Jun 2025",
+        location: "São Paulo, Brazil · remote",
+        summary:
+          "A logistics platform serving customers across Latin America. Full stack with a back-end focus: microservices plus integrations with ERPs and carriers.",
+        highlights: [
+          "New customer portal on microservices: REST APIs in FastAPI and a React front end, so customers see and manage their data in real time.",
+          "Re-architecture for a high-scale customer that later became one of the company's largest partners: subdomain-based multi-tenancy in Django, with requests routed dynamically to separate databases by domain slug.",
+          "Three-developer task force to stabilize critical problems. After two months, critical incidents dropped significantly.",
+        ],
+        stack: [
+          "Python", "Django", "FastAPI", "React", "AWS", "CI/CD", "REST", "PostgreSQL", "Redis",
+          "MongoDB", "Datadog", "Pytest", "TDD",
+        ],
+        demo: "estoca",
+        metrics: [
+          {
+            value: "1M+",
+            label: "orders dispatched per month (Estoca's own figure, company website, Dec 2026)",
+            sourceUrl: "https://estoca.com.br",
+          },
+          {
+            value: "R$3B+",
+            label: "GMV handled per year (Estoca's own figure, company website, Dec 2026)",
+            sourceUrl: "https://estoca.com.br",
+          },
+          {
+            value: "12",
+            label: "distribution centers in Brazil (Estoca's own figure, company website, Dec 2026)",
+            sourceUrl: "https://estoca.com.br",
+          },
+          {
+            value: "99.5%",
+            label: "of orders dispatched within 24h (Estoca's own figure, company website, Dec 2026)",
+            sourceUrl: "https://estoca.com.br",
+          },
+        ],
+        logo: { src: "/media/logos/estoca.svg", alt: "Estoca logo" },
+      },
+      {
+        id: "cloudiabot",
+        company: "Cloudiabot",
+        role: "Software engineer (back end)",
+        period: "Sep 2021 – Jan 2023",
+        location: "São Paulo, Brazil",
+        summary:
+          "A chatbot platform, now called Cloudia. Vitor owned core services: REST APIs and integrations with WhatsApp, Meta and healthcare platforms.",
+        highlights: [
+          "APIs for the chatbot flow builder.",
+          "Integrations with the official WhatsApp API, Meta and healthcare platforms for automated appointment booking.",
+          "Automations on AWS Lambda; services in Flask and Docker on ECS and RDS.",
+        ],
+        stack: ["Python", "Flask", "FastAPI", "AWS Lambda", "ECS", "RDS", "CloudWatch", "Docker", "MariaDB", "MySQL", "Pytest"],
+        demo: "cloudiabot",
+        metrics: [
+          {
+            value: "1,000+",
+            label: "clinics on the platform (self-reported by Cloudia, company website, Dec 2026)",
+            sourceUrl: "https://cloudia.com.br",
+          },
+          {
+            value: "2016",
+            label: "Year the company was founded (per Cloudia's LinkedIn page, Dec 2026)",
+            sourceUrl: "https://br.linkedin.com/company/cloudiabot",
+          },
+        ],
+        logo: { src: "/media/logos/cloudiabot.svg", alt: "Cloudia logo" },
+      },
+      {
+        id: "wasion",
+        company: "Wasion International",
+        role: "Full-stack intern",
+        period: "Jan 2021 – Aug 2021",
+        location: "Manaus, Brazil",
+        summary:
+          "His first job, at a smart energy-meter factory. Internal web apps to control and track products on the production line.",
+        highlights: [
+          "Internal product-tracking web apps in Flask, JavaScript, jQuery and Bootstrap.",
+          "Data stored in MySQL and MariaDB.",
+        ],
+        stack: ["Python", "Flask", "JavaScript", "jQuery", "Bootstrap", "MySQL", "MariaDB"],
+        metrics: [
+          {
+            value: "6,000+",
+            label: "employees worldwide (Wasion Group's own figure, Enlit 2023 brochure)",
+            sourceUrl:
+              "https://cdn.asp.events/CLIENT_CL_EE_E92EC48A_9F42_8E1E_7106D5CAFEEF513B/sites/enlit-europe-2023/media/libraries/exhibitor-brochures/33795-Wasion-Company-Profile-Presentation.pdf",
+          },
+          {
+            value: "2000",
+            label: "Year the group was founded (Wasion Group's own figure, Enlit 2023 brochure)",
+            sourceUrl:
+              "https://cdn.asp.events/CLIENT_CL_EE_E92EC48A_9F42_8E1E_7106D5CAFEEF513B/sites/enlit-europe-2023/media/libraries/exhibitor-brochures/33795-Wasion-Company-Profile-Presentation.pdf",
+          },
+        ],
+        logo: { src: "/media/logos/wasion.svg", alt: "Wasion Group logo" },
+      },
+    ],
   },
   projects: {
-    title: "Projects",
-    archivedLabel: "TODO-E2: estudos antigos (en)",
-    openApp: "TODO-E2: abrir app (en)",
-    entries: [],
+    title: "Other projects",
+    archivedLabel: "Early studies (2020–2021)",
+    openApp: "Open app",
+    entries: [
+      {
+        id: "react-person-register-calc",
+        name: "react-person-register-calc",
+        description: "A React app for registering people, with calculations. Live on Vercel.",
+        stack: ["React", "JavaScript"],
+        year: "2024",
+        links: [
+          { label: "Open app", href: "https://react-person-register-calc.vercel.app" },
+          { label: "Code", href: REPO("react-person-register-calc") },
+        ],
+      },
+      {
+        id: "django-api-people",
+        name: "django-api-people",
+        description: "A Django API published alongside the React registry app.",
+        stack: ["Python", "Django"],
+        year: "2024",
+        links: [{ label: "Code", href: REPO("django-api-people") }],
+      },
+      {
+        id: "discord-clone",
+        name: "Discord-clone",
+        description: "A Discord interface clone, built to practice React and TypeScript.",
+        stack: ["React", "TypeScript"],
+        year: "2021",
+        links: [{ label: "Code", href: REPO("Discord-clone") }],
+      },
+      {
+        id: "first-nestjs",
+        name: "First-Nest.js",
+        description: "His first Nest.js API, with PostgreSQL and Docker Compose.",
+        stack: ["Nest.js", "PostgreSQL", "Docker"],
+        year: "2021",
+        links: [{ label: "Code", href: REPO("First-Nest.js") }],
+      },
+      {
+        id: "flask-tkinter-mysql",
+        name: "Flask-Mysql and Tkinter-Mysql",
+        description: "A MySQL registry in two flavors: a Flask web version and a Tkinter desktop one.",
+        stack: ["Python", "Flask", "Tkinter", "MySQL"],
+        year: "2021",
+        links: [
+          { label: "Flask-Mysql", href: REPO("Flask-Mysql") },
+          { label: "Tkinter-Mysql", href: REPO("Tkinter-Mysql") },
+        ],
+        archived: true,
+      },
+      {
+        id: "projeto-cinema",
+        name: "Projeto-Cinema",
+        description: "A movie-ticket sales site.",
+        stack: ["HTML", "CSS", "JavaScript", "Bootstrap", "Node.js"],
+        year: "2020",
+        links: [
+          { label: "Projeto-Cinema", href: REPO("Projeto-Cinema") },
+          { label: "Venda-de-Ingresso", href: REPO("Venda-de-Ingresso") },
+        ],
+        archived: true,
+      },
+      {
+        id: "projeto-laravel",
+        name: "Projeto-com-Lareval",
+        description: "A PHP and Laravel project built together with another developer.",
+        stack: ["PHP", "Laravel"],
+        year: "2021",
+        links: [{ label: "Code", href: REPO("Projeto-com-Lareval") }],
+        archived: true,
+      },
+      {
+        id: "algoritmos",
+        name: "Algorithms in Python",
+        description: "AVL trees, queues and stacks, maximum clique and numerical methods.",
+        stack: ["Python"],
+        year: "2020",
+        links: [{ label: "Repositories", href: `${GITHUB}?tab=repositories` }],
+        archived: true,
+      },
+    ],
   },
   contact: {
     title: "Contact",
-    about: [],
-    closing: "TODO-E2: frase de fechamento (en)",
-    email: "TODO-E2",
-    copyEmail: "TODO-E2: copiar e-mail (en)",
-    copyProfile: "TODO-E2: copiar perfil em Markdown (en)",
-    copied: "TODO-E2: copiado (en)",
-    profileMarkdown: "TODO-E2",
-    links: [],
+    about: [
+      "I'm Vitor, a back-end software engineer in Manaus, Brazil, working remotely with teams abroad.",
+      "I write Python with Django and FastAPI, and since 2025 I've been putting LLMs inside real products. My English is fluent and professional.",
+      "I've been the only developer responsible for an entire infrastructure, and I've worked in fast-moving startup teams. I like both.",
+    ],
+    closing: "If the problem has data, queues or an LLM in the middle, I want to hear about it.",
+    email: EMAIL,
+    copyEmail: "Copy email",
+    copyProfile: "Copy profile as Markdown",
+    copied: "Copied",
+    profileMarkdown: `# Vitor Perez
+
+Back-end software engineer · Manaus, Brazil · remote
+Python, Django, FastAPI and LLMs. 5+ years of experience. Fluent professional English.
+
+## Now
+- Allstacks (US, international project, remote) · Software engineer, AI team · Jun 2025 – present.
+  Natural-language querying of project and team metrics with Django and LangChain; Python/Django back end on PostgreSQL.
+
+## Experience
+- Estoca · Software engineer · Feb 2023 – Jun 2025 · São Paulo (remote)
+  Logistics platform for Latin America. Customer portal on microservices (FastAPI + React). Subdomain-based multi-tenancy in Django with dynamic routing to separate databases, for a high-scale customer. Three-developer task force that cut critical incidents within two months.
+- Cloudiabot (now Cloudia) · Software engineer (back end) · Sep 2021 – Jan 2023 · São Paulo
+  Chatbot platform: REST APIs, WhatsApp, Meta and healthcare integrations (automated appointment booking), AWS Lambda, ECS and RDS.
+- Wasion International · Full-stack intern · Jan 2021 – Aug 2021 · Manaus
+  Internal product-tracking web apps at a smart-meter factory (Flask, JS, MySQL).
+
+## Featured project
+- Arquivio (personal project): a document-intelligence platform. Connects Google Drive, OneDrive, Notion and ClickUp; text and semantic search; AI-assisted questions over indexed documents. FastAPI, Celery, Redis, PostgreSQL, React 19, Next.js. https://github.com/vitorlperez/Document-AI
+
+## Results (reported by Vitor)
+- 10x faster Django view by swapping .all() for prefetching.
+- 80% less database load on a report query by swapping .all() for values_list().
+
+## Stack
+Python, Django, FastAPI, Flask, LangChain, LLMs, React, Vue.js, PostgreSQL, Redis, MongoDB, MySQL, AWS (ECS, RDS, Lambda), Docker, CI/CD, GitHub Actions, CircleCI, Datadog, Pytest, TDD.
+
+## Contact
+- Email: ${EMAIL}
+- WhatsApp: +55 92 98271-9710 (${WHATSAPP})
+- LinkedIn: ${LINKEDIN}
+- GitHub: ${GITHUB}
+`,
+    links: [
+      { label: "Email", href: `mailto:${EMAIL}`, ariaLabel: `Send an email to ${EMAIL}` },
+      { label: "WhatsApp", href: WHATSAPP, ariaLabel: "Open a WhatsApp chat: +55 92 98271-9710" },
+      { label: "LinkedIn", href: LINKEDIN, ariaLabel: "Vitor Perez on LinkedIn" },
+      { label: "GitHub", href: GITHUB, ariaLabel: "Vitor Perez on GitHub" },
+    ],
   },
   footer: {
     copyright: "© 2026 Vitor Perez",
-    builtWith: "TODO-E2: feito com Next.js (en)",
+    builtWith: "Built with Next.js",
   },
 };
 

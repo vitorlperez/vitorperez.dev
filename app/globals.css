@@ -279,42 +279,50 @@ p { text-wrap: pretty; }
 @keyframes ph-in { from { opacity: 0; transform: translateY(4px); } }
 @keyframes ph-out { to { opacity: 0; transform: translateY(-4px); } }
 
-/* ───────── V4 · hero no estilo [GNK] (direcao-v2.md §2.2–2.7) ─────────
- * Um grid com áreas nomeadas, para a figura ser um único <picture> (index.tsx):
- *   < 768   nome | figura (faixa de --fig-h) / fio / texto / caixa
- *   768+    nome | figura / texto | figura / fio / caixa (largura total)
- *   1280+   nome | figura / texto | figura / caixa | figura / fio
- * A caixa só entra na coluna de texto a partir de 1280: entre 1024 e 1279 a coluna teria ~300px
- * (main de 39–55rem menos a cortina de 18rem), estreita demais para campo + botão + resposta.
+/* ───────── V4 · hero no estilo [GNK] (direcao-v2.md §2.2–2.7; rodada 2: figura grande) ─────────
+ * Um grid com áreas nomeadas, para a figura ser um único <picture> (index.tsx, Portrait.tsx):
+ *   < 768          faixa: figura até a cintura à direita, nome por cima embaixo à esquerda / fio /
+ *                  texto / caixa
+ *   768–1279       nome | figura / texto | figura / fio / caixa (largura total)
+ *   1280+ e alta   nome | figura / texto | figura / caixa | figura / fio
+ *                  (≥ 1360 com altura ≥ 56rem, ou ≥ 1280 com altura ≥ 60rem)
+ *   1280+ e baixa  como 768–1279: com a caixa ao lado da figura, o fio cairia a ~940px, fora da dobra
+ * Tamanho da figura (rodada 2): a cabeça-à-canela ocupa a coluna dela, com a altura limitada pela
+ * dobra (--fig-h = 100svh menos o que precisa caber: topo do hero e, quando a caixa está embaixo,
+ * a linha do campo + botão) e a largura limitada a coluna + sangria. A largura que sai daqui é a
+ * mesma de `sizes` em Portrait.tsx (larg. = alt. × 380/852): mudar uma, mudar a outra.
  * O fio (.hero-floor) é o chão: a figura pisa nele e o fade de baixo a "afunda" nele.
  * --hero-bleed = distância até a borda direita da viewport (padding do shell; a partir de lg,
  * o que sobra depois do rail de 21rem e do main de até 60rem): cortina e fio sangram até lá
- * (o body tem overflow-x: clip). --fig-h = altura da figura (§2.6, teto de 2× na largura de 190). */
+ * (o body tem overflow-x: clip). */
 .hero-stage {
-  --hero-bleed: 1rem; --fig-h: 275px; --curtain-extra: 0rem;
+  /* < 768: cintura (1140×1650), 64vw de largura até 17,25rem (276px; 3× pede o arquivo de 760). */
+  --hero-bleed: 1rem; --fig-h: calc(min(64vw, 17.25rem) * 1650 / 1140); --curtain-extra: 0rem;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: var(--fig-h);
-  grid-template-areas: "name fig" "floor floor" "copy copy" "ask ask";
-  column-gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "fig" "floor" "copy" "ask";
 }
-.hero-name { grid-area: name; align-self: end; padding-bottom: 0.75rem; }
+/* < 768 o nome divide a faixa com a figura: por cima, embaixo à esquerda (o lado esquerdo do
+   recorte é o braço e o fundo apagado pela cortina). */
+.hero-name { grid-area: fig; position: relative; z-index: 2; align-self: end; justify-self: start; padding-bottom: 0.75rem; }
 .hero-copy { grid-area: copy; margin-top: 1.5rem; }
 .hero-ask { grid-area: ask; margin-top: 2rem; }
 .hero-floor {
   grid-area: floor; height: 1px; background: var(--color-linha-700);
   margin-inline-end: calc(-1 * var(--hero-bleed));
 }
+/* A coluna da figura vai até a borda da viewport (sangria): a figura centra em coluna + sangria e,
+   sem passar da largura disso, nunca cria rolagem lateral. */
 .hero-portrait {
   grid-area: fig; position: relative;
-  display: grid; align-items: end; justify-items: center;
+  margin-inline-end: calc(-1 * var(--hero-bleed));
+  display: grid; align-items: end; justify-items: end;
 }
-/* Moldura da figura: corta no fio (H1′ sobe de trás dele). Altura fixa + proporção do recorte
-   = espaço reservado antes da imagem chegar. Centrada na cortina (que sangra à direita). */
+/* Moldura da figura: corta no fio (H1′ sobe de trás dele). Altura pelo CSS + proporção do recorte
+   = espaço reservado antes da imagem chegar (CLS 0). */
 .hero-figure {
   position: relative; z-index: 1;
-  height: var(--fig-h); aspect-ratio: 380 / 550;
-  left: calc(var(--hero-bleed) / 2);
+  height: var(--fig-h); aspect-ratio: 1140 / 1650;
   overflow: clip;
 }
 .hero-figure__img {
@@ -328,9 +336,8 @@ p { text-wrap: pretty; }
 /* H3′ · cortina das águas: 14 faixas (rio, marca, ocre e as 4 *-marca a 14–17%), blur estático,
    elipse alta que acompanha a figura. Anda só por transform (≥ md, com motion, na tela). */
 .hero-curtain {
-  /* < 768 a coluna tem só a largura da figura: a cortina passa 3rem para a esquerda (atrás do
-     nome), senão a borda da caixa aparece antes de a elipse apagar. */
-  position: absolute; bottom: 0; left: -3rem; right: calc(-1 * var(--hero-bleed));
+  /* < 768 a cortina fica atrás da figura (do 30% da faixa até a borda), não atrás do nome. */
+  position: absolute; bottom: 0; left: 30%; right: 0;
   height: calc(var(--fig-h) + var(--curtain-extra));
   overflow: hidden; pointer-events: none;
   /* Elipse do §2.7 ∩ fade no topo: a elipse alta passa da borda de cima da caixa, e sem o fade
@@ -375,15 +382,20 @@ p { text-wrap: pretty; }
 @media (min-width: 40rem) { .hero-stage { --hero-bleed: 2rem; } }
 @media (min-width: 48rem) {
   .hero-stage {
-    --fig-h: 360px; --curtain-extra: 4rem;
-    grid-template-columns: minmax(0, 1fr) 14rem;
-    grid-template-rows: none;
+    /* Cabeça à canela; a figura usa coluna + sangria (18rem) e a dobra menos 15,5rem (barra fina,
+       topo do hero e a linha do campo da caixa, que fica embaixo do fio). */
+    --fig-h: max(22rem, min(100svh - 15.5rem, 18rem * 852 / 380)); --curtain-extra: 4rem;
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    /* A figura costuma ser mais alta que nome + texto: a sobra vai para o fim da linha do texto,
+       sem abrir buraco entre o nome e o parágrafo. */
+    grid-template-rows: auto 1fr auto auto;
     grid-template-areas: "name fig" "copy fig" "floor floor" "ask ask";
     column-gap: 2rem;
   }
-  .hero-name { align-self: start; padding-bottom: 0; }
+  .hero-name { grid-area: name; align-self: start; padding-bottom: 0; }
   .hero-copy { margin-top: 1.25rem; padding-bottom: 2.5rem; }
   .hero-ask { margin-top: 2.5rem; }
+  .hero-portrait { justify-items: center; }
   .hero-figure { aspect-ratio: 380 / 852; }
   .hero-curtain { left: 0; }
   .hero-figure__img { mask-image: linear-gradient(to top, transparent, #000 16%); }
@@ -391,14 +403,25 @@ p { text-wrap: pretty; }
 }
 @media (min-width: 64rem) {
   .hero-stage {
-    --hero-bleed: max(100vw - 81rem, 4rem); --fig-h: 400px;
+    --hero-bleed: max(100vw - 81rem, 4rem);
+    --fig-h: max(22rem, min(100svh - 13rem, 22rem * 852 / 380));
     grid-template-columns: minmax(0, 1fr) 18rem;
   }
 }
 @media (min-width: 80rem) {
   .hero-stage {
-    --fig-h: 426px;
+    --fig-h: max(22rem, min(100svh - 13rem, 26rem * 852 / 380));
     grid-template-columns: minmax(0, 38rem) 22rem;
+  }
+}
+/* Tela alta: a caixa volta para a coluna de texto, ao lado da figura (§2.6). Entre 1280 e 1359 a
+   coluna de texto é mais estreita e a coluna fica mais alta (fio a ~940px), por isso ali pede 60rem
+   de altura; de 1360 em diante, 56rem (1440×900 entra). A figura vai até a
+   dobra menos 8rem (topo do hero e respiro) e no máximo 48rem: abaixo da altura da coluna de
+   texto (~52rem), então ela não estica o hero. */
+@media (min-width: 85rem) and (min-height: 56rem), (min-width: 80rem) and (min-height: 60rem) {
+  .hero-stage {
+    --fig-h: min(100svh - 8rem, 48rem);
     grid-template-rows: auto auto 1fr auto;
     grid-template-areas: "name fig" "copy fig" "ask fig" "floor floor";
   }

@@ -25,8 +25,10 @@ function Logo({ brand }: { brand: Brand }) {
       style={{ ...style, maskImage: `url(${logo.src})`, WebkitMaskImage: `url(${logo.src})` }}
     />
   ) : (
+    // fetchPriority="low": sem ele o React põe um <link rel="preload"> para cada logo no <head>, e o
+    // único preload da 1ª dobra tem de ser o da figura (o LCP real). São ~6 KB e entram no 1º frame.
     // eslint-disable-next-line @next/next/no-img-element -- export estático, sem otimização de imagem
-    <img src={logo.src} alt={brand.name} width={logo.w} height={logo.h} decoding="async" className="hero-logo" style={style} />
+    <img src={logo.src} alt={brand.name} width={logo.w} height={logo.h} decoding="async" fetchPriority="low" className="hero-logo" style={style} />
   );
 }
 

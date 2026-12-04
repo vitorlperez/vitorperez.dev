@@ -166,6 +166,7 @@ const en: ArquivioDemoData = {
     modeSemantic: "Semantic",
     modeTextHint: "finds the exact term",
     modeSemanticHint: "finds the idea",
+    semanticNote: "Simulated semantic search: each passage has precomputed concepts instead of real vectors.",
     suggestionsLabel: "Try",
     resultsCount: { zero: "no documents", one: "1 document", other: "{n} documents" },
     textReason: "Required every term: {terms}",

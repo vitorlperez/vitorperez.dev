@@ -69,6 +69,8 @@ export type ArquivioDemoData = {
     modeSemantic: string;
     modeTextHint: string;
     modeSemanticHint: string;
+    /** Aviso visível de que a semântica é simulada (§1 honestidade), sob os cartões de modo. */
+    semanticNote: string;
     suggestionsLabel: string;
     /** "{n}" = quantidade. */
     resultsCount: { zero: string; one: string; other: string };

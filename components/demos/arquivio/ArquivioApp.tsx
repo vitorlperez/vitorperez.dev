@@ -282,6 +282,7 @@ export default function ArquivioApp({ lang, title, data }: ArquivioAppProps) {
             })}
           </div>
         </fieldset>
+        <p className="mt-2 text-xs text-papel-400">{ui.semanticNote}</p>
 
         <div aria-live="polite" className="mt-5">
           {outcome ? (
@@ -350,7 +351,7 @@ export default function ArquivioApp({ lang, title, data }: ArquivioAppProps) {
   }
 
   return (
-    <MotionProvider features="max">
+    <MotionProvider features="animation">
       <DemoFrame title={title} fictionalLabel={kit.fictional} actions={<ResetButton label={kit.reset} onReset={reset} />}>
         <div ref={rootRef} className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-8">
           <div className="min-w-0">
@@ -380,14 +381,14 @@ export default function ArquivioApp({ lang, title, data }: ArquivioAppProps) {
                     )}
                   >
                     {t.label}
-                    {on ? (
-                      <m.span
-                        layoutId={`${uid}-tab-line`}
-                        transition={transitions.ui}
-                        aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0 h-0.5 bg-barro-400"
-                      />
-                    ) : null}
+                    {/* Sublinhado em CSS (transform), sem layoutId: cabe em domAnimation (_vercel.md). */}
+                    <span
+                      aria-hidden="true"
+                      className={cx(
+                        "absolute inset-x-0 bottom-0 h-0.5 origin-center bg-barro-400 transition-transform duration-(--duration-ui) ease-out-expo",
+                        on ? "scale-x-100" : "scale-x-0",
+                      )}
+                    />
                   </button>
                 );
               })}
@@ -469,7 +470,6 @@ function SearchResults({
             return (
               <m.li
                 key={r.doc.id}
-                layout="position"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={transitions.ui}
@@ -576,7 +576,7 @@ function AnswerView({
   const docTitle = (docId: string) => data.docs.find((d) => d.id === docId)?.title ?? docId;
 
   return (
-    <m.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={transitions.reveal}>
+    <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={transitions.reveal}>
       <p className="font-mono text-sm text-papel-400">{asked}</p>
       <h3 className="sr-only">{ui.answerLabel}</h3>
       {answer.kind === "prewritten" ? (
@@ -638,14 +638,14 @@ function Steps({ data, current, uid }: { data: ArquivioDemoData; current: number
           const now = i === current;
           return (
             <li key={s.title} aria-current={now ? "step" : undefined} className="relative">
-              {now ? (
-                <m.span
-                  layoutId={`${uid}-step`}
-                  transition={transitions.ui}
-                  aria-hidden="true"
-                  className="absolute -inset-1.5 rounded-control border border-barro-400 bg-marca-900"
-                />
-              ) : null}
+              {/* Destaque do passo atual em CSS (opacidade + escala), sem layoutId. */}
+              <span
+                aria-hidden="true"
+                className={cx(
+                  "absolute -inset-1.5 rounded-control border border-barro-400 bg-marca-900 transition-[opacity,transform] duration-(--duration-ui) ease-out-expo",
+                  now ? "scale-100 opacity-100" : "scale-95 opacity-0",
+                )}
+              />
               <span className="relative flex flex-col gap-1 lg:flex-row lg:gap-3">
                 <span
                   aria-hidden="true"

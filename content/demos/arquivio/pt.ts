@@ -167,6 +167,7 @@ const pt: ArquivioDemoData = {
     modeSemantic: "Semântica",
     modeTextHint: "acha o termo exato",
     modeSemanticHint: "acha a ideia",
+    semanticNote: "Busca semântica simulada: cada trecho tem conceitos pré-calculados no lugar de vetores reais.",
     suggestionsLabel: "Experimente",
     resultsCount: { zero: "nenhum documento", one: "1 documento", other: "{n} documentos" },
     textReason: "Exigiu todos os termos: {terms}",

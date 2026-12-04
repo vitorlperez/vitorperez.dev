@@ -12,6 +12,8 @@ export const UI_STRINGS = {
     openDemo: "Abrir demo",
     loadingDemo: "Carregando demo…",
     demoError: "A demo não carregou. Recarregue a página para tentar de novo.",
+    /** Erro ao lado de um botão "Tentar de novo" (não manda recarregar). */
+    demoErrorRetry: "A demo não carregou.",
     copy: "Copiar",
     copied: "Copiado",
     copyFailed: "Não foi possível copiar",
@@ -26,6 +28,8 @@ export const UI_STRINGS = {
     openDemo: "Open demo",
     loadingDemo: "Loading demo…",
     demoError: "The demo didn't load. Reload the page to try again.",
+    /** Error shown next to a "Try again" button (doesn't ask to reload). */
+    demoErrorRetry: "The demo didn't load.",
     copy: "Copy",
     copied: "Copied",
     copyFailed: "Couldn't copy",

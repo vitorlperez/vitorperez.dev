@@ -81,6 +81,7 @@ export function ArquivioReplica({ data, title, lang }: { data: ArquivioDemoData;
                   ))}
                 </div>
               </fieldset>
+              <p className="mt-2 text-xs text-papel-400">{ui.semanticNote}</p>
               <div className="mt-5">
                 <p className="text-sm font-medium text-papel-50">
                   {ui.libraryTitle}: {data.org}

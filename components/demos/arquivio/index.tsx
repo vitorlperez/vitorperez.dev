@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
 import { LazyDemo } from "@/components/demo-kit/LazyDemo";
 import { buttonClasses } from "@/components/ui/Button";
 import type { DemoProps } from "@/content/site/types";
@@ -35,27 +35,35 @@ function StatusRow({ children }: { children?: ReactNode }) {
 function Island({ lang, title, fallback, caption }: Required<Omit<ArquivioDemoProps, "lang">> & { lang: Lang }) {
   const ui = getUiStrings(lang);
   const [attempt, setAttempt] = useState(0);
-  const retryRef = useRef<HTMLButtonElement>(null);
-  const focusRetry = useRef(false);
-
-  // Cada tentativa cria um import() novo. Se o runtime do bundler mantiver o chunk recusado em
-  // cache, a 2ª falha recarrega a página na âncora da seção (último recurso, ação do usuário).
-  // (criado no inicializador / no clique, nunca durante o render).
+  // Cada tentativa cria um import() novo (no inicializador / no clique, nunca durante o render).
   const [App, setApp] = useState(() => lazy(loaders[lang]));
 
-  useEffect(() => {
-    if (focusRetry.current) {
-      focusRetry.current = false;
-      retryRef.current?.focus();
-    }
-  });
+  /**
+   * Foco depois de "Tentar de novo" (attempt > 0), aplicado quando o alvo MONTA (ref callback):
+   * - falhou de novo → o novo botão "Tentar de novo";
+   * - deu certo → a aba ativa da demo (primeiro controle).
+   * Sem efeito com flag: o botão antigo desmonta antes do efeito (key do boundary muda).
+   */
+  // Uma vez por tentativa: ref callback com identidade nova é reexecutado a cada render.
+  const focusedFor = useRef(0);
+  const claim = () => attempt > 0 && focusedFor.current !== attempt && ((focusedFor.current = attempt), true);
+  const focusRetryButton = (el: HTMLButtonElement | null) => {
+    if (el && claim()) el.focus();
+  };
+  const focusMountedApp = (el: HTMLDivElement | null) => {
+    if (!el || !claim()) return;
+    requestAnimationFrame(() => el.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus());
+  };
 
   function retry() {
     if (attempt >= 1) {
+      // 2ª falha seguida: o runtime pode ter guardado o chunk recusado. Recarrega a página já
+      // apontando para a seção (#arquivio), para a pessoa voltar ao mesmo lugar.
+      const { pathname, search } = window.location;
+      window.history.replaceState(window.history.state, "", `${pathname}${search}#arquivio`);
       window.location.reload();
       return;
     }
-    focusRetry.current = true;
     setApp(() => lazy(loaders[lang]));
     setAttempt((n) => n + 1);
   }
@@ -70,9 +78,9 @@ function Island({ lang, title, fallback, caption }: Required<Omit<ArquivioDemoPr
             {caption}
             <StatusRow>
               <p role="alert" className="text-sm text-papel-300">
-                {ui.demoError}
+                {ui.demoErrorRetry}
               </p>
-              <button ref={retryRef} type="button" onClick={retry} className={buttonClasses("secondary", "sm")}>
+              <button ref={focusRetryButton} type="button" onClick={retry} className={buttonClasses("secondary", "sm")}>
                 {ui.retry}
               </button>
             </StatusRow>
@@ -92,7 +100,9 @@ function Island({ lang, title, fallback, caption }: Required<Omit<ArquivioDemoPr
             </>
           }
         >
-          <App title={title} />
+          <div ref={focusMountedApp} className="contents">
+            <App title={title} />
+          </div>
           {caption}
           <StatusRow />
         </Suspense>

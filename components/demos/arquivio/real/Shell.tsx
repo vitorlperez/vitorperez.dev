@@ -12,6 +12,58 @@ import { fill } from "./model";
 
 export type ShellTab = "chat" | "library";
 
+/** Degraus de recolhimento do cabeçalho, do mais barato ao mais drástico (CSS: [data-fit~="…"]). */
+const FIT_STEPS = ["org", "new", "tabs", "edge", "brand"] as const;
+
+/**
+ * Encaixe do cabeçalho pelo tamanho REAL do conteúdo (texto do idioma, fonte carregada, largura da janela),
+ * sem número mágico: a cada mudança de largura volta ao cabeçalho completo e recolhe um degrau por vez até
+ * marca, abas e ações não se tocarem e nada transbordar. Mexe só em data-fit (sem re-render do React).
+ */
+function useHeaderFit() {
+  const inner = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = inner.current;
+    if (!el) return;
+    const fits = () => {
+      const [start, nav, end] = [el.querySelector(".product-header-start"), el.querySelector(".primary-tabs"), el.querySelector(".product-header-end")] as HTMLElement[];
+      if (!start || !nav || !end) return true;
+      const box = el.getBoundingClientRect();
+      const s = start.getBoundingClientRect();
+      const n = nav.getBoundingClientRect();
+      const e = end.getBoundingClientRect();
+      // Folga mínima entre os grupos = o column-gap do próprio cabeçalho (o mesmo respiro do layout folgado).
+      const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+      // Ninguém sai da janela, ninguém encosta, e as abas cabem na própria faixa (sem cortar rótulo).
+      return s.left >= box.left - 0.5 && e.right <= box.right + 0.5 && s.right + gap <= n.left + 0.5 && n.right + gap <= e.left + 0.5 && nav.scrollWidth <= nav.clientWidth + 0.5 && start.scrollWidth <= start.clientWidth + 0.5 && end.scrollWidth <= end.clientWidth + 0.5;
+    };
+    const fit = () => {
+      for (let step = 0; step <= FIT_STEPS.length; step++) {
+        el.dataset.fit = FIT_STEPS.slice(0, step).join(" ");
+        if (fits()) return;
+      }
+    };
+    fit();
+    let width = el.getBoundingClientRect().width;
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(([entry]) => {
+      // Só a largura da janela importa; mudanças de altura ou do próprio data-fit não refazem a medida.
+      const next = entry?.contentRect.width ?? width;
+      if (Math.abs(next - width) < 0.5) return;
+      width = next;
+      fit();
+    });
+    observer?.observe(el);
+    // A fonte pode chegar depois da 1ª medida e mudar a largura dos rótulos.
+    let alive = true;
+    void document.fonts?.ready.then(() => alive && fit());
+    return () => {
+      alive = false;
+      observer?.disconnect();
+    };
+  }, []);
+  return inner;
+}
+
 /** Barra sob a aba ativa: mede o botão ativo e desliza com translateX + scaleX (sem animar na 1ª medida). */
 function useTabIndicator(active: ShellTab) {
   const nav = useRef<HTMLElement>(null);
@@ -40,6 +92,7 @@ function useTabIndicator(active: ShellTab) {
 
 export function Shell({ ui, org, fictional, tab, onTab, actions, children }: { ui: ArquivioRealUi; org: string; fictional: string; tab: ShellTab; onTab: (tab: ShellTab) => void; actions?: ReactNode; children: ReactNode }) {
   const { nav, bar } = useTabIndicator(tab);
+  const inner = useHeaderFit();
   const tabs = [
     { key: "chat" as const, label: ui.shell.chat, icon: Sparkles },
     { key: "library" as const, label: ui.shell.library, icon: FolderOpen },
@@ -47,7 +100,7 @@ export function Shell({ ui, org, fictional, tab, onTab, actions, children }: { u
   return (
     <>
       <header className="product-header">
-        <div className="product-header-inner">
+        <div ref={inner} className="product-header-inner">
           <div className="product-header-start">
             <button type="button" onClick={() => onTab("chat")} className="product-brand-button" aria-label={ui.shell.brandLabel}>
               <span className="arquivio-brand">

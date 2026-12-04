@@ -14,8 +14,8 @@
 .root {
   /* A janela da demo mede 600–960px no desktop (e não o viewport): cabeçalho, leitor e barra do chat
      respondem à largura da JANELA (container query), não à da tela. Faixas: ≥56rem completo; <56rem
-     sem chip da organização e com o leitor em folha; <44rem "Nova conversa" só ícone; <36rem barra
-     do chat (celular); <30rem abas só ícone. */
+     leitor em folha; <36rem barra do chat (celular). O cabeçalho não usa faixa: encaixa pelo conteúdo
+     medido (veja data-fit). */
   container: arq / inline-size;
   /* Tema escuro real (globals.css .dark, linhas 125+). */
   --arq-canvas: #080e0b;
@@ -118,17 +118,19 @@
 .root :global(.shell-new) { white-space: nowrap; }
 @container arq (max-width: 55.99rem) {
   .root :global(.product-header-inner) { column-gap: 8px; padding: 6px 12px; }
-  .root :global(.organization-name) { display: none; }
   .root :global(.primary-tab) { padding: 0 8px; }
 }
-@container arq (max-width: 43.99rem) {
-  .root :global(.btn.shell-new) { min-width: 2.75rem; padding-inline: 0.5rem; }
-  .root :global(.shell-new-label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
-}
-@container arq (max-width: 29.99rem) {
-  .root :global(.primary-tab) { min-width: 2.75rem; justify-content: center; }
-  .root :global(.primary-tab-label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
-}
+/* Encaixe do cabeçalho SEM breakpoint fixo: Shell.tsx (useHeaderFit) mede o conteúdo real a cada mudança
+   de largura e recolhe em degraus, só até não haver sobreposição. A ordem dos degraus em data-fit:
+   org (some o chip) → new ("Nova conversa" só ícone) → tabs (abas só ícone) → edge (abas deixam de ficar
+   centradas na janela e ocupam o meio entre marca e ações) → brand (marca só com o ícone). */
+.root :global([data-fit~="org"] .organization-name) { display: none; }
+.root :global([data-fit~="new"] .btn.shell-new) { min-width: 2.75rem; padding-inline: 0.5rem; }
+.root :global([data-fit~="new"] .shell-new-label),
+.root :global([data-fit~="tabs"] .primary-tab-label),
+.root :global([data-fit~="brand"] .arquivio-brand > span) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.root :global([data-fit~="tabs"] .primary-tab) { min-width: 2.75rem; justify-content: center; }
+.root :global(.product-header-inner[data-fit~="edge"]) { grid-template-columns: auto minmax(0, 1fr) auto; }
 
 /* ---------- buttons.css (secondary / primary) ---------- */
 .root :global(.btn) { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; position: relative; min-height: 2.75rem; padding: 0.5rem 1rem; border: 1px solid transparent; border-radius: var(--arq-radius-control); background: var(--btn-bg); color: var(--btn-fg); font-size: 0.875rem; font-weight: 600; line-height: 1.25; cursor: pointer; transition: background-color var(--arq-fast) var(--arq-ease-out), box-shadow var(--arq-fast) var(--arq-ease-out), transform var(--arq-base) var(--arq-ease-out); }

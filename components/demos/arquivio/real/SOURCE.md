@@ -41,11 +41,13 @@
 6. Não há logo de Drive, Notion, OneDrive nem ClickUp. Os provedores aparecem só como rótulo de texto (`citation-tool`).
 7. No celular a demo não monta sozinha: só pelo botão. No desktop monta ao chegar perto da seção.
 8. Os cortes do layout seguem a largura da JANELA da demo, não a da tela (`container: arq`):
-   - ≥ 56rem: completo;
-   - < 56rem: sem chip da organização, leitor em folha e sem leitor de início;
-   - < 44rem: "Nova conversa" só com ícone;
-   - < 36rem: barra do chat do celular;
-   - < 30rem: abas só com ícone.
+   - ≥ 56rem: leitor ao lado;
+   - < 56rem: leitor em folha e sem leitor de início;
+   - < 36rem: barra do chat do celular.
+
+   O cabeçalho não usa faixa fixa: `useHeaderFit` (Shell.tsx) mede o conteúdo real e recolhe em degraus
+   (chip da organização → "Nova conversa" só ícone → abas só ícone → abas fora do centro → marca só ícone)
+   até nada encostar.
 
    No real os cortes são por viewport, porque lá a UI ocupa a tela inteira.
 9. Os alvos de toque têm no mínimo 44px: marca, abas só com ícone, linhas de fonte e botão da barra do chat.

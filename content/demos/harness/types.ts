@@ -33,6 +33,7 @@ export type HarnessCopy = {
     caption: string[];
     /** Acréscimos da E10d (anúncio e rótulos acessíveis; sem fato novo). */
     laneAnnounce: string /* com {lane} {events} {rejected} */;
+    rejectedCount: { zero: string; one: string; other: string /* com {n} */ };
     round: string /* com {round} */;
     trailLabel: string /* com {lane} */;
     sourceLabel: string;

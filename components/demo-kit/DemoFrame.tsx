@@ -5,8 +5,8 @@ import { FictionalBadge } from "./FictionalBadge";
 export type DemoFrameProps = {
   /** Título da janela (acessível: nomeia a região). */
   title: string;
-  /** Rótulo do selo — getUiStrings(lang).fictional. */
-  fictionalLabel: string;
+  /** Rótulo do selo — getUiStrings(lang).fictional. Sem rótulo, sem selo (demo com dados reais). */
+  fictionalLabel?: string;
   /** Ações na barra da janela (ex.: <ResetButton/>). */
   actions?: ReactNode;
   children: ReactNode;
@@ -29,7 +29,7 @@ export function DemoFrame({ title, fictionalLabel, actions, children, className 
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-linha-700 px-4 py-2">
         <div className="flex min-w-0 items-center gap-3">
           <p className="truncate text-sm font-medium text-papel-300">{title}</p>
-          <FictionalBadge label={fictionalLabel} />
+          {fictionalLabel ? <FictionalBadge label={fictionalLabel} /> : null}
         </div>
         {actions ? <div className="flex items-center gap-1">{actions}</div> : null}
       </header>

@@ -1,4 +1,3 @@
-import type { CSSProperties, ReactNode } from "react";
 import HarnessDemo from "@/components/demos/harness";
 import { HarnessCaption, HarnessReplica } from "@/components/demos/harness/HarnessReplica";
 import { rejectedCount } from "@/components/demos/harness/engine";
@@ -7,41 +6,15 @@ import { Chip } from "@/components/ui/Chip";
 import type { SectionProps } from "@/content/site/types";
 import { getUiStrings } from "@/lib/i18n/ui";
 import { LinkP2 } from "../curiosities/LinkP2";
+import { RuleHeading, fadeSiblings, row } from "./ledger";
+import { WorkflowSetup } from "./Setup";
 
 /**
  * Fluxo com IA (direcao-ia-curiosidades.md §2, esteira E10c). Server component, 0 KB de JS próprio:
  * Herdr, princípios e números do hub financeiro saem como HTML em ledger (sem numeração, sem tiles).
+ * "Reproduza o meu setup" (E10f) vem antes dos bastidores, com o CopyButton do prompt como ilha.
  * Só a demo dos bastidores (#fluxo-bastidores, E10d) é ilha cliente, no padrão do Arquivio.
  */
-
-const row = (i: number) => ({ "data-reveal": "row", style: { "--i": i } as CSSProperties });
-
-/**
- * M4 sem JS: passar o ponteiro numa linha esmaece as vizinhas para papel-400 (AA sobre rio-950),
- * só por cor (nunca opacity). `ledger` fica para o runtime do E12.
- */
-const fadeSiblings = cx(
-  "ledger",
-  "[&>*_:is(dt,dd,p,span)]:transition-colors [&>*_:is(dt,dd,p,span)]:duration-(--duration-ui) [&>*_:is(dt,dd,p,span)]:ease-standard",
-  "[@media(hover:hover)]:[&:has(>:hover)>:not(:hover)_:is(dt,dd,p,span)]:text-papel-400",
-);
-
-/** Subtítulo de bloco: nome + fio até a borda (o "Herdr ────" do layout). */
-function RuleHeading({ id, as: Tag = "h3", children }: { id?: string; as?: "h3" | "h4"; children: ReactNode }) {
-  return (
-    <Tag
-      id={id}
-      className={cx(
-        "flex items-center gap-4 font-semibold tracking-tight text-papel-50 [font-stretch:92%]",
-        Tag === "h3" ? "text-xl" : "text-md",
-        id && "scroll-mt-6 lg:scroll-mt-20",
-      )}
-    >
-      <span className="shrink-0">{children}</span>
-      <span aria-hidden="true" className="h-px min-w-8 flex-1 bg-linha-700" />
-    </Tag>
-  );
-}
 
 export default async function WorkflowSection({ dict, lang }: SectionProps) {
   const { workflow } = dict;
@@ -128,6 +101,10 @@ export default async function WorkflowSection({ dict, lang }: SectionProps) {
             ))}
           </ul>
         </div>
+
+        {workflow.setup ? (
+          <WorkflowSetup setup={workflow.setup} skills={workflow.skills} herdrLinks={herdr.links} ui={ui} />
+        ) : null}
 
         <div className="mt-14">
           <RuleHeading id="fluxo-bastidores">{bts.title}</RuleHeading>

@@ -4,28 +4,36 @@
 // Plano A grava em docs/pesquisa/qa/v2/planA (nunca em public/); B1 grava em public/media/hero.
 // 1) Vision (portrait-cutout.swift) gera a máscara só da instância do rosto (333,430).
 // 2) Pós-processo: erode 2px, suaviza ~1,5px, descontamina a borda (2px) puxando a cor para o tom do terno.
-// 3) Recorta full (380×852) e waist (380×550) da MESMA máscara; exporta 190/380 em AVIF e WebP com alfa.
+// 3) Recorta full e waist (proporção 380×852 e 380×550) da MESMA máscara; exporta 1140/760/380/190 em AVIF e WebP com alfa.
+// V2b: insumo = original 2268×4032 (08-terno-noite-original.jpg, escala S = 2268/665 ≈ 3,41× da antiga 06). Coordenadas, raios e polígono
+// ficam em unidades da foto de 665 px e são multiplicados por S. A saída NÃO leva metadado (sharp remove EXIF/GPS por padrão; verificado no QA).
 import sharp from "sharp";
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { access, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { applyFixes } from "./figure-fixes.mjs";
+import { applyFixes, dropYellowSlivers } from "./figure-fixes.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const PHOTO = path.join(root, "docs/pesquisa/assets/instagram/06-terno-noite-a.jpg");
+const PHOTO = path.join(root, "docs/pesquisa/assets/instagram/08-terno-noite-original.jpg");
 const plan = (process.argv.find((a) => a.startsWith("--plan=")) ?? "--plan=B1").slice(7);
 if (!["A", "B1"].includes(plan)) {
   console.error(`--plan inválido: "${plan}". Use A (Vision puro, só para comparação) ou B1.`);
   process.exit(2);
 }
 const OUT = plan === "A" ? path.join(root, "docs/pesquisa/qa/v2/planA") : path.join(root, "public/media/hero");
-const FACE = [333, 430];
+try { await access(PHOTO); } catch { console.error(`insumo ausente: ${path.relative(root, PHOTO)} (a foto-fonte não é versionada). Nada foi gravado.`); process.exit(1); }
+const { width: PW, height: PH } = await sharp(PHOTO).metadata();
+if (PW !== 2268 || PH !== 4032) { console.error(`insumo com dimensão inesperada ${PW}×${PH} (esperado 2268×4032). Nada foi gravado.`); process.exit(1); }
+const S = PW / 665; // escala sobre as coordenadas da foto antiga (665×1182)
+const sc = (v) => Math.round(v * S);
+const FACE = [sc(333), sc(430)]; // ≈ (1136,1466)
 const CROPS = {
-  full: { left: 148, top: 330, width: 380, height: 852 },
-  waist: { left: 148, top: 330, width: 380, height: 550 },
+  full: { left: sc(148), top: sc(330), width: sc(380), height: sc(852) },
+  waist: { left: sc(148), top: sc(330), width: sc(380), height: sc(550) },
 };
+const WIDTHS = [1140, 760, 380, 190];
 await mkdir(OUT, { recursive: true });
 
 const tmp = await mkdtemp(path.join(tmpdir(), "figure-"));
@@ -51,19 +59,22 @@ try {
   const blurGray = async (m, sigma) => new Uint8Array(await sharp(Buffer.from(m), { raw: { width: W, height: H, channels: 1 } }).blur(sigma).extractChannel(0).raw().toBuffer());
 
   // Correções manuais (B1) entram antes do pós-processo; no plano A é identidade.
-  mask = await applyFixes(plan, mask, W, H);
+  mask = await applyFixes(plan, mask, W, H, S);
+  if (plan !== "A") { const r = await dropYellowSlivers(mask, rgb, W, H, S); mask = r.mask; console.log(`fatias amarelas removidas (px): ${r.n}`); }
 
-  // 1) erode 2px + suaviza ~1,5px
-  const soft = await blurGray(erode(mask, 2), 0.8);
+  // 1) erode 2px (da foto antiga) + suaviza ~1,5px; raios escalados por S
+  // V2b: a máscara do Vision vem de um buffer pequeno e chega mole; uma curva em torno de 50% estreita a transição (borda nítida, sem serrilhar).
+  const softRaw = await blurGray(erode(mask, sc(2)), 0.8 * S);
+  const soft = softRaw.map((v) => Math.round(255 * Math.min(1, Math.max(0, (v - 70) / 115))));
 
   // 2) descontaminação: cor "de dentro" estendida para fora (convolução normalizada), aplicada na faixa de 2px da borda
-  const deep = erode(mask, 4);
+  const deep = erode(mask, sc(4));
   const pm = Buffer.alloc(W * H * 3);
   for (let i = 0; i < W * H; i++) for (let c = 0; c < 3; c++) pm[i * 3 + c] = (rgb[i * 3 + c] * deep[i]) / 255;
   const blurRGB = async (buf, s) => new Uint8Array(await sharp(buf, { raw: { width: W, height: H, channels: 3 } }).blur(s).raw().toBuffer());
-  const num = await blurRGB(pm, 5);
-  const den = await blurGray(deep, 5);
-  const inner = erode(mask, 3); // fora da faixa de borda a cor original fica intacta
+  const num = await blurRGB(pm, 5 * S);
+  const den = await blurGray(deep, 5 * S);
+  const inner = erode(mask, sc(3)); // fora da faixa de borda a cor original fica intacta
   const out = Buffer.alloc(W * H * 4);
   for (let i = 0; i < W * H; i++) {
     const edge = 1 - inner[i] / 255; // 0 dentro, 1 na borda
@@ -81,9 +92,9 @@ try {
   const rows = [];
   for (const [name, box] of Object.entries(CROPS)) {
     const base = sharp(cutPng).extract(box);
-    for (const w of [380, 190]) {
-      const img = w === 380 ? base.clone() : base.clone().resize({ width: w, kernel: "lanczos3" });
-      for (const [ext, opt] of [["avif", { quality: 55, effort: 6 }], ["webp", { quality: 78, alphaQuality: 90, effort: 6 }]]) {
+    for (const w of WIDTHS) {
+      const img = base.clone().resize({ width: w, kernel: "lanczos3" });
+      for (const [ext, opt] of [["avif", { quality: w >= 760 ? 55 : 68, effort: 6 }], ["webp", { quality: 78, alphaQuality: 90, effort: 6 }]]) {
         const f = path.join(OUT, `figure-${name}-${w}.${ext}`);
         const r = await img.clone()[ext](opt).toFile(f);
         rows.push({ file: path.relative(root, f), w: r.width, h: r.height, kb: +(r.size / 1024).toFixed(1) });

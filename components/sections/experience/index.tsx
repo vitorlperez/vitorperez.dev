@@ -1,12 +1,132 @@
-import type { SectionProps } from "@/content/site/types";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { LinkOut } from "@/components/ui/LinkOut";
+import type { ExperienceEntry, SectionProps } from "@/content/site/types";
+import { getUiStrings, type UiStrings } from "@/lib/i18n/ui";
+import Ledger, { type LedgerRow } from "./Ledger";
+import { getLedgerStrings, type LedgerStrings } from "./strings";
 
-// STUB da esteira E1 — posse transferida para a esteira dona da seção.
-export default async function ExperienceSection({ dict }: SectionProps) {
+/**
+ * Experiência (direcao.md §5.3, esteira E6). Server component: período, empresa, destaques,
+ * números públicos e links saem como HTML; a ilha `Ledger` só cuida de abrir/fechar, do
+ * filtro por tecnologia e de montar a demo da empresa.
+ */
+
+const PUBLIC = join(process.cwd(), "public");
+
+/**
+ * Logo monocromático inline (herda currentColor). Decidido no build: se o arquivo ainda não
+ * existe em public/ (E11 traz), a linha usa o nome da empresa em texto.
+ */
+function inlineLogo(src: string | undefined): string | null {
+  if (!src?.endsWith(".svg")) return null;
+  const file = join(PUBLIC, src);
+  if (!file.startsWith(PUBLIC) || !existsSync(file)) return null;
+  const svg = readFileSync(file, "utf8")
+    .replace(/<\?xml[\s\S]*?\?>/g, "")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/\son\w+="[^"]*"/gi, "")
+    .trim();
+  return svg.startsWith("<svg") ? svg.replace("<svg", '<svg aria-hidden="true" focusable="false"') : null;
+}
+
+function Details({ entry, ui, s }: { entry: ExperienceEntry; ui: UiStrings; s: LedgerStrings }) {
+  const metrics = entry.metrics?.filter((m) => m.sourceUrl) ?? [];
+  return (
+    <>
+      {entry.highlights.length ? (
+        <>
+          <h4 className="sr-only">{s.highlightsLabel}</h4>
+          <ul className="measure space-y-2.5 text-base text-papel-300">
+            {entry.highlights.map((h) => (
+              <li key={h} className="flex gap-3">
+                <span aria-hidden="true" className="mt-[0.7em] h-px w-3 shrink-0 bg-controle-500" />
+                <span>{h}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+
+      {/* Slot de números públicos: só renderiza com fonte; rótulos já dizem que o dado é da empresa. */}
+      {metrics.length ? (
+        <ul aria-label={s.metricsLabel(entry.company)} className="mt-6 space-y-1.5 border-l border-linha-700 pl-4">
+          {metrics.map((m) => (
+            <li key={`${m.value}-${m.label}`} className="text-sm text-papel-400">
+              <span className="font-medium text-papel-50 tabular-nums">{m.value}</span> {m.label}{" "}
+              <span className="whitespace-nowrap">
+                (
+                <LinkOut
+                  href={m.sourceUrl}
+                  newTabLabel={ui.opensNewTab}
+                  aria-label={`${s.source}: ${m.value} ${m.label} ${ui.opensNewTab}`}
+                  className="text-papel-300"
+                >
+                  {s.source}
+                </LinkOut>
+                )
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {entry.links?.length ? (
+        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+          {entry.links.map((l) => (
+            <li key={l.href}>
+              <LinkOut href={l.href} newTabLabel={ui.opensNewTab} aria-label={l.ariaLabel} className="min-h-11">
+                {l.label}
+              </LinkOut>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </>
+  );
+}
+
+export default async function ExperienceSection({ dict, lang }: SectionProps) {
+  const { experience } = dict;
+  const ui = getUiStrings(lang);
+  const s = getLedgerStrings(lang);
+
+  const rows: LedgerRow[] = experience.entries.map((e) => ({
+    id: e.id,
+    company: e.company,
+    role: e.role,
+    period: e.period,
+    location: e.location,
+    summary: e.summary,
+    stack: e.stack,
+    demo: e.demo,
+    logoSvg: inlineLogo(e.logo?.src),
+    details: <Details entry={e} ui={ui} s={s} />,
+  }));
+
   return (
     <section id="experiencia" aria-labelledby="experiencia-titulo" className="section-y">
-      <h2 id="experiencia-titulo" className="text-2xl font-semibold">
-        {dict.experience.title}
-      </h2>
+      <div className="max-w-column">
+        <h2
+          id="experiencia-titulo"
+          className="text-3xl font-bold [font-stretch:90%] [font-variation-settings:'opsz'_96]"
+        >
+          {experience.title}
+        </h2>
+        {experience.lead ? <p className="measure mt-4 text-md text-papel-300">{experience.lead}</p> : null}
+      </div>
+
+      <div className="mt-10">
+        <Ledger
+          lang={lang}
+          rows={rows}
+          filterLabel={experience.filter.label}
+          allLabel={experience.filter.all}
+          showDemo={experience.showDemo}
+          hideDemo={experience.hideDemo}
+        />
+      </div>
     </section>
   );
 }

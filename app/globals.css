@@ -35,6 +35,10 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-in-quick: cubic-bezier(0.4, 0, 1, 1);
+  /* Motion pass (direcao-motion.md, tokens). Edição: esteira E12. */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);      /* blocos, view transition */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);     /* volta do magnético, pop */
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);  /* fio que se desenha */
   --animate-caret: caret 1s steps(1) infinite;
   @keyframes caret { 50% { opacity: 0; } }
 }
@@ -42,8 +46,12 @@
 :root {
   --space-section: clamp(5rem, 3rem + 8vw, 9rem);
   --z-rail: 20; --z-sheet: 40; --z-toast: 50;
-  /* Durações §3 (espelham components/motion/transitions.ts). */
+  /* Durações §3 + adendo de motion (espelham components/motion/transitions.ts). */
   --duration-micro: 140ms; --duration-ui: 240ms; --duration-reveal: 480ms;
+  --duration-enter: 720ms; --duration-draw: 900ms; --duration-count: 1200ms;
+  --duration-vt-out: 160ms; --duration-vt-in: 280ms; --marquee-loop: 48s;
+  /* Stagger: o item n espera min(n, --stagger-max) passos (o 9º em diante entra com o 8º). */
+  --stagger-word: 45ms; --stagger-row: 70ms; --stagger-chip: 30ms; --stagger-max: 8;
   color-scheme: dark;
 }
 
@@ -93,11 +101,147 @@ p { text-wrap: pretty; }
   max-width: 68ch;
 }
 
+/*
+ * Rolagem suave só depois que o runtime sobe (data-motion-ready): a rolagem até a âncora na
+ * carga (/en#fluxo vindo da troca de idioma) é instantânea, em vez de atravessar a página.
+ */
 @media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
+  html[data-motion-ready] { scroll-behavior: smooth; }
+}
+
+/* ───────── Motion pass (E12-a · docs/pesquisa/direcao-motion.md) ─────────
+ * Contrato: o script do <head> põe html[data-motion="on"] só sem reduced-motion (e tira em 4s se
+ * o runtime não subir); components/motion/runtime.ts põe data-motion-ready e marca
+ * [data-reveal] com data-revealed ao entrar na tela. Sem JS, com RM ou na impressão, nada some.
+ * Animação só de transform/opacity/filter/clip-path. Atributos que as seções usam:
+ *   data-reveal="line|row|block" (+ style --i: n para o stagger), data-spotlight (host posicionado),
+ *   data-magnetic, data-sweep="" | "once", data-tec="<tecnologia>" (clique → pa:filter).
+ */
+@keyframes word { from { opacity: 0; filter: blur(4px); transform: translateY(0.45em); } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes rv { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+@keyframes shim { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes pop { 50% { transform: scale(1.06); } }
+@keyframes shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+/* draw: SVG com pathLength="100" e stroke-dasharray 100. */
+@keyframes draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+/* M1 line: o texto sobe de trás da própria linha de base (máscara fixa enquanto ele sobe). */
+@keyframes reveal-line {
+  from { transform: translateY(100%); clip-path: inset(-0.25em -0.25em 100% -0.25em); }
+  to { transform: none; clip-path: inset(-0.25em); }
+}
+/* M1 row: o fio de cima se desenha da esquerda e o resto da linha desce atrás dele. */
+@keyframes reveal-row {
+  0% { clip-path: inset(0 100% calc(100% - 1px) 0); }
+  45% { clip-path: inset(0 0 calc(100% - 1px) 0); }
+  100% { clip-path: inset(-1px -1rem -1rem 0); }
+}
+@keyframes reveal-row-text { from { transform: translateY(0.6em); } }
+@keyframes vt-out { to { opacity: 0; filter: blur(2px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(6px); } }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Estado "antes do reveal": opacity 0 (o leitor de tela lê igual). Foco dentro nunca fica escondido. */
+  html[data-motion="on"] [data-reveal]:not([data-revealed]):not(:focus-within) { opacity: 0; }
+
+  html[data-motion="on"] [data-reveal][data-revealed] {
+    --reveal-step: min(var(--i, 0), var(--stagger-max));
+    animation-fill-mode: backwards;
+  }
+  html[data-motion="on"] [data-reveal="line"][data-revealed] {
+    animation-name: reveal-line;
+    animation-duration: var(--duration-enter);
+    animation-timing-function: var(--ease-out-expo);
+    animation-delay: calc(var(--reveal-step) * var(--stagger-word));
+  }
+  html[data-motion="on"] [data-reveal="row"][data-revealed] {
+    animation-name: reveal-row;
+    animation-duration: var(--duration-draw);
+    animation-timing-function: var(--ease-in-out-quart);
+    animation-delay: calc(var(--reveal-step) * var(--stagger-row));
+  }
+  html[data-motion="on"] [data-reveal="row"][data-revealed] > * {
+    animation: reveal-row-text var(--duration-enter) var(--ease-out-expo) backwards;
+    animation-delay: calc(var(--reveal-step) * var(--stagger-row) + var(--duration-draw) * 0.35);
+  }
+  html[data-motion="on"] [data-reveal="block"][data-revealed] {
+    animation-name: rv;
+    animation-duration: var(--duration-reveal);
+    animation-timing-function: var(--ease-out-soft);
+    animation-delay: calc(var(--reveal-step) * var(--stagger-row));
+  }
+
+  /* M6 sweep: brilho que atravessa o CTA ocre no hover/foco; "once" roda 1× (não na troca de idioma). */
+  [data-sweep] { position: relative; overflow: hidden; isolation: isolate; }
+  [data-sweep]::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(100deg, transparent 30%, rgb(243 236 224 / 0.45) 50%, transparent 70%);
+    transform: translateX(-100%);
+  }
+  [data-sweep]:is(:hover, :focus-visible)::after,
+  html[data-motion="on"]:not([data-arrival="vt"]) [data-sweep="once"]::after {
+    animation: sweep var(--duration-draw) var(--ease-out-soft);
+  }
+  html[data-motion="on"]:not([data-arrival="vt"]) [data-sweep="once"]:not(:hover, :focus-visible)::after {
+    animation-delay: 1.4s;
+  }
+}
+
+/* M3 spotlight e M5 magnetismo: só com ponteiro fino, sem RM e com o runtime de pé. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-motion-ready] [data-spotlight] { isolation: isolate; }
+  html[data-motion-ready] [data-spotlight]::before,
+  html[data-motion-ready] [data-spotlight]:not(li)::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    opacity: 0; transition: opacity var(--duration-ui) var(--ease-standard);
+  }
+  html[data-motion-ready] [data-spotlight]::before {
+    z-index: -1;
+    background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgb(226 166 75 / 0.07), transparent 70%);
+  }
+  /* Borda que acende perto do cursor (as linhas de ledger só têm o fio de cima: sem anel). */
+  html[data-motion-ready] [data-spotlight]:not(li)::after {
+    border: 1px solid rgb(226 166 75 / 0.35);
+    mask: radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%), #000, transparent 70%);
+  }
+  html[data-motion-ready] [data-spotlight]:hover::before,
+  html[data-motion-ready] [data-spotlight]:not(li):hover::after { opacity: 1; }
+
+  html[data-motion-ready] [data-magnetic] {
+    translate: var(--mag-x, 0px) var(--mag-y, 0px);
+    /* Repete o transition-colors do Button: esta regra substitui a lista inteira. */
+    transition:
+      translate 420ms var(--ease-spring),
+      color var(--duration-micro) var(--ease-standard),
+      background-color var(--duration-micro) var(--ease-standard),
+      border-color var(--duration-micro) var(--ease-standard);
+  }
+  html[data-motion-ready] [data-magnetic][data-magnet] {
+    transition-duration: var(--duration-micro);
+    transition-timing-function: var(--ease-standard);
+  }
+}
+
+/* M7 pressionar: 1px, sem scale. Em base: utilitários de transform das ilhas continuam valendo. */
+@layer base {
+  :where(button, a[data-magnetic]):not(:disabled):active { transform: translateY(1px); }
+}
+
+/* M8 troca de idioma: view transition entre documentos (LangSwitch navega por <a href>). */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vt-out var(--duration-vt-out) var(--ease-in-quick) both; }
+::view-transition-new(root) { animation: vt-in var(--duration-vt-in) var(--ease-out-soft) both; }
+/* Rail, barra do mobile e o destaque do idioma persistem (rail/topbar sem piscar; lang-thumb desliza). */
+::view-transition-group(rail), ::view-transition-group(topbar), ::view-transition-group(lang-thumb) {
+  animation-duration: var(--duration-vt-in);
+  animation-timing-function: var(--ease-out-soft);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

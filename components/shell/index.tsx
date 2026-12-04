@@ -26,7 +26,7 @@ export default function Shell({ dict, lang, children }: ShellProps) {
       <ShellEffects ids={ids} />
       <MobileBar dict={dict} lang={lang} />
       <Rail dict={dict} lang={lang} />
-      <div data-shell-inert className="px-4 sm:px-8 lg:pl-[calc(var(--spacing-rail)+4rem)] lg:pr-16">
+      <div data-shell-inert className="px-4 pt-14 sm:px-8 lg:pt-0 lg:pl-[calc(var(--spacing-rail)+4rem)] lg:pr-16">
         <main id="conteudo" tabIndex={-1} className="max-w-demo">
           {children}
         </main>

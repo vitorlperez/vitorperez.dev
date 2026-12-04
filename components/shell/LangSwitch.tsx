@@ -4,13 +4,15 @@ import { cx } from "@/components/ui/cx";
 /**
  * Seletor "PT / EN" (§7). Server Component: o link funciona sem JS (vai para a raiz do outro
  * idioma). Com JS, ShellEffects mantém o href com a âncora da seção atual e grava
- * localStorage.lang no clique. Alvo do link ≥ 44×44px.
+ * localStorage.lang no clique. Alvo do link ≥ 44×44px. O idioma atual fica numa pílula rio-800
+ * com view-transition-name lang-thumb: na troca (M8) ela desliza de PT para EN. Só um LangSwitch
+ * é renderizado por vez (rail ≥lg, barra <lg), então o nome não se repete.
  */
 export function LangSwitch({ lang, ariaLabel, className }: { lang: Lang; ariaLabel: string; className?: string }) {
   const other = otherLang(lang);
   const cell = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2 text-sm";
   const current = (
-    <span key={lang} className={cx(cell, "font-semibold text-papel-50")}>
+    <span key={lang} className={cx(cell, "bg-rio-800 font-semibold text-papel-50 [view-transition-name:lang-thumb]")}>
       {lang.toUpperCase()}
     </span>
   );
@@ -24,7 +26,7 @@ export function LangSwitch({ lang, ariaLabel, className }: { lang: Lang; ariaLab
       data-lang-link={other}
       className={cx(
         cell,
-        "text-papel-400 transition-colors duration-(--duration-micro) ease-standard hover:bg-rio-800 hover:text-papel-50",
+        "text-papel-400 transition-colors duration-(--duration-micro) ease-standard hover:text-papel-50",
       )}
     >
       {other.toUpperCase()}

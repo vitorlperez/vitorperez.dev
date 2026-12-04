@@ -15,14 +15,16 @@ export type DemoFrameProps = {
 
 /**
  * Janela de demo: superfície rio-800, raio "window", sombra única de janela (§2.3).
- * Largura até --container-demo (60rem), sem scroll horizontal.
+ * Largura até --container-demo (60rem), sem scroll horizontal. data-spotlight (M3, E12): halo
+ * ocre que segue o ponteiro e acende a borda perto dele (globals.css; `relative` ancora o halo).
  */
 export function DemoFrame({ title, fictionalLabel, actions, children, className }: DemoFrameProps) {
   return (
     <section
       aria-label={title}
+      data-spotlight=""
       className={cx(
-        "w-full max-w-demo overflow-hidden rounded-window border border-linha-700 bg-rio-800 shadow-window",
+        "relative w-full max-w-demo overflow-hidden rounded-window border border-linha-700 bg-rio-800 shadow-window",
         className,
       )}
     >

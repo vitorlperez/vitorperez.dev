@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { startMotion } from "@/components/motion/runtime";
 import { LANG_STORAGE_KEY } from "@/lib/i18n/config";
 import { ASK_FOCUS_EVENT, ASK_INPUT_ID, SPY_LINE } from "./contract";
 
@@ -14,9 +15,12 @@ const PIN_GRACE_MS = 1500;
  *   linha de leitura" com exceções de topo/fim/âncora pedida, o que IO não expressa sem estado extra;
  *   5 getBoundingClientRect por frame (só quando rola) e um ResizeObserver para mudanças de altura;
  * - seletor de idioma: mantém a âncora atual no href e grava localStorage.lang no clique;
- * - atalho "/": foca a caixa de pergunta (contrato em ./contract.ts).
+ * - atalho "/": foca a caixa de pergunta (contrato em ./contract.ts);
+ * - runtime de movimento M0 (components/motion/runtime.ts): reveals, spotlight, magnetismo, data-tec.
  */
 export default function ShellEffects({ ids }: { ids: readonly string[] }) {
+  useEffect(() => startMotion(), []);
+
   useEffect(() => {
     const root = document.documentElement;
     const sections = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => el !== null);

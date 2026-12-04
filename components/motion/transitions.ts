@@ -16,6 +16,16 @@ export const DURATION = {
   reveal: 0.48,
 } as const;
 
+/**
+ * Tokens do adendo de motion (E12), em exports soltos e não dentro de EASE/DURATION: o hero
+ * importa esses objetos no caminho inicial, e export solto sai do bundle de quem não usa.
+ * Espelham --ease-out-soft, --ease-spring, --duration-enter/draw no globals.css.
+ */
+export const EASE_OUT_SOFT = "cubic-bezier(0.22, 1, 0.36, 1)";
+export const EASE_SPRING = "cubic-bezier(0.34, 1.56, 0.64, 1)";
+export const DURATION_ENTER_MS = 720;
+export const DURATION_DRAW_MS = 900;
+
 /** Digitação automática da 1ª pergunta: 28ms/caractere, máx. 1.4s no total. */
 export const TYPE_MS_PER_CHAR = 28;
 export const TYPE_MAX_MS = 1400;

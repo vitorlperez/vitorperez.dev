@@ -2,15 +2,21 @@ import type { SiteDict } from "@/content/site/types";
 
 /**
  * S1 · faixa de stack (direcao-motion.md §Hero S1). Server Component, sem JS próprio: cada item é
- * um <button data-tec> e o clique delegado do runtime (components/motion/runtime.ts) rola até
- * #experiencia e despacha pa:filter, que o Ledger escuta. Itens = dict.experience.entries[].stack,
- * na mesma ordem do filtro do Ledger (mais usadas primeiro, empate pela 1ª aparição).
+ * um <a href="#experiencia" data-tec> (sem JS, a âncora leva à seção) e o clique delegado do
+ * runtime (components/motion/runtime.ts) rola até #experiencia e despacha pa:filter, que o
+ * Ledger escuta. Itens = dict.experience.entries[].stack, na mesma ordem do filtro do Ledger
+ * (mais usadas primeiro, empate pela 1ª aparição).
  *
- * Duas cópias da trilha (a 2ª aria-hidden + inert) e marquee de -50%. O movimento só existe com
- * o runtime de pé e sem RM (globals.css, bloco E12-b); sem isso a lista quebra em linhas e a
- * cópia some. Pausa no hover e fora da tela (data-offscreen); com foco dentro a trilha volta ao
- * início e a janela rola até o botão focado.
+ * Duas cópias da trilha (a 2ª aria-hidden, de <span> clicáveis e não focáveis) e marquee de
+ * -50%. O movimento só existe com o runtime de pé e sem RM (globals.css, bloco E12-b); sem
+ * isso a lista quebra em linhas e a cópia some. Pausa sem mudar de posição no hover, com foco
+ * dentro e fora da tela (data-offscreen no wrapper: a trilha tem ~6700px e nunca passaria do
+ * limiar do IO). Só com foco de teclado (:focus-visible) a trilha volta ao início e a janela
+ * rola até o item focado.
  */
+/** Âncora de fallback sem JS (com JS o runtime rola até lá e despacha pa:filter). */
+const FILTER_TARGET = "experiencia";
+
 function rankTech(entries: SiteDict["experience"]["entries"]): string[] {
   const count = new Map<string, number>();
   for (const e of entries) for (const t of new Set(e.stack)) count.set(t, (count.get(t) ?? 0) + 1);
@@ -28,24 +34,32 @@ export default function StackStrip({ experience }: { experience: SiteDict["exper
   const list = (copy: boolean) => (
     <ul
       className="stack-strip__list flex flex-wrap gap-x-10 gap-y-1"
-      {...(copy ? { "aria-hidden": true, inert: true } : {})}
+      {...(copy ? { "aria-hidden": true } : {})}
     >
       {techs.map((t) => (
         <li key={t}>
-          <button type="button" data-tec={t} className={item} tabIndex={copy ? -1 : undefined}>
-            {t}
-          </button>
+          {copy ? (
+            // Cópia: clicável (o delegado lê data-tec), mas sem foco nem leitor de tela. Não é
+            // inert: inert não recebe clique, e no fim de cada volta os itens visíveis são estes.
+            <span data-tec={t} className={item}>
+              {t}
+            </span>
+          ) : (
+            <a href={`#${FILTER_TARGET}`} data-tec={t} className={item}>
+              {t}
+            </a>
+          )}
         </li>
       ))}
     </ul>
   );
   return (
-    <div role="group" aria-labelledby="pergunte-stack" className="stack-strip col-span-full mt-16 lg:mt-20">
+    <div role="group" aria-labelledby="pergunte-stack" data-loop="" className="stack-strip col-span-full mt-16 lg:mt-20">
       <p id="pergunte-stack" className="text-sm text-papel-400">
         {experience.filter.label}
       </p>
       <div className="stack-strip__window mt-2">
-        <div className="stack-strip__track" data-loop="">
+        <div className="stack-strip__track">
           {list(false)}
           {list(true)}
         </div>

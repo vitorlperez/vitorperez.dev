@@ -1,6 +1,6 @@
 /**
  * M0 · runtime de movimento (direcao-motion.md §(b) "Base compartilhada"). Sem framer-motion, sem
- * listener de scroll: um IntersectionObserver (reveal 1× de [data-reveal] e pausa de [data-loop]
+ * listener de scroll: dois IntersectionObserver (reveal 1× de [data-reveal]; pausa de [data-loop]
  * fora da tela), um pointermove delegado (rAF) para [data-spotlight]/[data-magnetic], um clique
  * delegado em [data-tec], o relógio de [data-clock] (H4) e o fim da coreografia do hero (H2).
  * Iniciado pelo ShellEffects; devolve a função de limpeza.
@@ -35,28 +35,32 @@ export function startMotion(): () => void {
   const root = document.documentElement;
   const cleanups: Array<() => void> = [];
 
-  // Um IO só: M1 revela [data-reveal] 1× ao entrar; [data-loop] (halo H3, faixa S1, placeholder
-  // da caixa) ganha data-offscreen fora da tela para pausar. Sem data-motion (RM, failsafe) nada
-  // está escondido nem em loop: não observa.
+  // Dois IOs, sem listener de scroll. M1 revela [data-reveal] 1× ao entrar (limiar 0,15, faixa de
+  // baixo de -10%). [data-loop] (halo H3, faixa S1, caixa H5) ganha data-offscreen só quando sai
+  // da tela de todo (limiar 0, sem margem): com o limiar do reveal, a faixa no rodapé da 1ª dobra
+  // a 1440 contaria como fora e ficaria parada. Sem data-motion (RM, failsafe) nada está escondido
+  // nem em loop: não observa.
   if (root.dataset.motion === "on") {
     try {
-      const io = new IntersectionObserver(
+      const reveal = new IntersectionObserver(
         (entries) => {
           for (const e of entries) {
-            const el = e.target;
-            if (el.hasAttribute("data-loop")) {
-              el.toggleAttribute("data-offscreen", !e.isIntersecting);
-              continue;
-            }
             if (!e.isIntersecting) continue;
-            el.setAttribute("data-revealed", "");
-            io.unobserve(el);
+            e.target.setAttribute("data-revealed", "");
+            reveal.unobserve(e.target);
           }
         },
         { threshold: 0.15, rootMargin: "0px 0px -10% 0px" },
       );
-      document.querySelectorAll("[data-reveal]:not([data-revealed]), [data-loop]").forEach((el) => io.observe(el));
-      cleanups.push(() => io.disconnect());
+      const loops = new IntersectionObserver((entries) => {
+        for (const e of entries) e.target.toggleAttribute("data-offscreen", !e.isIntersecting);
+      });
+      document.querySelectorAll("[data-reveal]:not([data-revealed])").forEach((el) => reveal.observe(el));
+      document.querySelectorAll("[data-loop]").forEach((el) => loops.observe(el));
+      cleanups.push(() => {
+        reveal.disconnect();
+        loops.disconnect();
+      });
     } catch {
       // Sem IntersectionObserver: nada pode ficar esperando um reveal que não vem.
       delete root.dataset.motion;
@@ -69,15 +73,19 @@ export function startMotion(): () => void {
   // animar quando o foco sai). data-done é pegajoso; a CSS só o lê sob data-motion.
   const hero = document.querySelector<HTMLElement>("[data-hero]");
   if (hero && !hero.hasAttribute("data-done")) {
-    const done = () => {
-      hero.setAttribute("data-done", "");
+    const unlisten = () => {
       hero.removeEventListener("focusin", done);
       hero.removeEventListener("pointerdown", done);
+    };
+    const done = () => {
+      hero.setAttribute("data-done", "");
+      unlisten();
     };
     hero.addEventListener("focusin", done);
     hero.addEventListener("pointerdown", done);
     if (hero.contains(document.activeElement)) done();
-    cleanups.push(done);
+    // O cleanup só tira os listeners: em StrictMode (mount → cleanup → mount) a H2 ainda toca.
+    cleanups.push(unlisten);
   }
 
   // H4: hora local de [data-clock="<fuso>"], no idioma da página, atualizada no minuto cheio.
@@ -172,6 +180,8 @@ export function startMotion(): () => void {
     const el = (e.target as Element | null)?.closest?.<HTMLElement>("[data-tec]");
     const tec = el?.dataset.tec;
     if (!tec) return;
+    // <a href="#experiencia" data-tec> é o fallback sem JS; com JS, a rolagem é daqui.
+    e.preventDefault();
     document.getElementById(FILTER_TARGET_ID)?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
     window.dispatchEvent(new CustomEvent(FILTER_EVENT, { detail: tec }));
   };

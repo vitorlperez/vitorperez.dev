@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { LinkOut } from "@/components/ui/LinkOut";
 import type { ExperienceEntry, SectionProps } from "@/content/site/types";
 import { getUiStrings, type UiStrings } from "@/lib/i18n/ui";
@@ -14,21 +14,26 @@ import { getLedgerStrings, type LedgerStrings } from "./strings";
 
 const PUBLIC = join(process.cwd(), "public");
 
+/** Só caminhos simples de SVG dentro de /media (sem "..", aspas ou parênteses que quebrem o url()). */
+const LOGO_SRC = /^\/media\/[\w/-]+\.svg$/;
+/** Proporção padrão de um wordmark quando o SVG não declara viewBox nem width/height. */
+const DEFAULT_RATIO = 4;
+
 /**
- * Logo monocromático inline (herda currentColor). Decidido no build: se o arquivo ainda não
- * existe em public/ (E11 traz), a linha usa o nome da empresa em texto.
+ * Logo monocromático (arquivo próprio em public/, E11). Nada do SVG vai para o HTML: o arquivo é
+ * servido como imagem e pintado com currentColor via mask-image no Ledger. Do arquivo só se lê
+ * a proporção (viewBox ou width/height), no build. Sem arquivo → nome da empresa em texto.
  */
-function inlineLogo(src: string | undefined): string | null {
-  if (!src?.endsWith(".svg")) return null;
+function logoInfo(src: string | undefined): LedgerRow["logo"] {
+  if (!src || !LOGO_SRC.test(src)) return null;
   const file = join(PUBLIC, src);
-  if (!file.startsWith(PUBLIC) || !existsSync(file)) return null;
-  const svg = readFileSync(file, "utf8")
-    .replace(/<\?xml[\s\S]*?\?>/g, "")
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<script[\s\S]*?<\/script>/gi, "")
-    .replace(/\son\w+="[^"]*"/gi, "")
-    .trim();
-  return svg.startsWith("<svg") ? svg.replace("<svg", '<svg aria-hidden="true" focusable="false"') : null;
+  if (!file.startsWith(PUBLIC + sep) || !existsSync(file)) return null;
+  const head = readFileSync(file, "utf8").slice(0, 4096);
+  const vb = head.match(/viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i);
+  const w = Number(vb?.[1] ?? head.match(/\bwidth\s*=\s*["']([\d.]+)/i)?.[1]);
+  const h = Number(vb?.[2] ?? head.match(/\bheight\s*=\s*["']([\d.]+)/i)?.[1]);
+  const ratio = w > 0 && h > 0 ? w / h : DEFAULT_RATIO;
+  return { src, ratio: Math.round(ratio * 1000) / 1000 };
 }
 
 function Details({ entry, ui, s }: { entry: ExperienceEntry; ui: UiStrings; s: LedgerStrings }) {
@@ -103,7 +108,7 @@ export default async function ExperienceSection({ dict, lang }: SectionProps) {
     summary: e.summary,
     stack: e.stack,
     demo: e.demo,
-    logoSvg: inlineLogo(e.logo?.src),
+    logo: logoInfo(e.logo?.src),
     details: <Details entry={e} ui={ui} s={s} />,
   }));
 

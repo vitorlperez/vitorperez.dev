@@ -2,9 +2,11 @@
 
 import { ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import AllstacksDemo from "@/components/demos/allstacks";
 import CloudiabotDemo from "@/components/demos/cloudiabot";
 import EstocaDemo from "@/components/demos/estoca";
+import { ASK_CITE_EVENT } from "@/components/sections/hero/cite";
 import { buttonClasses } from "@/components/ui/Button";
 import { ToggleChip } from "@/components/ui/Chip";
 import { cx } from "@/components/ui/cx";
@@ -46,8 +48,11 @@ export type LedgerRow = {
   summary: string;
   stack: string[];
   demo?: LedgerDemoId;
-  /** SVG monocromático já higienizado no servidor; null → wordmark em texto. */
-  logoSvg: string | null;
+  /**
+   * Logo monocromático (arquivo próprio em public/), pintado com currentColor via mask-image;
+   * `ratio` = largura/altura lida do viewBox no build. null → wordmark em texto.
+   */
+  logo: { src: string; ratio: number } | null;
   /** Destaques, métricas e links renderizados no servidor. */
   details: ReactNode;
 };
@@ -85,6 +90,13 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
   const [status, setStatus] = useState("");
   const rowRefs = useRef(new Map<string, HTMLElement>());
   const timer = useRef<number | undefined>(undefined);
+  /** Demo que está saindo: continua montada até o recolhimento terminar (transitionend). */
+  const [closingDemo, setClosingDemo] = useState<string | null>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
+  /** Mudança vinda de âncora/citação: aplica sem transição, para a rolagem medir a altura final. */
+  const [instant, setInstant] = useState(false);
+  const moreRef = useRef<HTMLButtonElement>(null);
+  const focusMore = useRef(false);
 
   /** Depois do recolhimento de uma linha acima, a linha aberta pode ter subido para fora da tela. */
   const keepInView = useCallback((id: string) => {
@@ -169,6 +181,7 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
   useEffect(
     () => () => {
       window.clearTimeout(timer.current);
+      window.clearTimeout(closeTimer.current);
       settleCancel.current?.();
     },
     [],
@@ -178,32 +191,77 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
   // ela termine visível no topo (ver `settle`).
   useEffect(() => {
     const ids = new Set(rows.map((r) => r.id));
-    const sync = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
-      if (!id.startsWith(ROW_PREFIX)) return;
+    const rowOf = (id: string) => {
+      if (!id.startsWith(ROW_PREFIX)) return null;
       const rowId = id.slice(ROW_PREFIX.length);
-      if (!ids.has(rowId)) return;
-      setOpen(rowId);
-      setDemo((d) => (d === rowId ? d : null));
+      return ids.has(rowId) ? rowId : null;
+    };
+    let frame = 0;
+    /**
+     * Abre a linha alvo e recolhe a aberta SEM transição e de forma síncrona (flushSync): quem
+     * rola em seguida (o hero, logo após o evento de citação) já mede a página na altura final,
+     * em vez de mirar no layout antigo e passar do ponto.
+     */
+    const apply = (rowId: string, sync = true) => {
+      const update = () => {
+        setInstant(true);
+        setOpen(rowId);
+        setDemo((d) => (d === rowId ? d : null));
+        setClosingDemo(null);
+      };
+      // flushSync não pode rodar dentro do próprio efeito (1ª chamada, ao montar).
+      if (sync) flushSync(update);
+      else update();
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setInstant(false));
+    };
+    // O hero emite este evento ANTES de chamar scrollIntoView.
+    const onCite = (e: Event) => {
+      const rowId = rowOf(String((e as CustomEvent<{ id?: string }>).detail?.id ?? ""));
+      if (rowId) apply(rowId);
+    };
+    const sync = (fromEvent = true) => {
+      const rowId = rowOf(decodeURIComponent(window.location.hash.slice(1)));
+      if (!rowId) return;
+      apply(rowId, fromEvent);
       settle(rowId);
     };
-    sync();
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    const onHash = () => sync();
+    sync(false);
+    window.addEventListener(ASK_CITE_EVENT, onCite);
+    window.addEventListener("hashchange", onHash);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener(ASK_CITE_EVENT, onCite);
+      window.removeEventListener("hashchange", onHash);
+    };
   }, [rows, settle]);
 
+  /** Tira a demo de cena sem cortar o recolhimento: desmonta no transitionend (ou no fallback). */
+  const retireDemo = useCallback((id: string | null) => {
+    if (!id) return;
+    setClosingDemo(id);
+    window.clearTimeout(closeTimer.current);
+    // Fallback: transitionend pode não vir (aba em 2º plano, reduced-motion com duração ~0).
+    closeTimer.current = window.setTimeout(
+      () => setClosingDemo((c) => (c === id ? null : c)),
+      reducedMotion() ? 0 : UI_MS + 80,
+    );
+  }, []);
+
   function toggleRow(id: string) {
+    retireDemo(demo);
+    setDemo(null);
     if (open === id) {
       setOpen(null);
-      setDemo(null);
       return;
     }
     setOpen(id);
-    setDemo(null);
     keepInView(id);
   }
 
   function toggleDemo(id: string) {
+    retireDemo(demo);
     if (demo === id) {
       setDemo(null);
       return;
@@ -213,8 +271,16 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
     setDemo(id);
   }
 
+  // Chip ativo fora dos 12 visíveis some ao ser desmarcado: o foco vai para "Mais tecnologias".
+  useEffect(() => {
+    if (!focusMore.current) return;
+    focusMore.current = false;
+    moreRef.current?.focus();
+  }, [tech]);
+
   function pickTech(t: string | null) {
     const next = t === tech ? null : t;
+    if (next === null && t !== null && !allTech && techs.indexOf(t) >= VISIBLE_TECH) focusMore.current = true;
     setTech(next);
     if (!next) {
       setStatus(s.cleared(rows.length));
@@ -251,6 +317,7 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
           {hiddenCount > 0 ? (
             <li>
               <button
+                ref={moreRef}
                 type="button"
                 aria-expanded={allTech}
                 aria-controls="experiencia-tecnologias"
@@ -306,12 +373,22 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                       className="group -mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center justify-between gap-4 rounded-control px-2 py-1 text-left transition-colors duration-(--duration-micro) hover:bg-rio-900"
                     >
                       <span className="flex min-w-0 flex-col">
-                        {r.logoSvg ? (
+                        {r.logo ? (
                           <>
                             <span
                               aria-hidden="true"
-                              className={cx("inline-flex h-6 transition-colors duration-(--duration-micro) [&>svg]:h-full [&>svg]:w-auto", tone(dim, "text-papel-50"))}
-                              dangerouslySetInnerHTML={{ __html: r.logoSvg }}
+                              className={cx("block h-6 max-w-full bg-current transition-colors duration-(--duration-micro)", tone(dim, "text-papel-50"))}
+                              style={{
+                                aspectRatio: r.logo.ratio,
+                                maskImage: `url("${r.logo.src}")`,
+                                WebkitMaskImage: `url("${r.logo.src}")`,
+                                maskRepeat: "no-repeat",
+                                WebkitMaskRepeat: "no-repeat",
+                                maskSize: "contain",
+                                WebkitMaskSize: "contain",
+                                maskPosition: "left center",
+                                WebkitMaskPosition: "left center",
+                              }}
                             />
                             <span className="sr-only">{r.company}</span>
                           </>
@@ -371,7 +448,8 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                 id={panelId}
                 inert={!isOpen}
                 className={cx(
-                  "grid transition-[grid-template-rows,opacity] duration-(--duration-ui) ease-out-expo md:col-span-2",
+                  "grid md:col-span-2",
+                  instant ? "transition-none" : "transition-[grid-template-rows,opacity] duration-(--duration-ui) ease-out-expo",
                   isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
                 )}
               >
@@ -381,12 +459,26 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                     <div className="min-w-0 md:col-start-2">{r.details}</div>
                   </div>
                   {Demo ? (
-                    <div id={demoId} className="min-w-0">
-                      {demoOpen ? (
-                        <div className="pt-8">
-                          <Demo lang={lang} />
-                        </div>
-                      ) : null}
+                    <div
+                      id={demoId}
+                      inert={!demoOpen}
+                      onTransitionEnd={(e) => {
+                        if (e.target !== e.currentTarget || e.propertyName !== "grid-template-rows" || demoOpen) return;
+                        setClosingDemo((c) => (c === r.id ? null : c));
+                      }}
+                      className={cx(
+                        "grid min-w-0",
+                        instant ? "transition-none" : "transition-[grid-template-rows] duration-(--duration-ui) ease-out-expo",
+                        demoOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+                      )}
+                    >
+                      <div className="-mx-2 min-h-0 overflow-hidden px-2 pb-2">
+                        {demoOpen || closingDemo === r.id ? (
+                          <div className="pt-8">
+                            <Demo lang={lang} />
+                          </div>
+                        ) : null}
+                      </div>
                     </div>
                   ) : null}
                 </div>

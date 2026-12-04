@@ -3,6 +3,15 @@ import { cx } from "@/components/ui/cx";
 import type { ChartModel } from "./engine";
 
 /**
+ * Rampa de `brand` (direcao-v2.md §1.3): o tom da empresa misturado ao fundo da janela (rio-800).
+ * O destaque (`top`) vai a 100%; os outros pontos de 65% a 85% conforme o valor, todos ≥ 3:1 sobre
+ * rio-800 (65% = 3,17:1 medido; v6-estado.md). Resolve no elemento: dentro de [data-brand].
+ */
+const RAMP_MIN = 65;
+const RAMP_SPAN = 20;
+const rampColor = (pct: number) => `color-mix(in srgb, var(--brand, var(--color-barro-400)) ${pct}%, var(--color-rio-800))`;
+
+/**
  * Gráfico feito à mão (sem lib): barras em HTML e linha em SVG, sobre a mesma grade.
  * O texto (marcas do eixo, rótulos, valores) é HTML, então fica com 12px legíveis em 390px em
  * vez de encolher junto com um viewBox. A parte desenhada é decorativa (aria-hidden); quem usa
@@ -14,6 +23,8 @@ export function Chart({ chart, shown }: { chart: ChartModel; shown: boolean }) {
   const n = chart.points.length;
   const pct = (v: number) => (v / chart.scale.top) * 100;
   const x = (i: number) => ((i + 0.5) / n) * 100;
+  const max = Math.max(...chart.points.map((p) => p.value), 1);
+  const ramp = (v: number) => rampColor(Math.round(RAMP_MIN + (RAMP_SPAN * v) / max));
 
   return (
     <figure aria-labelledby={titleId} className="flex h-full min-w-0 flex-col">
@@ -59,11 +70,11 @@ export function Chart({ chart, shown }: { chart: ChartModel; shown: boolean }) {
                       className="relative flex-1"
                     >
                       <span
-                        style={{ height: `${h}%` }}
+                        style={{ height: `${h}%`, backgroundColor: top ? undefined : ramp(p.value) }}
                         className={cx(
                           "absolute bottom-0 left-1/2 w-[min(3rem,56%)] -translate-x-1/2 rounded-t-[3px]",
                           "origin-bottom transition-[scale] duration-(--duration-reveal) ease-out-expo delay-(--d) motion-reduce:delay-0",
-                          top ? "bg-barro-400" : "bg-controle-500",
+                          top && "bg-brand",
                           shown ? "scale-y-100" : "scale-y-0",
                         )}
                       />
@@ -96,7 +107,7 @@ export function Chart({ chart, shown }: { chart: ChartModel; shown: boolean }) {
                     vectorEffect="non-scaling-stroke"
                     strokeWidth={2}
                     strokeLinejoin="round"
-                    className="stroke-papel-300"
+                    style={{ stroke: rampColor(RAMP_MIN + RAMP_SPAN / 2) }}
                   />
                 </svg>
                 {chart.points.map((p, i) => {
@@ -104,9 +115,10 @@ export function Chart({ chart, shown }: { chart: ChartModel; shown: boolean }) {
                   return (
                     <span key={p.label} style={{ left: `${x(i)}%`, bottom: `${pct(p.value)}%` }} className="absolute">
                       <span
+                        style={top ? undefined : { backgroundColor: ramp(p.value) }}
                         className={cx(
                           "absolute top-0 left-0 -translate-1/2 rounded-full",
-                          top ? "size-3 bg-barro-400" : "size-2 bg-papel-300",
+                          top ? "size-3 bg-brand" : "size-2",
                         )}
                       />
                       <span

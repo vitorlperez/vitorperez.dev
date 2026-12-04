@@ -69,15 +69,15 @@ export function CloudiabotView({
   const current = NODES.indexOf(node);
 
   return (
-    <DemoFrame title={ui.title} fictionalLabel={fictionalLabel} actions={<ResetButton label={resetLabel} onReset={onReset} />}>
+    <DemoFrame brand="cloudia" title={ui.title} fictionalLabel={fictionalLabel} actions={<ResetButton label={resetLabel} onReset={onReset} />}>
       <div className="@container/demo">
         <div className="grid gap-6 @2xl/demo:grid-cols-[minmax(0,1fr)_20rem]">
-          {/* Mensageiro genérico (cores do tema, sem marca) */}
+          {/* Mensageiro genérico (sem logo de app); bolha do bot em brand-wash (direcao-v2 §1.3) */}
           <div className="@container/chat flex min-w-0 flex-col overflow-hidden rounded-window border border-linha-700 bg-rio-950">
             <div className="flex h-14 shrink-0 items-center gap-3 border-b border-linha-700 px-3">
               <span
                 aria-hidden="true"
-                className="grid size-8 shrink-0 place-items-center rounded-full bg-marca-900 text-sm font-medium text-barro-300"
+                className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-wash text-sm font-medium text-brand"
               >
                 {ui.clinicMark}
               </span>
@@ -100,7 +100,7 @@ export function CloudiabotView({
                   <Bubble key={m.id} m={m} label={ui.bookedCard} />
                 ))}
                 {typing ? (
-                  <li aria-hidden="true" className={cx(bubble, "self-start rounded-bl-control border-linha-700 bg-rio-800")}>
+                  <li aria-hidden="true" className={cx(bubble, "self-start rounded-bl-control border-brand-line bg-brand-wash")}>
                     {reduce ? (
                       <span className="text-papel-400">{ui.typingStatic}</span>
                     ) : (
@@ -109,7 +109,7 @@ export function CloudiabotView({
                           <span
                             key={i}
                             style={{ animationDuration: "1.2s", animationDelay: `${i * 0.2}s` } as CSSProperties}
-                            className="size-1.5 animate-pulse rounded-full bg-papel-300"
+                            className="size-1.5 animate-pulse rounded-full bg-brand"
                           />
                         ))}
                       </span>
@@ -170,7 +170,7 @@ export function CloudiabotView({
                       className={cx(
                         "flex h-10 min-w-0 items-center gap-3 rounded-control border px-3 text-sm",
                         "transition-colors duration-(--duration-ui) ease-standard",
-                        state === "now" && "border-barro-400 bg-marca-900 text-papel-50",
+                        state === "now" && "border-brand bg-brand-wash text-papel-50",
                         state === "past" && "border-linha-700 text-papel-300",
                         state === "next" && "border-linha-700 text-papel-400",
                       )}
@@ -180,14 +180,15 @@ export function CloudiabotView({
                         aria-hidden="true"
                         className={cx(
                           "size-2.5 shrink-0 rounded-full border transition-colors duration-(--duration-ui) ease-standard",
-                          state === "now" && "border-barro-400 bg-barro-400",
+                          state === "now" && "border-brand bg-brand",
                           state === "past" && "border-varzea-300 bg-varzea-300",
                           state === "next" && "border-controle-500",
                         )}
                       />
                       <span className="min-w-0 flex-1 truncate">{ui.nodes[i]}</span>
                       {/* Id do nó: é o valor de "node" no JSON abaixo. */}
-                      <span className="shrink-0 font-mono text-xs text-papel-400">{key}</span>
+                      {/* Atual: papel-300 (papel-400 sobre brand-wash dá 4,37:1, abaixo de AA). */}
+                      <span className={cx("shrink-0 font-mono text-xs", state === "now" ? "text-papel-300" : "text-papel-400")}>{key}</span>
                     </li>
                   );
                 })}
@@ -231,13 +232,13 @@ export function CloudiabotView({
 function Bubble({ m, label }: { m: Msg; label: string }) {
   if (m.from === "user") {
     return (
-      <li className={cx(bubble, "origin-bottom-right self-end rounded-br-control border-marca-900 bg-marca-900", m.pop ? pop : enter)}>
+      <li className={cx(bubble, "origin-bottom-right self-end rounded-br-control border-controle-500 bg-rio-800", m.pop ? pop : enter)}>
         {m.text}
       </li>
     );
   }
   return (
-    <li className={cx(bubble, "origin-bottom-left self-start rounded-bl-control border-linha-700 bg-rio-800", enter)}>
+    <li className={cx(bubble, "origin-bottom-left self-start rounded-bl-control border-brand-line bg-brand-wash", enter)}>
       {m.card ? (
         <div className="flex flex-col gap-2">
           <p className="flex items-center gap-2">

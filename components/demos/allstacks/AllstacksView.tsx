@@ -2,7 +2,6 @@ import { ChevronDown } from "lucide-react";
 import { useId, type FormEvent, type Ref } from "react";
 import { DemoFrame } from "@/components/demo-kit/DemoFrame";
 import { ResetButton } from "@/components/demo-kit/ResetButton";
-import { buttonClasses } from "@/components/ui/Button";
 import { cx } from "@/components/ui/cx";
 import type { AllstacksUi } from "@/content/demos/allstacks/types";
 import { Chart } from "./Chart";
@@ -51,6 +50,15 @@ export type ViewProps = {
 
 const noop = () => {};
 
+/**
+ * Ação principal da demo (direcao-v2.md §1.3): fundo `brand` (tom de tela da empresa) com texto
+ * rio-950, mesma geometria do Button. Hover clareia 18% para papel-50. O foco segue o anel ocre global.
+ */
+const brandAction =
+  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control px-4 text-base font-medium " +
+  "bg-brand text-rio-950 transition-colors duration-(--duration-micro) ease-standard " +
+  "hover:bg-[color-mix(in_srgb,var(--brand,var(--color-barro-400))_82%,var(--color-papel-50))]";
+
 const chip =
   "inline-flex min-h-11 cursor-pointer items-center rounded-control border px-3 py-2 text-left text-sm " +
   "transition-colors duration-(--duration-micro) ease-standard";
@@ -90,7 +98,7 @@ export function AllstacksView({
   ];
 
   return (
-    <DemoFrame title={ui.title} fictionalLabel={fictionalLabel} actions={<ResetButton label={resetLabel} onReset={onReset} />}>
+    <DemoFrame brand="allstacks" title={ui.title} fictionalLabel={fictionalLabel} actions={<ResetButton label={resetLabel} onReset={onReset} />}>
       <div className="flex flex-col gap-5">
         {/* Pergunta + sugestões */}
         <div>
@@ -116,7 +124,7 @@ export function AllstacksView({
                   error ? "border-alerta-300" : "border-controle-500",
                 )}
               />
-              <button type="submit" className={buttonClasses("secondary", "md", "shrink-0")}>
+              <button type="submit" className={cx(brandAction, "shrink-0")}>
                 {ui.ask}
               </button>
             </div>
@@ -137,7 +145,7 @@ export function AllstacksView({
                 className={cx(
                   chip,
                   asked === s
-                    ? "border-papel-300 bg-rio-900 text-papel-50"
+                    ? "border-brand bg-brand-wash text-papel-50"
                     : "border-controle-500 text-papel-300 hover:border-papel-300 hover:text-papel-50",
                 )}
               >

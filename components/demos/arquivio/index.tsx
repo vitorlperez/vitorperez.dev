@@ -1,25 +1,27 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import type { ReactNode } from "react";
 import { DemoLoading, LazyDemo } from "@/components/demo-kit/LazyDemo";
 import type { DemoProps } from "@/content/site/types";
 
-// STUB da esteira E1. A posse passa para a esteira dona da demo Arquivio.
-// Troque o import abaixo pelo app real desta pasta (ex.: "./ArquivioApp"); mantenha ssr:false e loading.
-// Se o app usar Framer, ele embrulha o próprio conteúdo em <MotionProvider> (ver components/motion/index.ts).
-const ArquivioApp = dynamic(() => import("@/components/demo-kit/PlaceholderDemo"), {
-  ssr: false,
-  loading: () => <DemoLoading />,
-});
+// Um chunk por idioma (app compartilhado + dados do idioma). ssr:false: nada disso vai no First Load.
+const ArquivioPt = dynamic(() => import("./ArquivioPt"), { ssr: false, loading: () => <DemoLoading /> });
+const ArquivioEn = dynamic(() => import("./ArquivioEn"), { ssr: false, loading: () => <DemoLoading /> });
 
-export default function ArquivioDemo({ lang }: DemoProps) {
+export type ArquivioDemoProps = DemoProps & {
+  /** Título da janela (dict.arquivio.demoTitle). */
+  title?: string;
+  /** Fallback estático renderizado no servidor (ArquivioFallback); é também o HTML sem JS. */
+  fallback?: ReactNode;
+};
+
+/** Demo do Arquivio (§6.1): monta ao chegar perto da viewport (rootMargin 200px). */
+export default function ArquivioDemo({ lang, title = "Arquivio", fallback = null }: ArquivioDemoProps) {
+  const App = lang === "pt" ? ArquivioPt : ArquivioEn;
   return (
-    <LazyDemo
-      lang={lang}
-      trigger="viewport"
-      fallback={<p className="text-sm text-papel-400">TODO: fallback estático Arquivio</p>}
-    >
-      <ArquivioApp lang={lang} name="Arquivio" />
+    <LazyDemo lang={lang} trigger="viewport" rootMargin="200px" fallback={fallback}>
+      <App title={title} />
     </LazyDemo>
   );
 }

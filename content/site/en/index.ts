@@ -37,7 +37,7 @@ const dict: SiteDict = {
   hero: {
     name: "Vitor Perez",
     role: "Back-end software engineer",
-    tagline: "Python, Django, FastAPI and LLMs for 5+ years.",
+    tagline: "5+ years in Python back ends (Django, FastAPI), now building with LLMs.",
     current: "Now on the AI team at Allstacks, working remotely from Manaus, Brazil.",
     avatarAlt: "Portrait of Vitor Perez",
     companies: [
@@ -84,7 +84,7 @@ const dict: SiteDict = {
       id: "hoje",
       question: "What does he do today?",
       keywords: [
-        "today", "now", "current", "currently", "present", "job", "work", "works", "company",
+        "today", "currently", "present", "job", "works", "company",
         "role", "allstacks", "hoje", "agora", "atual", "trabalha",
       ],
       answer:
@@ -128,7 +128,7 @@ const dict: SiteDict = {
       id: "llm",
       question: "Has he worked with LLMs?",
       keywords: [
-        "llm", "llms", "ai", "artificial intelligence", "generative", "genai", "langchain",
+        "llm", "llms", "artificial intelligence", "generative", "genai", "langchain",
         "rag", "openai", "gpt", "chatbot", "model", "ia",
       ],
       answer:
@@ -142,7 +142,7 @@ const dict: SiteDict = {
       id: "stack",
       question: "What is his main stack?",
       keywords: [
-        "stack", "technology", "technologies", "tech", "language", "languages", "python",
+        "stack", "technology", "technologies", "tech", "languages", "python",
         "django", "fastapi", "flask", "postgres", "postgresql", "redis", "skills", "tools",
       ],
       answer:
@@ -164,11 +164,11 @@ const dict: SiteDict = {
       id: "aws",
       question: "Does he know AWS and CI/CD?",
       keywords: [
-        "aws", "cloud", "ci/cd", "cicd", "ci", "cd", "docker", "ecs", "rds", "lambda",
+        "aws", "cloud", "ci/cd", "cicd", "docker", "ecs", "rds", "lambda",
         "deploy", "devops", "github actions", "circleci", "datadog", "infrastructure",
       ],
       answer:
-        "Yes. He has used AWS (ECS, RDS, Lambda, CloudWatch), Docker and CI/CD pipelines with GitHub Actions and CircleCI. At Cloudiabot he ran services on ECS and automations on Lambda, and at Estoca he monitored with Datadog.",
+        "Yes. He has used AWS (ECS, RDS, Lambda, CloudWatch), Docker and CI/CD pipelines with GitHub Actions and CircleCI. At Cloudiabot he worked with services on ECS and automations on Lambda, and at Estoca he used Datadog.",
       citations: [
         { label: "Cloudiabot", href: "#experiencia-cloudiabot" },
         { label: "Estoca", href: "#experiencia-estoca" },
@@ -178,8 +178,8 @@ const dict: SiteDict = {
       id: "remoto-ingles",
       question: "Does he work remotely, and in English?",
       keywords: [
-        "remote", "remotely", "english", "language", "languages", "where", "location",
-        "timezone", "time zone", "international", "us", "manaus", "brazil", "remoto", "ingles",
+        "remote", "remotely", "english", "languages", "location",
+        "timezone", "time zone", "international", "manaus", "brazil", "remoto", "ingles",
       ],
       answer:
         "Both. He lives in Manaus, Brazil, and works remotely for Allstacks, a US company, on an international project. His English is fluent and professional.",
@@ -193,14 +193,14 @@ const dict: SiteDict = {
         "prefetch", "10x", "80%", "load", "database", "n+1", "desempenho",
       ],
       answer:
-        "Yes, in Django. In his own posts he describes a 10x speedup on a view by swapping .all() for prefetching, and an 80% drop in database load on a report query by using values_list().",
-      citations: [{ label: "Experience", href: "#experiencia" }],
+        "Yes, in Django. Vitor's own account, from his LinkedIn posts: a 10x speedup on a view by swapping .all() for prefetching, and 80% less database load on a report query using values_list().",
+      citations: [{ label: "Contact", href: "#contato" }],
     },
     {
       id: "whatsapp",
       question: "Has he integrated with WhatsApp?",
       keywords: [
-        "whatsapp", "meta", "chatbot", "bot", "messaging", "messages", "booking", "appointment",
+        "whatsapp", "chatbot", "messaging", "messages", "booking", "appointment",
         "appointments", "healthcare", "clinic", "flow", "webhook", "cloudia", "cloudiabot",
       ],
       answer:
@@ -224,10 +224,10 @@ const dict: SiteDict = {
       question: "Does he also do front end?",
       keywords: [
         "front", "frontend", "front-end", "react", "vue", "next", "nextjs", "typescript",
-        "tailwind", "ui", "full stack", "fullstack", "full-stack",
+        "tailwind", "full stack", "fullstack", "full-stack",
       ],
       answer:
-        "Yes, with the back end as his focus. He built the React front end of Estoca's new customer portal, picked up Vue.js tasks at Allstacks, and wrote Arquivio's React 19 and Next.js interface.",
+        "Yes, with the back end as his focus. He worked on Estoca's new customer portal (FastAPI APIs and a React front end), picked up Vue.js tasks at Allstacks, and wrote Arquivio's React 19 and Next.js interface.",
       citations: [
         { label: "Estoca", href: "#experiencia-estoca" },
         { label: "Arquivio", href: "#arquivio" },
@@ -251,7 +251,7 @@ const dict: SiteDict = {
     demoTitle: "Arquivio demo with fictional documents",
     architecture: {
       title: "How Arquivio works",
-      alt: "Diagram: connectors for Drive, OneDrive, Notion and ClickUp feed Celery queues backed by Redis, which index into PostgreSQL; search and the AI layer answer through the Next.js app.",
+      alt: "Diagram: connectors for Drive, OneDrive, Notion and ClickUp feed Celery queues backed by Redis, which index into PostgreSQL; the FastAPI API serves the Next.js interface.",
     },
   },
   experience: {
@@ -268,7 +268,7 @@ const dict: SiteDict = {
         period: "Jun 2025 – present",
         location: "International project (US) · remote",
         summary:
-          "Engineering intelligence: Allstacks turns software-delivery data into metrics and insights. On the AI team, Vitor lets teams ask questions about their own numbers in plain language.",
+          "Engineering intelligence: Allstacks turns software-delivery data into metrics and insights. On the AI team, Vitor works on letting teams query their own numbers in plain language.",
         highlights: [
           "Natural-language querying of project and team metrics, built with Django and LangChain.",
           "New AI features using LLMs and generative AI.",
@@ -340,7 +340,7 @@ const dict: SiteDict = {
         period: "Sep 2021 – Jan 2023",
         location: "São Paulo, Brazil",
         summary:
-          "A chatbot platform, now called Cloudia. Vitor owned core services: REST APIs and integrations with WhatsApp, Meta and healthcare platforms.",
+          "A chatbot platform. Vitor worked on core services: REST APIs and integrations with WhatsApp, Meta and healthcare platforms.",
         highlights: [
           "APIs for the chatbot flow builder.",
           "Integrations with the official WhatsApp API, Meta and healthcare platforms for automated appointment booking.",
@@ -351,16 +351,16 @@ const dict: SiteDict = {
         metrics: [
           {
             value: "1,000+",
-            label: "clinics on the platform (self-reported by Cloudia, company website, Dec 2026)",
+            label: "clinics on the platform (self-reported by the company, company website, Dec 2026)",
             sourceUrl: "https://cloudia.com.br",
           },
           {
             value: "2016",
-            label: "Year the company was founded (per Cloudia's LinkedIn page, Dec 2026)",
+            label: "Year the company was founded (per the company's LinkedIn page, Dec 2026)",
             sourceUrl: "https://br.linkedin.com/company/cloudiabot",
           },
         ],
-        logo: { src: "/media/logos/cloudiabot.svg", alt: "Cloudia logo" },
+        logo: { src: "/media/logos/cloudiabot.svg", alt: "Cloudiabot logo" },
       },
       {
         id: "wasion",
@@ -369,7 +369,7 @@ const dict: SiteDict = {
         period: "Jan 2021 – Aug 2021",
         location: "Manaus, Brazil",
         summary:
-          "His first job, at a smart energy-meter factory. Internal web apps to control and track products on the production line.",
+          "A full-stack internship at a smart energy-meter factory. Internal web apps for product control and tracking.",
         highlights: [
           "Internal product-tracking web apps in Flask, JavaScript, jQuery and Bootstrap.",
           "Data stored in MySQL and MariaDB.",
@@ -420,7 +420,7 @@ const dict: SiteDict = {
       {
         id: "discord-clone",
         name: "Discord-clone",
-        description: "A Discord interface clone, built to practice React and TypeScript.",
+        description: "A Discord clone in React and TypeScript.",
         stack: ["React", "TypeScript"],
         year: "2021",
         links: [{ label: "Code", href: REPO("Discord-clone") }],
@@ -436,7 +436,7 @@ const dict: SiteDict = {
       {
         id: "flask-tkinter-mysql",
         name: "Flask-Mysql and Tkinter-Mysql",
-        description: "A MySQL registry in two flavors: a Flask web version and a Tkinter desktop one.",
+        description: "Two MySQL projects: one with Flask and one with a Tkinter desktop interface.",
         stack: ["Python", "Flask", "Tkinter", "MySQL"],
         year: "2021",
         links: [
@@ -500,8 +500,8 @@ Python, Django, FastAPI and LLMs. 5+ years of experience. Fluent professional En
 
 ## Experience
 - Estoca · Software engineer · Feb 2023 – Jun 2025 · São Paulo (remote)
-  Logistics platform for Latin America. Customer portal on microservices (FastAPI + React). Subdomain-based multi-tenancy in Django with dynamic routing to separate databases, for a high-scale customer. Three-developer task force that cut critical incidents within two months.
-- Cloudiabot (now Cloudia) · Software engineer (back end) · Sep 2021 – Jan 2023 · São Paulo
+  Logistics platform for Latin America. Customer portal on microservices (FastAPI + React). Subdomain-based multi-tenancy in Django with dynamic routing to separate databases, for a high-scale customer. Three-developer task force to stabilize critical problems; after two months, critical incidents dropped significantly.
+- Cloudiabot · Software engineer (back end) · Sep 2021 – Jan 2023 · São Paulo
   Chatbot platform: REST APIs, WhatsApp, Meta and healthcare integrations (automated appointment booking), AWS Lambda, ECS and RDS.
 - Wasion International · Full-stack intern · Jan 2021 – Aug 2021 · Manaus
   Internal product-tracking web apps at a smart-meter factory (Flask, JS, MySQL).

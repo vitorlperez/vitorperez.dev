@@ -335,8 +335,12 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
     applyTech(next);
   }
 
-  /** Tecnologia vinda da faixa cujas linhas ainda precisam ser levadas à tela (só em tela estreita). */
-  const showRowsOf = useRef<string | null>(null);
+  /**
+   * Pedido de rolagem até as linhas, feito só pelo pa:filter (tela estreita). Um objeto novo a cada
+   * evento tratado: re-renderiza mesmo quando o filtro já era aquele, e o efeito abaixo depende só
+   * dele, então um chip da própria seção nunca herda um pedido velho. Fora da tela estreita, null.
+   */
+  const [rowsRequest, setRowsRequest] = useState<{ tech: string } | null>(null);
 
   // X5 · faixa de stack do hero (S1): o runtime despacha pa:filter com o nome exato da tecnologia
   // e já rola até #experiencia. Aplica (não alterna) e anuncia; nome fora da lista é ignorado. Um
@@ -345,7 +349,7 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
     const onFilter = (e: Event) => {
       const t = (e as CustomEvent<unknown>).detail;
       if (typeof t !== "string" || !techs.includes(t)) return;
-      showRowsOf.current = window.matchMedia(NARROW).matches ? t : null;
+      setRowsRequest(window.matchMedia(NARROW).matches ? { tech: t } : null);
       applyTech(t);
     };
     window.addEventListener(FILTER_EVENT, onFilter);
@@ -355,19 +359,18 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
   // Em tela estreita, os chips enchem a 1ª tela da seção e as linhas filtradas ficariam abaixo da
   // dobra: depois do render (status já visível), troca a rolagem do runtime por uma até o status,
   // que fica logo acima da lista; se a 1ª linha que usa a tecnologia ainda ficar fora da tela, vai
-  // direto até ela. Com RM, sem smooth.
+  // direto até ela. Com RM, sem smooth. Roda 1× por pedido (deps: só o pedido).
   useEffect(() => {
-    const t = showRowsOf.current;
-    if (!t || t !== tech) return;
-    showRowsOf.current = null;
-    const first = rows.find((r) => r.stack.includes(t));
+    if (!rowsRequest) return;
+    const first = rows.find((r) => r.stack.includes(rowsRequest.tech));
     const row = first ? rowRefs.current.get(first.id) : undefined;
     const status = document.getElementById("experiencia-status");
     if (!row || !status) return;
     const gap = row.getBoundingClientRect().top - status.getBoundingClientRect().top;
     const target = gap < window.innerHeight * 0.6 ? status : row;
     target.scrollIntoView({ block: "start", behavior: reducedMotion() ? "instant" : "smooth" });
-  }, [tech, rows]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- rows é estável (props do servidor); reexecutar por ele rolaria sem pedido
+  }, [rowsRequest]);
 
   // O chip ativo nunca fica escondido atrás de "Mais tecnologias".
   const hiddenCount = Math.max(0, techs.length - VISIBLE_TECH);

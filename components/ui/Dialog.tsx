@@ -37,6 +37,10 @@ export type DialogProps = {
 /**
  * Modal de documento à parte (direcao-v2.md §3.3): <dialog> nativo + showModal().
  * - Abre por Invoker Commands (antes de hidratar, onde houver suporte) ou pelo onClick (fallback).
+ *   Baseline: sem JS, só abre onde há Invoker Commands; sem eles o conteúdo fica no HTML (busca,
+ *   indexação), mas o gatilho espera a hidratação. O site já depende de JS, então é aceitável.
+ * - Foco no título: logo depois do showModal() (fallback) ou no evento toggle (command).
+ * - #id: abre no hashchange/carga; Voltar fecha; fechar sai do hash sem entrada repetida.
  * - Foco inicial no título (tabindex -1); ao fechar, volta para quem abriu (botão ou link citado).
  * - Fecha com Esc (nativo), com o X (<form method="dialog">, funciona sem JS) e com clique no fundo
  *   (closedby="any"; fallback por coordenada onde não houver suporte).
@@ -60,12 +64,19 @@ export function Dialog({
   const titleId = `${id}-titulo`;
   const Heading = headingLevel === 3 ? "h3" : "h2";
 
-  const open = (opener: Element | null) => {
+  // Como a página foi aberta: "push" = hashchange na sessão (fechar volta no histórico),
+  // "load" = carga com #id (fechar só limpa o hash), null = pelo gatilho.
+  const viaHashRef = useRef<"push" | "load" | null>(null);
+
+  const open = (opener: Element | null, viaCommand = false) => {
     const d = dialogRef.current;
     if (!d) return;
     openerRef.current = opener instanceof HTMLElement && opener !== document.body ? opener : triggerRef.current;
-    // Com Invoker Commands o navegador abre depois do click; showModal() num modal aberto é no-op.
+    // Com Invoker Commands quem abre é o command="show-modal" do gatilho, depois do click; chamar
+    // showModal() aqui também faria o navegador avisar "already open" no console.
+    if (viaCommand && "command" in HTMLButtonElement.prototype) return;
     if (!d.open) d.showModal();
+    titleRef.current?.focus();
   };
 
   useEffect(() => {
@@ -77,7 +88,12 @@ export function Dialog({
     const onClose = () => {
       (openerRef.current ?? triggerRef.current)?.focus();
       openerRef.current = null;
-      if (openOnHash && location.hash === `#${id}`) history.replaceState(history.state, "", location.pathname + location.search);
+      const via = viaHashRef.current;
+      viaHashRef.current = null;
+      // Ainda com #id na URL (fechou por Esc/X/fundo): sai do hash sem deixar entrada repetida.
+      if (location.hash !== `#${id}`) return;
+      if (via === "push") history.back();
+      else history.replaceState(history.state, "", location.pathname + location.search);
     };
     // Fallback de closedby="any": o <dialog> não tem padding e o painel o preenche, então um clique
     // cujo alvo é o próprio <dialog> veio do fundo (::backdrop).
@@ -89,8 +105,15 @@ export function Dialog({
     const onDocClick = (e: MouseEvent) => {
       cited = (e.target as Element | null)?.closest?.(`a[href$="#${id}"]`) ?? null;
     };
-    const onHash = () => {
-      if (openOnHash && location.hash === `#${id}`) open(cited ?? document.activeElement);
+    const onHash = (e?: Event) => {
+      if (!openOnHash) return;
+      if (location.hash === `#${id}`) {
+        if (!d.open) viaHashRef.current = e ? "push" : "load";
+        open(cited ?? document.activeElement);
+      } else if (d.open && viaHashRef.current) {
+        // Voltar (Back) tirou o #id: fecha o modal que o hash abriu.
+        d.close();
+      }
       cited = null;
     };
     d.addEventListener("toggle", onToggle);
@@ -118,7 +141,7 @@ export function Dialog({
         aria-controls={id}
         commandfor={id}
         command="show-modal"
-        onClick={(e) => open(e.currentTarget)}
+        onClick={(e) => open(e.currentTarget, true)}
         className={triggerClassName ?? buttonClasses("secondary", "sm")}
       >
         {triggerLabel}

@@ -3,6 +3,9 @@
  * DemoFrame: o id vira `data-brand` (globals.css resolve --brand/-wash/-line) e o logo sai daqui,
  * não de `content/` (os campos `logo` de content/site/* deixam de ser lidos; a V3 os remove).
  *
+ * Cores: só no CSS (globals.css: --color-<id>, -wash, -line, -marca; na UI, bg-brand/text-brand
+ * dentro de [data-brand]). Este mapa não repete hex, para não haver duas fontes.
+ *
  * Os arquivos ficam em public/media/logos/ e são gerados pela esteira V2 (scripts/media/logos.mjs).
  * `w`/`h` são as dimensões do arquivo exportado (2× a altura de exibição, sem upscale): vão no
  * HTML como proporção, para reservar o espaço (CLS 0). Quem exibe escala pela altura.
@@ -33,10 +36,6 @@ export type Brand = {
   id: CompanyBrandId;
   /** Nome como está no site (alt/sr-only), ex.: "Cloudiabot" e não a marca atual "Cloudia". */
   name: string;
-  /** Tom de tela (AA sobre rio-950/900/800). Também existe como `--color-<id>`. */
-  tone: string;
-  /** Cor oficial da marca: só logo e cortina do hero, nunca texto. `--color-<id>-marca`. */
-  official: string;
   logo: BrandAsset;
   /** Marca compacta (16–20px). Ausente → usar o logo inteiro na altura pequena (Estoca). */
   mark?: BrandAsset;
@@ -46,8 +45,6 @@ export const BRANDS: Record<CompanyBrandId, Brand> = {
   allstacks: {
     id: "allstacks",
     name: "Allstacks",
-    tone: "#A983FF",
-    official: "#8433FF",
     // Fonte 500×115 → h 48.
     logo: { src: "/media/logos/allstacks.webp", w: 209, h: 48, mode: "image" },
     // Símbolo (triângulo) → 49×48.
@@ -56,16 +53,12 @@ export const BRANDS: Record<CompanyBrandId, Brand> = {
   estoca: {
     id: "estoca",
     name: "Estoca",
-    tone: "#4DB8F5",
-    official: "#0066FF",
     // Fonte 1920×601 com margem; aparada = 1742×339 → h 48.
     logo: { src: "/media/logos/estoca.webp", w: 247, h: 48, mode: "mask" },
   },
   cloudia: {
     id: "cloudia",
     name: "Cloudiabot",
-    tone: "#7B93FF",
-    official: "#256EFF",
     // Fonte 226×52 → h 48; pixels #181818 viram papel-50, o "ia" mantém o degradê.
     logo: { src: "/media/logos/cloudia.webp", w: 209, h: 48, mode: "image" },
     // Símbolo até a 1ª coluna transparente (V2, v2-estado.md) → 66×48.
@@ -74,8 +67,6 @@ export const BRANDS: Record<CompanyBrandId, Brand> = {
   wasion: {
     id: "wasion",
     name: "Wasion",
-    tone: "#8FA9C9",
-    official: "#2B78EC",
     // Fonte 224×46, sem upscale (exibir até 23px).
     logo: { src: "/media/logos/wasion.webp", w: 224, h: 46, mode: "mask" },
     // "W" até a 1ª coluna transparente (V2, v2-estado.md) → 71×46.

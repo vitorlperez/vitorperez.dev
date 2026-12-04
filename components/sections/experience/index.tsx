@@ -1,8 +1,7 @@
-import { BrandLogo } from "@/components/demo-kit/DemoFrame";
 import { Disclosure } from "@/components/ui/Disclosure";
 import { LinkOut } from "@/components/ui/LinkOut";
 import type { ExperienceEntry, SectionProps } from "@/content/site/types";
-import { brandForExperience } from "@/lib/brands";
+import { brandForExperience, widthAt, type BrandAsset } from "@/lib/brands";
 import type { Lang } from "@/lib/i18n/config";
 import { getUiStrings, type UiStrings } from "@/lib/i18n/ui";
 import { countable } from "./countable";
@@ -18,6 +17,48 @@ import { getLedgerStrings, type LedgerStrings } from "./strings";
 
 /** Altura do logo na linha (§1.4): 24px, sem passar de metade do arquivo exportado (Wasion: 23px). */
 const LOGO_H = 24;
+
+/**
+ * Logo do ledger. Igual ao BrandLogo do demo-kit (congelado), mas fora do caminho crítico: o React
+ * gera <link rel=preload> no <head> para todo <img> sem loading="lazy", e o ledger fica abaixo da
+ * dobra. lazy + fetchPriority low; width/height reservam o espaço (CLS 0). "mask": CSS mask-image
+ * pintado com bg-brand (não gera preload).
+ */
+function LedgerLogo({ asset, height }: { asset: BrandAsset; height: number }) {
+  const width = widthAt(asset, height);
+  if (asset.mode === "image") {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- export estático, imagem já otimizada (V2)
+      <img
+        src={asset.src}
+        alt=""
+        width={width}
+        height={height}
+        loading="lazy"
+        fetchPriority="low"
+        decoding="async"
+        className="block max-w-full shrink-0"
+      />
+    );
+  }
+  const mask = `url(${asset.src})`;
+  return (
+    <span
+      aria-hidden="true"
+      className="block max-w-full shrink-0 bg-brand"
+      style={{
+        width,
+        height,
+        maskImage: mask,
+        WebkitMaskImage: mask,
+        maskSize: "contain",
+        WebkitMaskSize: "contain",
+        maskRepeat: "no-repeat",
+        WebkitMaskRepeat: "no-repeat",
+      }}
+    />
+  );
+}
 
 /**
  * Valor de uma métrica. O 1º número de cada empresa conta de 0 até ele (X3), se `countable` aceitar
@@ -166,7 +207,7 @@ export default async function ExperienceSection({ dict, lang }: SectionProps) {
       demo: e.demo,
       // Logo de lib/brands.ts (V2): "image" com as cores do arquivo, "mask" pintado com bg-brand.
       logo: brand ? (
-        <BrandLogo asset={brand.logo} height={Math.min(LOGO_H, Math.floor(brand.logo.h / 2))} className="max-w-full" />
+        <LedgerLogo asset={brand.logo} height={Math.min(LOGO_H, Math.floor(brand.logo.h / 2))} />
       ) : null,
       // Sem rótulo no dicionário, os detalhes ficam à vista (nada some).
       details: label ? (

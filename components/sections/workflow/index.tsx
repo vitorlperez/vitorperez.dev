@@ -10,6 +10,7 @@ import { getUiStrings } from "@/lib/i18n/ui";
 import { LinkP2 } from "../curiosities/LinkP2";
 import { RuleHeading, fadeSiblings, row } from "./ledger";
 import { WorkflowSetup } from "./Setup";
+import { getWorkflowStrings } from "./strings";
 
 /**
  * Fluxo com IA (direcao-ia-curiosidades.md §2, E10c; direcao-v2 §3.2–3.3, V5). Server component:
@@ -17,14 +18,17 @@ import { WorkflowSetup } from "./Setup";
  * site moram aqui: "Como funciona o hh" (o texto do Herdr/hh, a stack e os links) e "Reproduzir meu
  * setup" (requisitos, passos, skills, prompt e links; `#setup` abre na carga). O conteúdo dos dois
  * é HTML do servidor dentro do <dialog>; a ilha é só o Dialog (≤ 1 KB gz) e o CopyButton.
- * A demo dos bastidores (#fluxo-bastidores, E10d) segue como ilha; a legenda dela virou
- * "Ver como ler o registro" (Disclosure, 0 JS).
+ * A demo dos bastidores (#fluxo-bastidores, E10d) segue como ilha, mas começa FECHADA dentro de
+ * "Ver os bastidores" (Disclosure, decisão do usuário na V5 r3): sem JS abre e mostra a réplica
+ * estática; com JS, o LazyDemo só monta a demo quando o painel aberto entra na tela. A legenda
+ * virou "Ver como ler o registro", aninhada depois da demo.
  */
 
 export default async function WorkflowSection({ dict, lang }: SectionProps) {
   const { workflow } = dict;
   const { herdr, method, behindTheScenes: bts, dialogs } = workflow;
   const ui = getUiStrings(lang);
+  const ws = getWorkflowStrings(lang);
   const lead = bts.lead.replace("{rejected}", String(rejectedCount()));
 
   /** Corpo do modal "Como funciona o hh" (ou do bloco à vista, se o dicionário não tiver o modal). */
@@ -161,7 +165,13 @@ export default async function WorkflowSection({ dict, lang }: SectionProps) {
         </div>
       </div>
 
-      <div className="mt-8">
+      {/* Fechado: o <details> fechado não tem caixa, então o LazyDemo (gatilho "viewport") só
+          monta a demo depois de aberto; a altura muda só por ação da pessoa (CLS 0). */}
+      <Disclosure
+        summary={ws.showReplay}
+        className="mt-6 [&::details-content]:[overflow-clip-margin:0.5rem]"
+        contentClassName="pt-4 pb-2"
+      >
         <HarnessDemo
           lang={lang}
           title={bts.demoTitle}
@@ -178,7 +188,7 @@ export default async function WorkflowSection({ dict, lang }: SectionProps) {
             </div>
           </Disclosure>
         ) : null}
-      </div>
+      </Disclosure>
     </section>
   );
 }

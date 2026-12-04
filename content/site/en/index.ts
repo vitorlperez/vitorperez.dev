@@ -302,7 +302,7 @@ const dict: SiteDict = {
         "claude", "workflow", "automation", "behind the scenes", "pilot",
       ],
       answer:
-        "He built the hh harness, an add-on to third-party Herdr (not a fork): a pilot delegates to agents and accepts only evidence-backed work. Used at hub financeiro and on this site.",
+        "He built hh, an add-on to third-party Herdr (not a fork): a pilot delegates and accepts only work with a separate reviewer's evidence. Used at hub financeiro and on this site.",
       citations: [
         { label: "Herdr", href: "#fluxo" },
         { label: "Behind the scenes", href: "#fluxo-bastidores" },
@@ -388,7 +388,7 @@ const dict: SiteDict = {
         period: "Jun 2025 – present",
         location: "International project (US) · remote",
         summary:
-          "Engineering intelligence. On the AI team, Vitor builds plain-language queries over team metrics.",
+          "Engineering intelligence. On the AI team, Vitor works so teams can query their own numbers in plain language.",
         highlights: [
         "Allstacks turns software-delivery data into metrics and insights.",
         "Builds natural-language querying of project and team metrics with Django and LangChain.",
@@ -746,7 +746,7 @@ const dict: SiteDict = {
       items: [
         { value: "3 → 89", label: "subscribers in ~2 weeks", asOf: "Nov 20 → ~Dec 3, 2026" },
         { value: "~90%", label: "of views come from Shorts" },
-        { value: "0.91% → 3.3%", label: "of CTR, before and after" },
+        { value: "0.91% → 3.3%", label: "of CTR after a packaging change" },
         { value: "3 + ~10", label: "episodes and Shorts per week" },
       ],
       more: {

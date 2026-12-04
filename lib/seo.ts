@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { SiteDict } from "@/content/site/types";
-import { HTML_LANG, LANGS, type Lang } from "@/lib/i18n/config";
+import { DEFAULT_LANG, HTML_LANG, LANGS, type Lang } from "@/lib/i18n/config";
 
 /**
  * Esteira E11 (direcao.md §6 Mídia, §7 hreflang). Fonte única da URL pública do site.
@@ -13,8 +13,8 @@ const SITE_URL_PLACEHOLDER = "https://vitorperez.vercel.app"; // confirmar após
 
 export const SITE_URL: string = (process.env.NEXT_PUBLIC_SITE_URL || SITE_URL_PLACEHOLDER).replace(/\/+$/, "");
 
-/** Idioma padrão do site para buscadores (decisão do usuário, 2026-12-04): EN. É o x-default. */
-export const SEO_DEFAULT_LANG: Lang = "en";
+/** Idioma padrão para buscadores: o mesmo DEFAULT_LANG (EN) da raiz. É o x-default. */
+export const SEO_DEFAULT_LANG: Lang = DEFAULT_LANG;
 
 /** Caminho público de cada idioma (rotas estáticas /pt e /en). */
 export const langPath = (lang: Lang) => `/${lang}`;

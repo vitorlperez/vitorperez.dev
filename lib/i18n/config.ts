@@ -1,7 +1,8 @@
 export const LANGS = ["pt", "en"] as const;
 export type Lang = (typeof LANGS)[number];
 
-export const DEFAULT_LANG: Lang = "pt";
+/** Idioma padrão (decisão do usuário, 2026-12-04): EN. Fallback da raiz e x-default. */
+export const DEFAULT_LANG: Lang = "en";
 
 /** Valor de `<html lang>` e de hreflang por idioma. */
 export const HTML_LANG: Record<Lang, string> = { pt: "pt-BR", en: "en" };

@@ -1,10 +1,10 @@
-import { LANG_STORAGE_KEY } from "@/lib/i18n/config";
+import { DEFAULT_LANG, LANG_STORAGE_KEY } from "@/lib/i18n/config";
 
-// §7: escolhe o idioma sem middleware. localStorage.lang → navigator.language (pt*) → /pt, senão /en.
+// §7: escolhe o idioma sem middleware. localStorage.lang → navigator.language (pt*) → /pt, senão DEFAULT_LANG (/en).
 // Mantém o hash (#secao). Sem JS, os links abaixo e o <noscript> resolvem.
 const redirectScript = `(function(){var l;try{l=localStorage.getItem(${JSON.stringify(
   LANG_STORAGE_KEY,
-)})}catch(e){}if(l!=="pt"&&l!=="en"){var n=(navigator.languages&&navigator.languages[0])||navigator.language||"";l=n.toLowerCase().indexOf("pt")===0?"pt":"en"}location.replace("/"+l+location.hash)})();`;
+)})}catch(e){}if(l!=="pt"&&l!=="en"){var n=(navigator.languages&&navigator.languages[0])||navigator.language||"";l=n.toLowerCase().indexOf("pt")===0?"pt":${JSON.stringify(DEFAULT_LANG)}}location.replace("/"+l+location.hash)})();`;
 
 export default function EntradaPage() {
   return (

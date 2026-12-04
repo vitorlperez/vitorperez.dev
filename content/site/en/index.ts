@@ -141,6 +141,30 @@ const dict: SiteDict = {
       citations: [{ label: "Wasion", href: "#experiencia-wasion" }],
     },
     {
+      id: "quem",
+      question: "Who is he?",
+      keywords: [
+        "who", "who is he", "vitor", "perez", "about", "intro", "introduction", "summary",
+        "profile", "bio", "profession",
+      ],
+      answer:
+        "Vitor Perez is a back-end software engineer in Manaus, Brazil, with 5+ years of experience in Python, Django and FastAPI. He is now on Allstacks' AI team, working with LLMs, and has previously worked in logistics, chatbots and manufacturing.",
+      citations: [
+        { label: "Experience", href: "#experiencia" },
+        { label: "Contact", href: "#contato" },
+      ],
+    },
+    {
+      id: "cloudiabot",
+      question: "What did he do at Cloudiabot?",
+      keywords: [
+        "cloudiabot", "cloudia", "flow builder", "lambda", "chatbot platform",
+      ],
+      answer:
+        "He was a back-end software engineer at Cloudiabot from Sep 2021 to Jan 2023, in São Paulo. He worked on core services of the chatbot platform: flow-builder APIs, integrations with WhatsApp, Meta and healthcare platforms, and AWS Lambda automations, using Flask, Docker, ECS and RDS.",
+      citations: [{ label: "Cloudiabot", href: "#experiencia-cloudiabot" }],
+    },
+    {
       id: "contato",
       question: "How do I reach him?",
       keywords: [

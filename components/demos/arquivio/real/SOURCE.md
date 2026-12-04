@@ -14,20 +14,20 @@
 
 | Cópia (`real/`) | Origem em `frontend/app/` | O que mudou |
 |---|---|---|
-| `Shell.tsx` | `product/shell.tsx`, `brand.tsx` | Ficam a marca, o seletor de organização (só visual) e as abas Conversa/Biblioteca com o indicador deslizante. Saem Integrações, Equipe, Desenvolvedor, e-mail, tema e sair. Entram o selo "Dados fictícios" e "Nova conversa" no cabeçalho (≥768px) |
+| `Shell.tsx` | `product/shell.tsx`, `brand.tsx` | Ficam a marca, o seletor de organização (só visual) e as abas Conversa/Biblioteca com o indicador deslizante. Saem Integrações, Equipe, Desenvolvedor, e-mail, tema e sair. Entram o selo "Dados fictícios" e "Nova conversa" no cabeçalho (janela ≥ 36rem; só ícone abaixo de 44rem) |
 | `Conversation.tsx` | `product/chat-workspace.tsx` (`ConversationLibraryWorkspace`, `AssistantAnswer`) | Ficam log, bolha do usuário, artigo do Arquivio, estados pendente e vazio e as sugestões. Saem o painel de biblioteca lateral, a busca de arquivos e o histórico. O status "lendo fontes" só aparece para resposta nova |
 | `Sources.tsx` | `chat-workspace.tsx` (`SourceDocuments`, `SourceDocumentRow`) | Ficam "Fontes", a numeração, "Ver mais" e o destaque de `[N]`. Saem "Abrir original", os selos de Espaço e "Abrir na biblioteca" |
-| `Reader.tsx` | `file-viewer.tsx` (`FileViewerPanel`, `TextTab`, `EvidenceTab`) | Coluna fixa `minmax(17rem, 44%)` sem redimensionador. Abaixo de 768px vira folha dentro da janela. Só o trecho citado leva `<mark>` |
+| `Reader.tsx` | `file-viewer.tsx` (`FileViewerPanel`, `TextTab`, `EvidenceTab`) | Coluna fixa `minmax(17rem, 44%)` sem redimensionador. Com a janela < 56rem vira folha dentro da janela, e a conversa por baixo fica `visibility: hidden`. Só o trecho citado leva `<mark>` |
 | `SourceReading.tsx` | `source-reading.tsx` | Ícone `FileText` genérico no lugar dos logos de provedor |
 | `AnswerMarkdown.tsx` | `answer-markdown.tsx` | Saem o download CSV e os cartões de arquivo recolhíveis. Tabela, passos e campos viram lista ou destaque |
 | `answer-blocks.ts` | `answer-blocks.ts` | Quase literal. O marcador aceita também `(source n)` em EN. Sai `answerWithSources`. Ganha guardas para `noUncheckedIndexedAccess` |
-| `answer-reveal.ts` | `answer-reveal-logic.ts`, `answer-reveal.tsx` | Literal: revelação palavra a palavra em pontos de corte seguros |
+| `answer-reveal.ts` | `answer-reveal-logic.ts`, `answer-reveal.tsx` | Quase literal: revelação palavra a palavra em pontos de corte seguros. Sai a retenção de linha de tabela (a demo não tem tabelas) e `revealDurationMs` deixa de ser exportada |
 | `chat-ui.tsx` | `ui/chat.tsx`, `ui/use-reduced-motion.ts`, `ui/skeleton.tsx`, `ui/loading.tsx` | Literal no essencial |
 | `highlight.ts` | `file-viewer-logic.ts` | Só `HIGHLIGHT_MS`, `nextHighlight`, `isHighlighted`, `citationTarget` e `splitHighlight` |
 | `Library.tsx` | `product/library-grid.tsx`, `library-screen.tsx`, `library-indexing-badge.tsx` | Ficam lista/grade, busca por nome e o selo "Indexado". Saem a árvore de ferramentas, Sincronizações e upload. Clicar num arquivo volta para a Conversa com "Sobre X: " no composer |
 | `library-logic.ts` | `library-view-logic.ts` | `fileKind` e `matchesName` |
 | `Composer.tsx` | `mention-composer.tsx`, `question-scope.tsx`, `<form>` do composer | Sai o popover de @menção. O escopo "Ferramentas · Todas" fica só visual (desabilitado). Sai a dica abaixo da caixa |
-| `model.ts` | (novo) | Ponte entre `lib/ask` e o formato `{text, sources}` da UI real |
+| `model.ts` | (novo) | Ponte entre o motor (`../engine.ts`) e o formato `{text, sources}` da UI real. "Sobre X: " restringe ao arquivo X. Sem imports de valor (o motor entra por parâmetro), testado em `../engine.test.mjs` |
 | `arquivio-real.module.css` | `globals.css` (tema `.dark` e regras das telas acima) | Só as regras usadas, escopadas. Tem desligamento total para `prefers-reduced-motion` |
 
 ## Desvios deliberados
@@ -40,6 +40,16 @@
 5. A pergunta de férias cita também o Manual de onboarding, para FONTES mostrar duas linhas (a direção pede [1] e [2]).
 6. Não há logo de Drive, Notion, OneDrive nem ClickUp. Os provedores aparecem só como rótulo de texto (`citation-tool`).
 7. No celular a demo não monta sozinha: só pelo botão. No desktop monta ao chegar perto da seção.
+8. Os cortes do layout seguem a largura da JANELA da demo, não a da tela (`container: arq`):
+   - ≥ 56rem: completo;
+   - < 56rem: sem chip da organização, leitor em folha e sem leitor de início;
+   - < 44rem: "Nova conversa" só com ícone;
+   - < 36rem: barra do chat do celular;
+   - < 30rem: abas só com ícone.
+
+   No real os cortes são por viewport, porque lá a UI ocupa a tela inteira.
+9. Os alvos de toque têm no mínimo 44px: marca, abas só com ícone, linhas de fonte e botão da barra do chat.
+   As citações `[n]` ganham uma área de toque estendida.
 
 ## Ressincronizar
 

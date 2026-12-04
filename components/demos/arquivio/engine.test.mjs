@@ -115,3 +115,58 @@ test("termos exibidos como digitados (acento e caixa)", () => {
   assert.equal(displayTerm("Home Office já", "home office"), "Home Office");
   assert.equal(displayTerm("x", "y"), "y");
 });
+
+// ---- V7 · ponte motor → UI real (real/model.ts) e strings da UI (ui-pt / ui-en) ----
+import { answerFor, groupSources, markerNumbers, scopeOf, stripMarkers } from "./real/model.ts";
+import uiPt from "../../../content/demos/arquivio/ui-pt.ts";
+import uiEn from "../../../content/demos/arquivio/ui-en.ts";
+
+const LANGS = [
+  { data: pt, ui: uiPt, word: "fonte" },
+  { data: en, ui: uiEn, word: "source" },
+];
+
+test("V7: `marked` = resposta + marcadores, numerados 1..N pelas fontes agrupadas", () => {
+  for (const { data } of LANGS) {
+    for (const q of data.questions) {
+      assert.equal(typeof q.marked, "string", q.question);
+      assert.equal(stripMarkers(q.marked), q.answer, q.question);
+      const n = groupSources(q.citations, data).length;
+      const used = new Set(markerNumbers(q.marked));
+      assert.ok(used.size > 0, `${q.question}: sem marcador`);
+      assert.deepEqual([...used].sort((a, b) => a - b), Array.from({ length: n }, (_, i) => i + 1), `${q.question}: marcadores ≠ 1..${n}`);
+    }
+  }
+});
+
+test("V7: answerFor — pronta usa `marked`; composta numera cada fonte; sem resultado dá noAnswer", () => {
+  for (const { data, ui, word } of LANGS) {
+    const q = data.questions[0];
+    const pre = answerFor(q.question, data, ui, word, askLibrary);
+    assert.equal(pre.text, q.marked);
+    assert.ok(pre.sources.length >= 2, "a pergunta 1 mostra 2 linhas em FONTES");
+    const free = answerFor(data === pt ? "posso trabalhar de casa?" : "can I work from home?", data, ui, word, askLibrary);
+    assert.ok(free.sources.length > 0);
+    assert.deepEqual(markerNumbers(free.text), free.sources.map((_, i) => i + 1));
+    assert.equal(answerFor("zzzz qqqq", data, ui, word, askLibrary).text, ui.chat.noAnswer);
+  }
+});
+
+test("V7: 'Sobre <arquivo>:' restringe a resposta a esse documento", () => {
+  for (const { data, ui, word } of LANGS) {
+    const doc = data.docs.find((d) => d.id === "contrato") ?? data.docs[3];
+    const prefix = ui.composer.askPrefix.replace("{file}", doc.title);
+    const scope = scopeOf(`${prefix}${data === pt ? "quanto custa romper o contrato?" : "how much does it cost to end the contract?"}`, ui.composer.askPrefix, data.docs);
+    assert.equal(scope?.doc.id, doc.id);
+    const out = answerFor(`${prefix}${scope.rest}`, data, ui, word, askLibrary);
+    assert.ok(out.sources.length > 0, "acha trecho no próprio arquivo");
+    assert.ok(out.sources.every((s) => s.doc.id === doc.id), out.sources.map((s) => s.doc.id).join());
+    assert.equal(scopeOf("quanto custa romper o contrato?", ui.composer.askPrefix, data.docs), null);
+  }
+});
+
+test("V7: ui-pt e ui-en têm as mesmas chaves e os mesmos {placeholders} em cada texto", () => {
+  const walk = (o, path = "") =>
+    typeof o === "string" ? [[path, [...o.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join()]] : Object.entries(o).flatMap(([k, v]) => walk(v, `${path}.${k}`));
+  assert.deepEqual(walk(uiPt), walk(uiEn));
+});

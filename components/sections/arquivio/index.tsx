@@ -115,7 +115,12 @@ export default async function ArquivioSection({ dict, lang }: SectionProps) {
           caption={<ArquivioCaption data={demo} />}
           zoom={
             <Dialog id="arquivio-imagem" title={poster.zoomTitle} triggerLabel={poster.zoom} closeLabel={poster.close} headingLevel={3}>
-              <ArquivioPoster lang={lang} alt={poster.alt} sizes="(min-width: 100rem) 1600px, 100vw" className="block h-auto w-full rounded-control" />
+              {/* No celular a imagem a 343px não ganha nada ampliada: aqui ela fica com 800px numa faixa de
+                  rolagem lateral (com nome e foco, para teclado); a partir de sm, ocupa a largura. */}
+              <p className="mb-2 text-sm text-papel-300 sm:hidden">{poster.zoomHint}</p>
+              <div role="region" aria-label={poster.zoomScroll} tabIndex={0} className="max-w-full overflow-x-auto rounded-control">
+                <ArquivioPoster lang={lang} alt={poster.alt} sizes="(min-width: 100rem) 1600px, (min-width: 40rem) 100vw, 800px" className="block h-auto w-full max-sm:w-[50rem] max-sm:max-w-none" />
+              </div>
             </Dialog>
           }
         />

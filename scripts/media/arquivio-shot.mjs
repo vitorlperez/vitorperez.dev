@@ -41,6 +41,9 @@ async function capture(base) {
       await frame.locator('.primary-tab[aria-current="page"]').waitFor();
       await frame.locator(".file-viewer").waitFor();
       await page.evaluate(() => document.fonts.ready);
+      // A moldura do site (fio superior em brand + rounded-window) não entra na imagem: sem isso a linha
+      // y=0 sai verde-claro e as quinas recortadas, e o pôster vira um fio duplicado dentro da moldura.
+      await frame.evaluate((el) => { el.style.border = "0"; el.style.borderRadius = "0"; });
       await page.mouse.move(0, 0);
       await page.waitForTimeout(400);
       shots[lang] = await frame.locator(":scope > div").screenshot({ animations: "disabled" });

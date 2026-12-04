@@ -129,7 +129,7 @@ export function Conversation({
   const c = ui.chat;
   return (
     <div className={`workspace-panels${viewerOpen ? " file-viewer-open" : ""}`}>
-      <main className="conversation-panel">
+      <div className="conversation-panel">
         {/* Janela estreita: "Nova conversa" na barra do chat; na larga ele sobe para a casca. */}
         <div className="chat-topbar">
           <button type="button" onClick={onNew} disabled={busy} className="btn btn-secondary btn-sm gap-1.5">
@@ -203,7 +203,7 @@ export function Conversation({
               <span className="grid size-12 place-items-center rounded-lg bg-sage text-primary">
                 <Sparkles size={22} aria-hidden="true" />
               </span>
-              <h2 className="mt-4 text-base font-semibold text-ink">{c.emptyTitle}</h2>
+              <h3 className="mt-4 text-base font-semibold text-ink">{c.emptyTitle}</h3>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.emptyBody}</p>
               <div className="mt-6 flex flex-wrap justify-center gap-2">
                 {suggestions.map((prompt) => (
@@ -216,7 +216,7 @@ export function Conversation({
           )}
         </div>
         {composer}
-      </main>
+      </div>
       {children}
     </div>
   );

@@ -5,17 +5,19 @@
  * real (components/demos/arquivio/real/, origem em real/SOURCE.md), no tema escuro real. Sem API e
  * sem LLM: as respostas vêm do motor local (./engine.ts) sobre os 8 documentos fictícios.
  * Abre já respondida, igual à imagem de exemplo (pôster): a pergunta 1, as fontes e o leitor no
- * trecho (o leitor só abre de início na janela larga, onde fica ao lado da conversa).
+ * trecho (o leitor só abre de início quando a JANELA tem ≥56rem e ele cabe ao lado da conversa;
+ * abaixo disso ele é folha e a demo abre só com a resposta e as fontes).
  * Sem Framer: as animações são CSS + timers, como no produto; RM sem shimmer/stagger/streaming.
  */
 import { Plus } from "lucide-react";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { ArquivioDemoData, ArquivioRealUi, DemoDoc } from "@/content/demos/arquivio/types";
 import type { Lang } from "@/lib/i18n/config";
 import { getUiStrings } from "@/lib/i18n/ui";
 import { Composer } from "./real/Composer";
 import { Conversation, type Message } from "./real/Conversation";
 import { Library } from "./real/Library";
+import { askLibrary } from "./engine";
 import { answerFor, fill, toolsOf } from "./real/model";
 import { Reader } from "./real/Reader";
 import { READING_STEP_MS } from "./real/SourceReading";
@@ -26,17 +28,19 @@ export type ArquivioAppProps = { lang: Lang; data: ArquivioDemoData; ui: Arquivi
 
 type Viewer = { messageId: string; number: number; byUser: boolean };
 
-const WIDE = "(min-width: 768px)";
+/** Largura da janela (não da tela) a partir da qual o leitor fica ao lado da conversa: 56rem, igual ao
+ *  `@container arq (min-width: 56rem)` do CSS. */
+const SIDE_READER_PX = 56 * 16;
 
 function initialState(data: ArquivioDemoData, ui: ArquivioRealUi, word: string) {
   const question = data.questions[0]?.question ?? "";
-  const answer = answerFor(question, data, ui, word);
+  const answer = answerFor(question, data, ui, word, askLibrary);
   const messages: Message[] = [
     { id: "q0", role: "user", text: question },
     { id: "a0", role: "assistant", tools: toolsOf(answer), pending: false, fresh: false, answer },
   ];
-  const wide = typeof window !== "undefined" && window.matchMedia(WIDE).matches;
-  const viewer: Viewer | null = wide ? { messageId: "a0", number: 1, byUser: false } : null;
+  // Começa com o leitor aberto; o efeito de layout abaixo fecha antes da 1ª pintura se a janela for estreita.
+  const viewer: Viewer = { messageId: "a0", number: 1, byUser: false };
   return { messages, viewer };
 }
 
@@ -49,16 +53,30 @@ export default function ArquivioApp({ lang, data, ui }: ArquivioAppProps) {
   const [viewer, setViewer] = useState<Viewer | null>(initial.viewer);
   const [question, setQuestion] = useState("");
   const composerRef = useRef<HTMLTextAreaElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const seq = useRef(1);
   const timer = useRef(0);
   const busy = messages.some((m) => m.role === "assistant" && m.pending);
 
-  const focusComposer = () => window.requestAnimationFrame(() => composerRef.current?.focus());
+  // Janela estreita (o leitor seria folha por cima da resposta): abre só com a resposta e as fontes.
+  useLayoutEffect(() => {
+    const width = rootRef.current?.getBoundingClientRect().width ?? 0;
+    if (width < SIDE_READER_PX) setViewer((v) => (v && !v.byUser ? null : v));
+  }, []);
+
+  // Foco com o cursor no FIM: "Sobre X: " já vem preenchido e a pergunta é digitada depois dele.
+  const focusComposer = () =>
+    window.requestAnimationFrame(() => {
+      const el = composerRef.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    });
 
   function ask() {
     const text = question.trim();
     if (!text || busy) return;
-    const answer = answerFor(text, data, ui, word);
+    const answer = answerFor(text, data, ui, word, askLibrary);
     const tools = toolsOf(answer);
     const n = seq.current++;
     const assistantId = `a${n}`;
@@ -100,7 +118,7 @@ export default function ArquivioApp({ lang, data, ui }: ArquivioAppProps) {
   const source = viewer && viewed?.role === "assistant" ? viewed.answer?.sources[viewer.number - 1] : undefined;
 
   return (
-    <div className={styles.root}>
+    <div ref={rootRef} className={styles.root}>
       <Shell
         ui={ui}
         org={data.org}
@@ -110,7 +128,7 @@ export default function ArquivioApp({ lang, data, ui }: ArquivioAppProps) {
         actions={
           <button type="button" onClick={newConversation} disabled={busy} className="shell-new btn btn-secondary btn-sm gap-1.5">
             <Plus size={16} aria-hidden="true" />
-            {ui.chat.newConversation}
+            <span className="shell-new-label">{ui.chat.newConversation}</span>
           </button>
         }
       >

@@ -44,7 +44,7 @@ export type DemoQuestion = {
    * A mesma resposta com os marcadores de citação do parser real ("(fonte n)" / "(source n)"),
    * numerados pela ordem de `citations` agrupadas por documento (V7, UI real).
    */
-  marked?: string;
+  marked: string;
 };
 
 export type ArquivioDemoData = {
@@ -160,7 +160,6 @@ export type ArquivioRealUi = {
     send: string;
     waiting: string;
     waitingLabel: string;
-    hint: string;
     askPrefix: string;
   };
   library: {
@@ -181,5 +180,5 @@ export type ArquivioRealUi = {
     kinds: Record<"pdf" | "doc" | "sheet" | "slides" | "image" | "generic", string>;
   };
   /** Textos da seção em volta da demo (pôster, zoom). Candidatos a ir para content/site numa V3b. */
-  poster: { alt: string; open: string; zoom: string; zoomTitle: string; close: string; loading: string };
+  poster: { alt: string; open: string; zoom: string; zoomTitle: string; zoomScroll: string; zoomHint: string; close: string; loading: string };
 };

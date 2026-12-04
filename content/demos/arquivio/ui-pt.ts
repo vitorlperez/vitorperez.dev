@@ -8,7 +8,7 @@ import type { ArquivioRealUi } from "./types";
 const uiPt: ArquivioRealUi = {
   shell: {
     brandLabel: "Arquivio, ir para a conversa",
-    navLabel: "Navegação principal",
+    navLabel: "Abas do Arquivio (demo)",
     chat: "Conversa",
     library: "Biblioteca",
     orgLabel: "Organização ativa: {name}",
@@ -67,7 +67,6 @@ const uiPt: ArquivioRealUi = {
     send: "Enviar",
     waiting: "Aguarde",
     waitingLabel: "Aguardando resposta",
-    hint: "Sem LLM nesta demo: as respostas saem dos trechos citados.",
     askPrefix: "Sobre {file}: ",
   },
   library: {
@@ -92,6 +91,8 @@ const uiPt: ArquivioRealUi = {
     open: "Abrir demo interativa",
     zoom: "Ampliar imagem",
     zoomTitle: "Tela do Arquivio (dados fictícios)",
+    zoomScroll: "Imagem ampliada; role para os lados",
+    zoomHint: "Arraste para os lados para ler a tela inteira.",
     close: "Fechar",
     loading: "Carregando demo…",
   },

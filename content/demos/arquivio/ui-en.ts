@@ -4,7 +4,7 @@ import type { ArquivioRealUi } from "./types";
 const uiEn: ArquivioRealUi = {
   shell: {
     brandLabel: "Arquivio, go to the conversation",
-    navLabel: "Main navigation",
+    navLabel: "Arquivio tabs (demo)",
     chat: "Conversation",
     library: "Library",
     orgLabel: "Active organization: {name}",
@@ -63,7 +63,6 @@ const uiEn: ArquivioRealUi = {
     send: "Send",
     waiting: "Wait",
     waitingLabel: "Waiting for the answer",
-    hint: "No LLM in this demo: answers come from the cited passages.",
     askPrefix: "About {file}: ",
   },
   library: {
@@ -88,6 +87,8 @@ const uiEn: ArquivioRealUi = {
     open: "Open interactive demo",
     zoom: "Enlarge image",
     zoomTitle: "Arquivio screen (fictional data)",
+    zoomScroll: "Enlarged image; scroll sideways",
+    zoomHint: "Swipe sideways to read the whole screen.",
     close: "Close",
     loading: "Loading demo…",
   },

@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { buttonClasses } from "@/components/ui/Button";
 import { cx } from "@/components/ui/cx";
 import type { Lang } from "@/lib/i18n/config";
@@ -36,9 +36,14 @@ export type ArquivioDemoProps = {
  * Na janela estreita a demo precisa de mais altura que o pôster, então só abre pelo botão (a troca
  * de altura vem de um clique e não conta como CLS). Falha do chunk: pôster + "Tentar de novo".
  */
+const noopSubscribe = () => () => {};
+
 export default function ArquivioDemo({ lang, poster, caption = null, zoom = null, openLabel, loadingLabel }: ArquivioDemoProps) {
   const ui = getUiStrings(lang);
   const [active, setActive] = useState(false);
+  // Sem JS o botão "Abrir demo interativa" não faria nada: fica invisível (ocupando o lugar, sem CLS)
+  // até hidratar. O pôster com alt e o "Ampliar imagem" (Dialog nativo) seguem funcionando.
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const [attempt, setAttempt] = useState(0);
   // Cada tentativa cria um import() novo (no inicializador / no clique, nunca durante o render).
   const [App, setApp] = useState(() => lazy(loaders[lang]));
@@ -93,7 +98,7 @@ export default function ArquivioDemo({ lang, poster, caption = null, zoom = null
     setAttempt((n) => n + 1);
   }
 
-  const posterBox = <div className="h-full w-full [&_img]:block [&_img]:h-full [&_img]:w-full [&_img]:object-cover">{poster}</div>;
+  const posterBox = <div className="h-full w-full [&_img]:block [&_img]:h-full [&_img]:w-full [&_img]:object-cover [&_img]:object-left-top">{poster}</div>;
   const row = (left: ReactNode) => (
     <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
       <div className="flex min-h-11 flex-wrap items-center gap-3">{left}</div>
@@ -110,7 +115,9 @@ export default function ArquivioDemo({ lang, poster, caption = null, zoom = null
         data-spotlight=""
         className="relative w-full max-w-demo overflow-hidden rounded-window border border-linha-700 border-t-2 border-t-brand bg-rio-800 shadow-window"
       >
-        <div className={cx("relative w-full", active ? "h-[36rem] md:aspect-[16/10] md:h-auto" : "aspect-[16/10]")}>
+        {/* ≥md a janela tem no mínimo 32rem de altura (a 768–1024 o 16:10 daria 390–440px e a resposta
+            sumiria atrás do composer); a mesma regra vale para o pôster, então a troca não desloca nada. */}
+        <div className={cx("relative w-full md:min-h-[32rem]", active ? "h-[36rem] md:aspect-[16/10] md:h-auto" : "aspect-[16/10]")}>
           {active ? (
             <ArquivioBoundary
               key={attempt}
@@ -150,7 +157,7 @@ export default function ArquivioDemo({ lang, poster, caption = null, zoom = null
       </div>
       {row(
         active ? null : (
-          <button type="button" onClick={open} className={buttonClasses("secondary", "md")}>
+          <button type="button" onClick={open} aria-hidden={hydrated ? undefined : true} tabIndex={hydrated ? undefined : -1} className={cx(buttonClasses("secondary", "md"), !hydrated && "invisible")}>
             {openLabel}
           </button>
         ),

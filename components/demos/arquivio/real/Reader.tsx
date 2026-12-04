@@ -81,7 +81,7 @@ export function Reader({ source, number, ui, autoFocus, onClose }: { source: Sou
         </span>
         <div className="fv-title">
           <p className="fv-kicker">{fill(r.kicker, { n: number })}</p>
-          <h2 title={name}>{name}</h2>
+          <h3 title={name}>{name}</h3>
         </div>
         <button type="button" className="fv-icon-button fv-close" onClick={onClose} aria-label={r.close}>
           <X size={18} aria-hidden="true" />

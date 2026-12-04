@@ -113,8 +113,9 @@ function Details({
       {/* As tecnologias além das 5 da linha ("+N"): a lista completa fica legível aqui. */}
       {restStack.length ? (
         <div className="mt-6">
-          <p className="text-sm text-papel-400">{s.moreTech(restStack.length)}</p>
-          <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={s.moreTech(restStack.length)}>
+          {/* Sem número: o filtro pode promover uma delas para os chips da linha (e o "+N" muda). */}
+          <p className="text-sm text-papel-400">{s.otherTech}</p>
+          <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={s.otherTech}>
             {restStack.map((t) => (
               <li key={t} className="rounded-control border border-linha-700 px-2 py-0.5 text-sm text-papel-400">
                 {t}
@@ -146,9 +147,14 @@ export default async function ExperienceSection({ dict, lang }: SectionProps) {
 
   const label = experience.more?.label;
 
+  // A nota sobre a origem dos números aparece uma vez: na 1ª empresa com números com fonte.
+  const noteAt = experience.entries.find((e) => e.metrics?.some((m) => m.sourceUrl))?.id;
+
   const rows: LedgerRow[] = experience.entries.map((e) => {
     const brand = brandForExperience(e.id);
-    const details = <Details entry={e} ui={ui} s={s} lang={lang} note={experience.more?.body} />;
+    const details = (
+      <Details entry={e} ui={ui} s={s} lang={lang} note={e.id === noteAt ? experience.more?.body : undefined} />
+    );
     return {
       id: e.id,
       brand: brand?.id,
@@ -166,11 +172,16 @@ export default async function ExperienceSection({ dict, lang }: SectionProps) {
       details: label ? (
         <Disclosure
           id={`experiencia-${e.id}-detalhes`}
-          summary={label}
+          // Nome acessível distinto por linha ("Ver detalhes — Estoca").
+          summary={
+            <>
+              {label}
+              <span className="sr-only"> — {e.company}</span>
+            </>
+          }
           // data-instant: a linha citada abre sem animar, para a rolagem medir a altura final.
           // overflow-clip-margin: o anel de foco dos links não é cortado pelo clip da altura animada.
           className="mt-4 [&::details-content]:[overflow-clip-margin:0.5rem] data-instant:[&::details-content]:transition-none!"
-          summaryClassName="-mx-2 px-2 hover:bg-brand-wash focus-visible:bg-brand-wash"
           contentClassName="pt-2 pb-2"
         >
           {details}

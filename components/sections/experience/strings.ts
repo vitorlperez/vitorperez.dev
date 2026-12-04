@@ -17,6 +17,8 @@ export type LedgerStrings = {
   /** Texto só para leitor de tela numa linha esmaecida. */
   notUsed: (tech: string) => string;
   moreTech: (n: number) => string;
+  /** Título da lista das tecnologias além das 5 da linha, dentro de "Ver detalhes" (sem número). */
+  otherTech: string;
   /** Chips de stack visíveis por linha (§3.2: ≤ 5 + "+N"). */
   rowTech: number;
   lessTech: string;
@@ -32,6 +34,7 @@ const STRINGS: Record<Lang, LedgerStrings> = {
     cleared: (total) => `Filtro removido. Mostrando as ${total} empresas.`,
     notUsed: (t) => `Não usou ${t}.`,
     moreTech: (n) => `Mais ${n} tecnologias`,
+    otherTech: "Outras tecnologias",
     rowTech: 5,
     lessTech: "Menos tecnologias",
     metricsLabel: (c) => `Números públicos da ${c}`,
@@ -44,6 +47,7 @@ const STRINGS: Record<Lang, LedgerStrings> = {
     cleared: (total) => `Filter cleared. Showing all ${total} companies.`,
     notUsed: (t) => `Didn't use ${t}.`,
     moreTech: (n) => `${n} more technologies`,
+    otherTech: "Other technologies",
     rowTech: 5,
     lessTech: "Fewer technologies",
     metricsLabel: (c) => `Public figures from ${c}`,

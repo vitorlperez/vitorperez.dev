@@ -447,7 +447,8 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
               data-spotlight=""
               data-brand={r.brand}
               style={{ "--i": i } as CSSProperties}
-              className="relative scroll-mt-6 border-t border-linha-700 py-6 pl-4 md:grid md:grid-cols-[8.5rem_minmax(0,1fr)] md:gap-x-8 md:py-8 md:pl-5 lg:scroll-mt-20"
+              // Hover/foco da linha: fundo brand-wash (§1.3), no lugar do rio-900 de antes.
+              className="relative scroll-mt-6 border-t border-linha-700 py-6 pl-4 transition-colors duration-(--duration-micro) ease-standard hover:bg-brand-wash focus-within:bg-brand-wash md:grid md:grid-cols-[8.5rem_minmax(0,1fr)] md:gap-x-8 md:py-8 md:pl-5 lg:scroll-mt-20"
             >
               {/* Fio da empresa: 2px em `brand` na borda esquerda, desce de cima para baixo depois
                   que o fio de cima (X1) atravessa a linha. Embrulhado porque os filhos diretos da
@@ -458,8 +459,11 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                   className={cx(
                     "block h-full w-full origin-top bg-brand transition-opacity duration-(--duration-ui)",
                     dim && "opacity-40",
-                    "motion-safe:transition-[transform,opacity] motion-safe:duration-(--duration-draw) motion-safe:ease-(--ease-in-out-quart)",
-                    "motion-safe:[transition-delay:calc(min(var(--i,0),var(--stagger-max))*var(--stagger-row)+var(--duration-draw)*0.4)]",
+                    // Atraso e duração do desenho só no transform: a opacidade do filtro acompanha o
+                    // texto da linha (--duration-ui, sem atraso).
+                    "motion-safe:[transition-property:transform,opacity] motion-safe:ease-(--ease-in-out-quart)",
+                    "motion-safe:[transition-duration:var(--duration-draw),var(--duration-ui)]",
+                    "motion-safe:[transition-delay:calc(min(var(--i,0),var(--stagger-max))*var(--stagger-row)+var(--duration-draw)*0.4),0s]",
                     "motion-safe:[html[data-motion=on]_li:not([data-revealed])_&]:scale-y-0",
                   )}
                 />
@@ -532,6 +536,8 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                     className={demoButton(demoOpen)}
                   >
                     {demoOpen ? hideDemo : showDemo}
+                    {/* Nome acessível distinto por linha ("Ver na prática — Estoca"). */}
+                    <span className="sr-only"> — {r.company}</span>
                   </button>
                 ) : null}
               </div>

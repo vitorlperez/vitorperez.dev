@@ -5,7 +5,9 @@
 import type { Lang } from "@/lib/i18n/config";
 
 /** Âncoras iguais nos dois idiomas (§5). */
-export const SECTION_IDS = ["pergunte", "arquivio", "experiencia", "projetos", "contato"] as const;
+export const SECTION_IDS = [
+  "pergunte", "arquivio", "experiencia", "fluxo", "projetos", "curiosidades", "contato",
+] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 
 /** Âncora interna, ex.: "#experiencia-estoca". */
@@ -80,6 +82,12 @@ export type ProjectEntry = {
   archived?: boolean;
 };
 
+/** Linha de ledger de definição (termo à esquerda, detalhe à direita). Sem numeração. */
+export type DefinitionItem = { term: string; detail: string };
+/** Número com rótulo e data opcional ("~03/12/2026"); sempre com fonte no arquivo de conteúdo. */
+export type FactLine = { value: string; label: string; asOf?: string };
+export type CuriosityStepId = "script" | "validate" | "approve" | "audio" | "visual" | "render";
+
 export type SiteDict = {
   meta: {
     title: string;
@@ -135,11 +143,57 @@ export type SiteDict = {
     hideDemo: string;
     entries: ExperienceEntry[];
   };
+  workflow: {
+    title: string;                 // "Fluxo com IA" / "AI workflow"
+    lead: string;                  // 1 frase
+    herdr: {
+      title: string;               // "Herdr"
+      body: string[];              // 2–3 frases (A1, A2)
+      stack: string[];             // A8
+      links: LinkItem[];           // vazio até o usuário dar a URL → não renderiza
+      principlesTitle: string;     // "Como o Herdr decide"
+      principles: DefinitionItem[];// exatamente 4 (A3/A4, A5, A6/A7)
+    };
+    method: {
+      title: string;               // "No hub financeiro"
+      lead: string;                // 1 frase
+      facts: FactLine[];           // exatamente 3 (A9–A11)
+    };
+    behindTheScenes: {
+      title: string;               // "Bastidores deste site"
+      /** Frase com {rejected} preenchido pelo motor da demo (nunca escrito à mão). */
+      lead: string;
+      demoTitle: string;
+    };
+  };
   projects: {
     title: string;
     archivedLabel: string;
     openApp: string;
     entries: ProjectEntry[];
+  };
+  curiosities: {
+    title: string;                 // "Curiosidades" / "Fun facts"
+    lead: string;
+    pipeline: {
+      title: string;
+      steps: { id: CuriosityStepId; label: string; detail: string }[]; // 6, em ordem (C2–C5)
+    };
+    cost: {
+      title: string;
+      caption: string;             // legenda acessível da tabela
+      lines: { label: string; tech?: string; value: string; step: CuriosityStepId }[]; // 4 (C8)
+      total: { label: string; value: string };
+      note: string;                // "render de 10–20 min num Mac"
+    };
+    facts: { title: string; items: FactLine[] };                     // 4 (C11–C14)
+    channel: {
+      name: string;                // "Regras Para Dormir"
+      handle: string;              // "@RegrasParaDormir"
+      href: string;                // C1
+      cta: string;                 // "Ver o canal no YouTube"
+      closing: string;             // 1 frase
+    };
   };
   contact: {
     title: string;

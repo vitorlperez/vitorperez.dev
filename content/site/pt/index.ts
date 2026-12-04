@@ -28,7 +28,9 @@ const dict: SiteDict = {
       { id: "pergunte", label: "Pergunte" },
       { id: "arquivio", label: "Arquivio" },
       { id: "experiencia", label: "Experiência" },
+      { id: "fluxo", label: "Fluxo com IA" },
       { id: "projetos", label: "Projetos" },
+      { id: "curiosidades", label: "Curiosidades" },
       { id: "contato", label: "Contato" },
     ],
     langSwitch: { ariaLabel: "Mudar idioma para English" },
@@ -295,6 +297,42 @@ const dict: SiteDict = {
         { label: "Arquivio", href: "#arquivio" },
       ],
     },
+    {
+      id: "ia-trabalho",
+      question: "Como ele usa IA no trabalho?",
+      keywords: [
+        "ia", "inteligencia artificial", "agente", "agentes", "harness", "herdr", "hub financeiro",
+        "claude", "fluxo", "automacao", "bastidores", "piloto", "workflow",
+      ],
+      answer:
+        "Ele criou o Herdr, um harness em que um piloto de IA delega o trabalho a agentes e só aceita o que vem com evidência de um revisor separado. Usa o método no hub financeiro e construiu este site com ele. Os bastidores mostram as reprovações.",
+      citations: [
+        { label: "Herdr", href: "#fluxo" },
+        { label: "Bastidores", href: "#fluxo-bastidores" },
+      ],
+    },
+    {
+      id: "herdr",
+      question: "O que é o Herdr?",
+      keywords: [
+        "herdr", "hh", "cli", "harness", "worktree", "esteira", "esteiras", "modelo", "haiku",
+        "sonnet", "opus", "revisor", "plano",
+      ],
+      answer:
+        "É o harness de agentes que o Vitor criou, com uma CLI própria em Python, a hh. Cada papel tem modelo e esforço próprios, e vale o menor que resolve (haiku, sonnet, opus). A implementação só começa com o plano aprovado por uma pessoa.",
+      citations: [{ label: "Herdr", href: "#fluxo" }],
+    },
+    {
+      id: "youtube",
+      question: "Ele tem canal no YouTube?",
+      keywords: [
+        "youtube", "canal", "video", "videos", "terror", "remotion", "regras para dormir",
+        "curiosidade", "curiosidades", "hobby",
+      ],
+      answer:
+        "Tem: o Regras Para Dormir, um canal de terror feito por uma linha de agentes e código, com aprovação humana do roteiro. Cada episódio custa cerca de US$ 0,25 e o render leva de 10 a 20 minutos num Mac.",
+      citations: [{ label: "Curiosidades", href: "#curiosidades" }],
+    },
   ],
   arquivio: {
     title: "Arquivio",
@@ -463,6 +501,58 @@ const dict: SiteDict = {
       },
     ],
   },
+  workflow: {
+    title: "Fluxo com IA",
+    lead: "Trabalho com agentes de IA como uma equipe: um piloto delega e só aceita o que vem com evidência.",
+    herdr: {
+      title: "Herdr",
+      body: [
+        "Herdr é o harness de agentes que o Vitor criou. Um piloto decompõe a missão e delega cada atividade a workers: terminais Claude com modelo, esforço, skills e instruções próprias por papel. Depois verifica as entregas com evidência e encerra, sem executar.",
+        "A CLI hh, escrita em Python (cerca de 3 mil linhas), cuida de papéis, delegação, esteiras e entregas, sobre um core de terminais.",
+      ],
+      stack: ["Python", "Claude Code", "git worktrees", "skills"],
+      links: [],
+      principlesTitle: "Como o Herdr decide",
+      principles: [
+        {
+          term: "O piloto não executa",
+          detail: "Ele delega e aceita só com evidência: veredito de revisor separado, path:linha, comando e exit code.",
+        },
+        {
+          term: "O mais barato que resolve",
+          detail: "Cada papel tem modelo e esforço próprios. Vale o menor que dá conta: haiku, sonnet, opus, nessa ordem de custo.",
+        },
+        {
+          term: "Revisor diferente do autor",
+          detail: "A rodada N recebe só o diff e os achados abertos.",
+        },
+        {
+          term: "Gate humano",
+          detail: "Cada esteira tem worktree git próprio. A implementação exige o plano aprovado e intacto (sha256), e quem aprova é a pessoa, nunca o agente.",
+        },
+      ],
+    },
+    method: {
+      title: "No hub financeiro",
+      lead: "O mesmo método num produto real: o hub financeiro tem um Space Herdr próprio.",
+      facts: [
+        {
+          value: "12",
+          label: "papéis de equipe de produto, entre eles planejador, dev web/db/mobile, QA, revisão de código e de segurança, UX e piloto",
+        },
+        {
+          value: "9",
+          label: "esteiras, cada uma com missão, estado e rodadas; nas maiores, plano ou spec aprovado antes de implementar",
+        },
+        { value: "139", label: "entregas registradas" },
+      ],
+    },
+    behindTheScenes: {
+      title: "Bastidores deste site",
+      lead: "Este site foi construído por agentes do Herdr, e os revisores reprovaram {rejected} vezes antes de aprovar. Reproduza o registro real, esteira por esteira.",
+      demoTitle: "Registro real das esteiras deste site",
+    },
+  },
   projects: {
     title: "Outros projetos",
     archivedLabel: "Estudos antigos (2020–2021)",
@@ -547,6 +637,73 @@ const dict: SiteDict = {
       },
     ],
   },
+  curiosities: {
+    title: "Curiosidades",
+    lead: "Fora do trabalho, mantenho um canal de terror no YouTube, feito por uma linha de agentes e código.",
+    pipeline: {
+      title: "Como um episódio é feito",
+      steps: [
+        {
+          id: "script",
+          label: "Roteirista escreve",
+          detail: "Um agente escreve o roteiro. Os agentes não conversam: cada um lê e escreve arquivos da pasta do episódio.",
+        },
+        {
+          id: "validate",
+          label: "Validador reprova até 3×",
+          detail: "Um validador confere o roteiro e pode reprovar até 3 vezes.",
+        },
+        {
+          id: "approve",
+          label: "Aprovação humana do roteiro",
+          detail: "O roteiro só segue adiante depois que uma pessoa aprova.",
+        },
+        {
+          id: "audio",
+          label: "Áudio: narração, SFX, mix",
+          detail: "Narração por TTS com tempos por palavra, mixagem com ducking e −15 LUFS, e efeitos sonoros sintetizados por código. Um diretor de áudio conduz e um validador confere.",
+        },
+        {
+          id: "visual",
+          label: "Visual: Remotion + React",
+          detail: "Animação em código, num motor próprio em Remotion 4 e React 19: HUD, legenda, cartelas, cenas, glitch e thumbnail. Um diretor visual conduz e um validador confere.",
+        },
+        {
+          id: "render",
+          label: "Render e validador final",
+          detail: "O render sai num Mac em 10 a 20 minutos. O validador final libera o vídeo, a thumb e a descrição.",
+        },
+      ],
+    },
+    cost: {
+      title: "Quanto custa um episódio",
+      caption: "Custo aproximado de um episódio, por etapa",
+      lines: [
+        { label: "Narração (TTS)", tech: "gpt-4o-mini-tts", value: "US$ 0,18", step: "audio" },
+        { label: "Tempos por palavra", tech: "Whisper", value: "US$ 0,07", step: "audio" },
+        { label: "Visual (código)", value: "US$ 0", step: "visual" },
+        { label: "Trilha e efeitos", value: "US$ 0", step: "audio" },
+      ],
+      total: { label: "Total por episódio", value: "~US$ 0,25" },
+      note: "Render de 10 a 20 minutos num Mac.",
+    },
+    facts: {
+      title: "O que os dados ensinaram",
+      items: [
+        { value: "3 → 89", label: "inscritos em ~2 semanas", asOf: "20/11 → ~03/12/2026" },
+        { value: "~90%", label: "das views vêm dos Shorts; um Short teve 1.341 views e 64,1% de retenção" },
+        { value: "0,91% → 3,3%", label: "de CTR em 7 dias, depois de mudar a embalagem da thumb" },
+        { value: "3 + ~10", label: "episódios e Shorts por semana, planejados por um piloto diário do harness" },
+      ],
+    },
+    channel: {
+      name: "Regras Para Dormir",
+      handle: "@RegrasParaDormir",
+      href: "https://www.youtube.com/channel/UC4JDtFNWQER51MuhoFml1Mw",
+      cta: "Ver o canal no YouTube",
+      closing: "Toda publicação mede impressões, CTR e retenção em 48 h e em 7 dias. Os episódios estão no canal.",
+    },
+  },
   contact: {
     title: "Contato",
     about: [
@@ -578,6 +735,9 @@ Python, Django, FastAPI e LLMs. Mais de 5 anos de experiência. Inglês profissi
 
 ## Projeto em destaque
 - Arquivio (projeto pessoal): plataforma de inteligência documental. Conecta Google Drive, OneDrive, Notion e ClickUp; busca textual e semântica; perguntas com IA sobre os documentos indexados. FastAPI, Celery, Redis, PostgreSQL, React 19, Next.js. https://github.com/vitorlperez/Document-AI
+
+## Fluxo com IA
+- Criou o Herdr, harness de agentes com CLI própria em Python (hh): um piloto delega a workers e só aceita com evidência de revisor separado. Usado no hub financeiro e na construção deste site.
 
 ## Resultados (relatados pelo Vitor)
 - 10x de performance numa view Django ao trocar .all() por prefetch.

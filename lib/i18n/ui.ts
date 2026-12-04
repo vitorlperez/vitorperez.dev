@@ -16,6 +16,9 @@ export const UI_STRINGS = {
     copied: "Copiado",
     copyFailed: "Não foi possível copiar",
     opensNewTab: "(abre em nova aba)",
+    indexLoading: "Carregando índice…",
+    indexLoadError: "O índice animado não carregou. Use os links abaixo ou tente de novo.",
+    retry: "Tentar de novo",
   },
   en: {
     fictional: "Fictional data",
@@ -27,6 +30,9 @@ export const UI_STRINGS = {
     copied: "Copied",
     copyFailed: "Couldn't copy",
     opensNewTab: "(opens in a new tab)",
+    indexLoading: "Loading index…",
+    indexLoadError: "The animated index didn't load. Use the links below or try again.",
+    retry: "Try again",
   },
 } as const satisfies Record<Lang, Record<string, string>>;
 

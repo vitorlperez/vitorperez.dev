@@ -1,5 +1,6 @@
 import type { SiteDict } from "@/content/site/types";
 import type { Lang } from "@/lib/i18n/config";
+import { getUiStrings } from "@/lib/i18n/ui";
 import { IndexSheetTrigger } from "./IndexSheetTrigger";
 import { LangSwitch } from "./LangSwitch";
 
@@ -9,6 +10,7 @@ import { LangSwitch } from "./LangSwitch";
  * a barra existe, sem tocar no globals.css.
  */
 export function MobileBar({ dict, lang }: { dict: SiteDict; lang: Lang }) {
+  const ui = getUiStrings(lang);
   return (
     <header
       data-shell-inert
@@ -24,6 +26,9 @@ export function MobileBar({ dict, lang }: { dict: SiteDict; lang: Lang }) {
           label={dict.nav.indexLabel}
           openLabel={dict.nav.openIndex}
           closeLabel={dict.nav.closeIndex}
+          loadingLabel={ui.indexLoading}
+          errorLabel={ui.indexLoadError}
+          retryLabel={ui.retry}
         />
       </div>
     </header>

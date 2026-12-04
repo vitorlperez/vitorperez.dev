@@ -33,7 +33,7 @@ export function LangSwitch({ lang, ariaLabel, className }: { lang: Lang; ariaLab
   // Ordem fixa PT / EN nos dois idiomas; só o destaque muda.
   const [first, second] = lang === "pt" ? [current, link] : [link, current];
   return (
-    <div className={cx("inline-flex items-center rounded-full border border-linha-700", className)}>
+    <div className={cx("inline-flex items-center rounded-full border border-controle-500", className)}>
       {first}
       <span aria-hidden="true" className="text-sm text-controle-500">
         /

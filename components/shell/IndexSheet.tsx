@@ -8,7 +8,7 @@ import { MotionProvider } from "@/components/motion/MotionProvider";
 import { NavList } from "./NavList";
 import type { SiteDict } from "@/content/site/types";
 
-type Props = {
+export type IndexSheetProps = {
   open: boolean;
   /** returnFocus=false quando o fechamento vem de um link (o foco segue a âncora). */
   onClose: (returnFocus: boolean) => void;
@@ -19,18 +19,27 @@ type Props = {
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+// overflow inline que o <html> tinha antes de abrir (outra esteira pode ter posto um).
+let savedOverflow: string | null = null;
+
 function setPageInert(on: boolean) {
   const root = document.documentElement;
   document.querySelectorAll<HTMLElement>("[data-shell-inert]").forEach((el) => {
     el.inert = on;
   });
-  root.style.overflow = on ? "hidden" : "";
+  if (on && savedOverflow === null) {
+    savedOverflow = root.style.overflow;
+    root.style.overflow = "hidden";
+  } else if (!on && savedOverflow !== null) {
+    root.style.overflow = savedOverflow;
+    savedOverflow = null;
+  }
   if (on) root.dataset.sheetOpen = "true";
   else delete root.dataset.sheetOpen;
 }
 
 /** Bottom sheet do índice no mobile: diálogo modal, foco preso, Esc fecha e devolve o foco. */
-export default function IndexSheet({ open, onClose: onCloseProp, items, label, closeLabel }: Props) {
+export default function IndexSheet({ open, onClose: onCloseProp, items, label, closeLabel }: IndexSheetProps) {
   // Tira o inert ANTES de fechar: o foco só volta ao gatilho se ele já não estiver inert.
   const onClose = useCallback(
     (returnFocus: boolean) => {

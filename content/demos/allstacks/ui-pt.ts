@@ -1,6 +1,6 @@
 import type { AllstacksUi } from "./types";
 
-// Textos da janela (vão no First Load: desenham a réplica estática). Respostas ficam em ./pt.ts.
+// Textos da janela (só no chunk lazy da demo em PT). Respostas ficam em ./pt.ts.
 
 export const ui: AllstacksUi = {
   title: "Métricas de engenharia em linguagem natural",

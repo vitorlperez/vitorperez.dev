@@ -39,7 +39,7 @@ export type Lexicon = {
   team: readonly string[];
 };
 
-/** Textos da janela. Vão no First Load (desenham a réplica estática); o resto fica em ./pt|en. */
+/** Textos da janela (chunk lazy do idioma, como as respostas em ./pt|en). */
 export type AllstacksUi = {
   title: string;
   /** 2 frases sob a janela: o que a demo mostra. */

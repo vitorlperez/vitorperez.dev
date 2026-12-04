@@ -13,7 +13,7 @@ export type AllstacksAppProps = {
   fictionalLabel: string;
 };
 
-/** Demo interativa: estado + timer. O markup é o AllstacksView (o mesmo da réplica estática). */
+/** Demo interativa: estado + timer. O markup é o AllstacksView; a legenda fica logo abaixo. */
 export default function AllstacksApp({ ui, copy, resetLabel, fictionalLabel }: AllstacksAppProps) {
   const [state, setState] = useState<ViewState>(INITIAL_STATE);
   const timer = useRef<number | undefined>(undefined);
@@ -48,16 +48,19 @@ export default function AllstacksApp({ ui, copy, resetLabel, fictionalLabel }: A
   if (a && phase === 2) announce = a.kind === "help" ? `${a.sentence} ${ui.suggestions.join("; ")}` : a.sentence;
 
   return (
-    <AllstacksView
-      ui={ui}
-      resetLabel={resetLabel}
-      fictionalLabel={fictionalLabel}
-      state={state}
-      onInput={(input) => setState((s) => ({ ...s, input, error: false }))}
-      onAsk={ask}
-      onReset={reset}
-      inputRef={inputRef}
-      announce={announce}
-    />
+    <div className="flex flex-col items-start gap-4">
+      <AllstacksView
+        ui={ui}
+        resetLabel={resetLabel}
+        fictionalLabel={fictionalLabel}
+        state={state}
+        onInput={(input) => setState((s) => ({ ...s, input, error: false }))}
+        onAsk={ask}
+        onReset={reset}
+        inputRef={inputRef}
+        announce={announce}
+      />
+      <p className="max-w-[68ch] text-sm text-pretty text-papel-300">{ui.caption}</p>
+    </div>
   );
 }

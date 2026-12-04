@@ -9,11 +9,15 @@ import { Chart } from "./Chart";
 import type { AnswerModel } from "./engine";
 
 /**
- * Markup único da demo Allstacks. O app (AllstacksApp) e a réplica estática do fallback
- * (no index) renderizam ESTE componente; a réplica usa o estado inicial, então tem a altura do app.
- * Toda área que muda de conteúdo tem altura reservada (frase, gráfico h-64, consulta 6 linhas),
- * então trocar de pergunta não mexe na página. Sem Framer: barras crescem com CSS (scale), e a
- * regra global de reduced-motion do globals.css zera a transição.
+ * Markup da demo Allstacks (só no chunk lazy do idioma; nada disto vai para o First Load).
+ * Toda área que muda de conteúdo tem altura reservada, então trocar de pergunta não mexe na janela:
+ * - pergunta: 1 linha com reticências (<div>, não <p>: o `p { text-wrap: pretty }` global, fora de
+ *   layer, vence o `white-space: nowrap` do `truncate`);
+ * - frase: pior caso medido = 152 caracteres (resposta fora do repertório, PT) → 5 linhas até
+ *   640px e 4 linhas acima (coluna de resposta ≥ ~440px também no layout de 2 colunas, só em xl);
+ * - gráfico h-64; consulta: 6 linhas (h-40) numa coluna de 25rem, onde a linha mais longa (50
+ *   caracteres mono) cabe; abaixo de xl ela quebra (pre-wrap) em vez de esconder texto.
+ * Sem Framer: barras crescem com CSS (scale), e a regra global de reduced-motion zera a transição.
  */
 
 export type Phase = 0 | 1 | 2;
@@ -146,16 +150,19 @@ export function AllstacksView({
         {/* Conversa: pergunta → resposta (gráfico) | como foi lida → consulta */}
         <div className="border-t border-linha-700 pt-5">
           <p className="text-sm text-papel-400">{ui.questionLabel}</p>
-          <p title={asked ?? undefined} className={cx("mt-1 truncate text-md", asked ? "text-papel-50" : "text-papel-400")}>
+          <div
+            title={asked ?? undefined}
+            className={cx("mt-1 min-w-0 truncate text-md", asked ? "text-papel-50" : "text-papel-400")}
+          >
             {asked ? `“${asked}”` : ui.noQuestion}
-          </p>
+          </div>
 
-          <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
+          <div className="mt-4 grid gap-6 xl:grid-cols-[minmax(0,1fr)_25rem]">
             <div className="min-w-0">
               <p className="text-sm text-papel-400">{ui.answerLabel}</p>
               <p
                 className={cx(
-                  "mt-1 min-h-[5lh] text-base text-pretty sm:min-h-[4lh] lg:min-h-[3lh]",
+                  "mt-1 min-h-[5lh] text-base text-pretty sm:min-h-[4lh]",
                   answer && phase === 2 ? "text-papel-50" : "text-papel-400",
                 )}
               >
@@ -185,7 +192,7 @@ export function AllstacksView({
               </div>
             </div>
 
-            <div className="flex min-w-0 flex-col gap-4 border-linha-700 max-lg:border-t max-lg:pt-5 lg:border-l lg:pl-6">
+            <div className="flex min-w-0 flex-col gap-4 border-linha-700 max-xl:border-t max-xl:pt-5 xl:border-l xl:pl-6">
               <div>
                 <p className="text-sm text-papel-400">{ui.readLabel}</p>
                 <dl className="mt-1.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
@@ -216,7 +223,7 @@ export function AllstacksView({
                 <pre
                   tabIndex={0}
                   aria-labelledby={queryId}
-                  className="mt-1 h-40 overflow-auto rounded-control border border-linha-700 bg-rio-950 px-3 py-2 font-mono text-xs leading-6 text-papel-300"
+                  className="mt-1 h-40 overflow-auto rounded-control border border-linha-700 bg-rio-950 px-3 py-2 font-mono text-xs leading-6 whitespace-pre-wrap text-papel-300 [overflow-wrap:anywhere]"
                 >
                   <code>{chart ? chart.query.join("\n") : ui.queryEmpty}</code>
                 </pre>

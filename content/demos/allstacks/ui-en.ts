@@ -1,6 +1,6 @@
 import type { AllstacksUi } from "./types";
 
-// Window strings (shipped in First Load: they draw the static replica). Answers live in ./en.ts.
+// Window strings (only in the lazy EN demo chunk). Answers live in ./en.ts.
 
 export const ui: AllstacksUi = {
   title: "Engineering metrics in natural language",

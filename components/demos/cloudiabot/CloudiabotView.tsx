@@ -102,7 +102,8 @@ export function CloudiabotView({
                 {typing ? (
                   <li aria-hidden="true" className={cx(bubble, "self-start rounded-bl-control border-brand-line bg-brand-wash")}>
                     {reduce ? (
-                      <span className="text-papel-400">{ui.typingStatic}</span>
+                      // papel-300: papel-400 sobre brand-wash dá 4,37:1 (abaixo de AA); papel-300 = 6,94:1.
+                      <span className="text-papel-300">{ui.typingStatic}</span>
                     ) : (
                       <span className="flex h-[1lh] items-center gap-1">
                         {[0, 1, 2].map((i) => (

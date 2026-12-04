@@ -4,11 +4,13 @@ import type { ChartModel } from "./engine";
 
 /**
  * Rampa de `brand` (direcao-v2.md §1.3): o tom da empresa misturado ao fundo da janela (rio-800).
- * O destaque (`top`) vai a 100%; os outros pontos de 65% a 85% conforme o valor, todos ≥ 3:1 sobre
- * rio-800 (65% = 3,17:1 medido; v6-estado.md). Resolve no elemento: dentro de [data-brand].
+ * O destaque (`top`) vai a 100%; os outros pontos de 65% a 75% conforme o valor, todos ≥ 3:1 sobre
+ * rio-800 (65% = 3,17:1, 75% = 3,78:1; v6-estado.md). O teto de 75% mantém o destaque ≥ 1,48:1
+ * acima da maior barra comum (com 85% era 1,26:1 e a barra de destaque quase não se separava).
+ * Resolve no elemento: dentro de [data-brand].
  */
 const RAMP_MIN = 65;
-const RAMP_SPAN = 20;
+const RAMP_SPAN = 10;
 const rampColor = (pct: number) => `color-mix(in srgb, var(--brand, var(--color-barro-400)) ${pct}%, var(--color-rio-800))`;
 
 /**

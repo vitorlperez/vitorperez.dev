@@ -9,6 +9,7 @@ import type { SectionProps } from "@/content/site/types";
 import { getUiStrings } from "@/lib/i18n/ui";
 import { LinkP2 } from "../curiosities/LinkP2";
 import { RuleHeading, fadeSiblings, row } from "./ledger";
+import { OpenOnHash } from "./OpenOnHash";
 import { WorkflowSetup } from "./Setup";
 import { getWorkflowStrings } from "./strings";
 
@@ -167,7 +168,10 @@ export default async function WorkflowSection({ dict, lang }: SectionProps) {
 
       {/* Fechado: o <details> fechado não tem caixa, então o LazyDemo (gatilho "viewport") só
           monta a demo depois de aberto; a altura muda só por ação da pessoa (CLS 0). */}
+      {/* #fluxo-bastidores (citação, ou o reload do "Tentar de novo" da demo) abre o replay. */}
+      <OpenOnHash hash="fluxo-bastidores" target="fluxo-bastidores-replay" />
       <Disclosure
+        id="fluxo-bastidores-replay"
         summary={ws.showReplay}
         className="mt-6 [&::details-content]:[overflow-clip-margin:0.5rem]"
         contentClassName="pt-4 pb-2"

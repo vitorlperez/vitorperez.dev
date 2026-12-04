@@ -447,8 +447,12 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
               data-spotlight=""
               data-brand={r.brand}
               style={{ "--i": i } as CSSProperties}
-              // Hover/foco da linha: fundo brand-wash (§1.3), no lugar do rio-900 de antes.
-              className="relative scroll-mt-6 border-t border-linha-700 py-6 pl-4 transition-colors duration-(--duration-micro) ease-standard hover:bg-brand-wash focus-within:bg-brand-wash md:grid md:grid-cols-[8.5rem_minmax(0,1fr)] md:gap-x-8 md:py-8 md:pl-5 lg:scroll-mt-20"
+              // Hover/foco da linha: fundo brand-wash (§1.3), no lugar do rio-900 de antes. Foco só por
+              // teclado (:focus-visible), para o wash não ficar depois de um clique. Sob o wash, o
+              // papel-400 cai para ~4,3:1; sobe para papel-300 (AA). O `!` cobre a linha focada por
+              // teclado enquanto o ponteiro está em outra: o M4 (globals.css, seletor com #id) a
+              // esmaeceria para papel-400 sobre o wash.
+              className="relative scroll-mt-6 border-t border-linha-700 py-6 pl-4 transition-colors duration-(--duration-micro) ease-standard hover:bg-brand-wash has-[:focus-visible]:bg-brand-wash hover:[&_.text-papel-400]:text-papel-300 has-[:focus-visible]:[&_.text-papel-400]:text-papel-300 has-[:focus-visible]:[&_[data-ink]]:text-papel-300! md:grid md:grid-cols-[8.5rem_minmax(0,1fr)] md:gap-x-8 md:py-8 md:pl-5 lg:scroll-mt-20"
             >
               {/* Fio da empresa: 2px em `brand` na borda esquerda, desce de cima para baixo depois
                   que o fio de cima (X1) atravessa a linha. Embrulhado porque os filhos diretos da

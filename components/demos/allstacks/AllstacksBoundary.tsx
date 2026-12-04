@@ -1,0 +1,22 @@
+"use client";
+
+import { Component, type ReactNode } from "react";
+
+type Props = { renderError: () => ReactNode; children: ReactNode };
+type State = { failed: boolean };
+
+/**
+ * Captura a falha do chunk (offline, deploy novo) antes do boundary genérico do LazyDemo, para
+ * mostrar a réplica + "Tentar de novo" em vez de uma linha solta. O pai troca a `key` para remontar.
+ */
+export class AllstacksBoundary extends Component<Props, State> {
+  state: State = { failed: false };
+
+  static getDerivedStateFromError(): State {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? this.props.renderError() : this.props.children;
+  }
+}

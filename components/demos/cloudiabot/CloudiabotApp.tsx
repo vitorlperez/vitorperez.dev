@@ -38,6 +38,8 @@ export default function CloudiabotApp({ copy, fictionalLabel }: CloudiabotAppPro
   const { ui, script } = copy;
   const [s, setS] = useState<State>(() => initial(copy));
   const [reduce, setReduce] = useState(false);
+  /** Quantas vezes a conversa foi reiniciada (o reinício também é anunciado). */
+  const [resets, setResets] = useState(0);
   const timers = useRef<number[]>([]);
   const logRef = useRef<HTMLDivElement>(null);
   const repliesRef = useRef<HTMLDivElement>(null);
@@ -79,6 +81,7 @@ export default function CloudiabotApp({ copy, fictionalLabel }: CloudiabotAppPro
     clearTimers();
     wantFocus.current = true;
     setS(initial(copy));
+    setResets((n) => n + 1);
     logRef.current?.scrollTo({ top: 0 });
   }
 
@@ -89,18 +92,26 @@ export default function CloudiabotApp({ copy, fictionalLabel }: CloudiabotAppPro
     log.scrollTo({ top: log.scrollHeight, behavior: reducedMotion() ? "auto" : "smooth" });
   }, [shown, typing, userIdx]);
 
-  // Respostas novas na tela: foco na primeira (ou em "Reiniciar conversa" no fim).
+  // Respostas novas na tela: foco na primeira (ou em "Reiniciar conversa" no fim). Só se o foco
+  // ainda estiver onde o deixamos (grupo de respostas, ou perdido no body): quem foi com Tab para
+  // a conversa ou para o JSON enquanto o bot digitava não perde o lugar.
   useEffect(() => {
     if (typing || !wantFocus.current) return;
     wantFocus.current = false;
-    repliesRef.current?.querySelector<HTMLButtonElement>("[data-reply]")?.focus({ preventScroll: true });
+    const group = repliesRef.current;
+    const active = document.activeElement;
+    if (active && active !== document.body && active !== group && !group?.contains(active)) return;
+    group?.querySelector<HTMLButtonElement>("[data-reply]")?.focus({ preventScroll: true });
   }, [s, typing]);
 
   const replies = options(conv, script);
   let announce = "";
-  if (!typing && userIdx >= 0) {
+  if (!typing && (userIdx >= 0 || resets > 0)) {
+    // Depois de reiniciar, anuncia de novo a pergunta inicial com as opções.
     const text = conv.messages.slice(userIdx + 1).map(speak).join(" ");
     announce = done ? fill(ui.announceDone, { text }) : fill(ui.announce, { text, options: replies.map((r) => r.label).join(", ") });
+    // Reinícios seguidos geram o mesmo texto: alterna um espaço fixo no fim para a região falar de novo.
+    if (userIdx < 0 && resets % 2 === 0) announce += "\u00a0";
   }
 
   return (

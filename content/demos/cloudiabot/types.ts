@@ -60,8 +60,6 @@ export type CloudiabotUi = {
   clinicRole: string;
   chatLabel: string;
   repliesLabel: string;
-  /** Rótulo acessível dos 3 pontos animados. */
-  typing: string;
   /** Texto estático no reduced-motion. */
   typingStatic: string;
   restart: string;

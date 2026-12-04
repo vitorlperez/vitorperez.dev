@@ -12,7 +12,6 @@ export const copy: CloudiabotCopy = {
     clinicRole: "Assistente automática",
     chatLabel: "Conversa",
     repliesLabel: "Respostas rápidas",
-    typing: "Assistente digitando",
     typingStatic: "digitando…",
     restart: "Reiniciar conversa",
     flowLabel: "Mapa do fluxo",

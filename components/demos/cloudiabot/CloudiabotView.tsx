@@ -8,9 +8,11 @@ import { eventLines, NODES, type Msg, type NodeId, type ReplyOption, type Webhoo
 
 /**
  * Markup da demo Cloudiabot (só no chunk lazy, nunca no First Load).
- * Altura estável: a conversa rola dentro de uma caixa de altura fixa, as respostas rápidas têm
- * altura reservada (2 linhas em coluna estreita, 1 a partir de 26rem), o mapa tem 5 nós h-10 e o
- * JSON tem 8 linhas (h-44). Nenhuma etapa muda a altura da janela.
+ * Altura estável: a conversa rola dentro de uma caixa de altura fixa (h-80 em coluna única; com 2
+ * colunas ela preenche a altura da coluna direita, que é fixa), as respostas rápidas têm altura
+ * reservada (2 linhas em coluna estreita, 1 a partir de 26rem), o mapa tem 5 nós h-10 e o JSON tem
+ * 8 linhas (h-45 = 8×20 + py-2 + borda). Nenhuma etapa muda a altura da janela.
+ * Containers nomeados: /demo (janela inteira: 2 colunas) e /chat (respostas rápidas).
  * Movimento só em CSS (sem Framer): balões entram com @starting-style; o reduced-motion global
  * do globals.css zera as transições.
  */
@@ -33,11 +35,14 @@ export type ViewProps = {
   repliesRef: Ref<HTMLDivElement>;
 };
 
-const enter =
-  "transition-[opacity,translate,scale] duration-(--duration-ui) ease-out-expo " +
-  "starting:translate-y-2 starting:scale-[.98] starting:opacity-0";
-/** [GNK] pop: mola até o token --ease-spring existir no tema (E12). */
-const pop = "ease-[var(--ease-spring,cubic-bezier(0.34,1.56,0.64,1))] starting:scale-90";
+/*
+ * Entrada dos balões. Base + um dos dois finais, nunca os dois: o cx não deduplica e a regra
+ * gerada depois no CSS venceria (era isso que matava o pop na r1).
+ */
+const enterBase = "transition-[opacity,translate,scale] starting:translate-y-2 starting:opacity-0";
+const enter = `${enterBase} duration-(--duration-ui) ease-out-expo starting:scale-[.98]`;
+/** [GNK] pop do horário: nasce em .9 e passa de 1 antes de assentar (mola; token --ease-spring da E12 quando existir). */
+const pop = `${enterBase} duration-(--duration-reveal) ease-[var(--ease-spring,cubic-bezier(0.34,1.56,0.64,1))] starting:scale-90`;
 
 const bubble = "max-w-[85%] rounded-window border px-3 py-2 text-sm text-papel-50";
 
@@ -65,8 +70,8 @@ export function CloudiabotView({
 
   return (
     <DemoFrame title={ui.title} fictionalLabel={fictionalLabel} actions={<ResetButton label={resetLabel} onReset={onReset} />}>
-      <div className="@container">
-        <div className="grid gap-6 @2xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="@container/demo">
+        <div className="grid gap-6 @2xl/demo:grid-cols-[minmax(0,1fr)_20rem]">
           {/* Mensageiro genérico (cores do tema, sem marca) */}
           <div className="@container/chat flex min-w-0 flex-col overflow-hidden rounded-window border border-linha-700 bg-rio-950">
             <div className="flex h-14 shrink-0 items-center gap-3 border-b border-linha-700 px-3">
@@ -87,7 +92,8 @@ export function CloudiabotView({
               tabIndex={0}
               role="region"
               aria-label={ui.chatLabel}
-              className="h-80 overflow-y-auto overscroll-contain px-3 py-4 @2xl:h-89"
+              // 2 colunas: h-0 + grow não conta na altura da linha do grid; a caixa estica até a coluna direita.
+              className="h-80 overflow-y-auto overscroll-contain px-3 py-4 @2xl/demo:h-0 @2xl/demo:grow"
             >
               <ol className="flex flex-col gap-2">
                 {messages.map((m) => (
@@ -196,7 +202,7 @@ export function CloudiabotView({
                 tabIndex={0}
                 aria-label={ui.webhookRegion}
                 aria-describedby={hookId}
-                className="mt-1.5 h-44 overflow-auto rounded-control border border-linha-700 bg-rio-950 px-3 py-2 font-mono text-xs leading-5 text-papel-300"
+                className="mt-1.5 h-45 overflow-auto rounded-control border border-linha-700 bg-rio-950 px-3 py-2 font-mono text-xs leading-5 text-papel-300"
               >
                 {event ? (
                   <code>
@@ -225,7 +231,7 @@ export function CloudiabotView({
 function Bubble({ m, label }: { m: Msg; label: string }) {
   if (m.from === "user") {
     return (
-      <li className={cx(bubble, "origin-bottom-right self-end rounded-br-control border-marca-900 bg-marca-900", enter, m.pop && pop)}>
+      <li className={cx(bubble, "origin-bottom-right self-end rounded-br-control border-marca-900 bg-marca-900", m.pop ? pop : enter)}>
         {m.text}
       </li>
     );

@@ -363,6 +363,121 @@ p { text-wrap: pretty; }
   html[data-motion="on"][data-motion-ready] .stack-strip:has(:focus-visible) .stack-strip__track { animation: none; }
 }
 
+/* ───────── E12-c · Arquivio (A1–A2), Experiência (X2–X5) e régua do índice (M2) ─────────
+ * Mesmo contrato: sem JS, com RM ou na impressão, o estado estático é o final. */
+@keyframes arq-wire { from { transform: scaleY(0); } }
+@keyframes arq-packet {
+  from { transform: translateY(-100%); opacity: 0; }
+  6%, 94% { opacity: 1; }
+  to { transform: none; opacity: 0; }
+}
+@keyframes arq-hit { 0%, 100% { opacity: 0; } 30%, 70% { opacity: 1; } }
+
+/* A2: fio, pacote e borda acesa não existem fora do motion (as setas ficam inteiras). */
+.arq-wire, .arq-packet { display: none; }
+/* X3: a cópia da contagem só aparece enquanto conta. */
+.count__out { display: none; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* A1: chips da stack sobem em sequência (--stagger-chip; o 9º em diante com o 8º). */
+  html[data-motion="on"] [data-reveal="rise"][data-revealed] > * {
+    animation: rise var(--duration-reveal) var(--ease-out-soft) backwards;
+    animation-delay: calc(min(var(--i, 0), var(--stagger-max)) * var(--stagger-chip));
+  }
+  /* Citação (runtime): o título citado já chega no estado final, sem animação de entrada. */
+  html[data-motion="on"] [data-reveal][data-revealed="cite"],
+  html[data-motion="on"] [data-reveal][data-revealed="cite"] > * { animation: none; }
+
+  /* A2 · diagrama: fio no eixo das setas (centro em 1.5rem + 10px), atrás das caixas. */
+  html[data-motion="on"] .arq-wire,
+  html[data-motion="on"] .arq-packet {
+    display: block; position: absolute; inset-block: 0; pointer-events: none;
+  }
+  html[data-motion="on"] .arq-wire {
+    left: calc(2.125rem - 0.5px); width: 1px;
+    background: var(--color-controle-500); transform-origin: top;
+  }
+  /* O pacote é a ponta do fio: um ponto ocre de 6px no pé de uma faixa da altura do diagrama. */
+  html[data-motion="on"] .arq-packet { left: calc(2.125rem - 3px); width: 6px; opacity: 0; }
+  html[data-motion="on"] .arq-packet::after {
+    content: ""; position: absolute; left: 0; bottom: -3px; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--color-barro-400);
+  }
+  html[data-motion="on"] .arq .arq-stem { opacity: 0; }
+  html[data-motion="on"] .arq-node::after {
+    content: ""; position: absolute; inset: -1px; border: 1px solid var(--color-barro-400);
+    border-radius: inherit; pointer-events: none; opacity: 0;
+  }
+  /* Scroll-driven: a faixa cover 10%→65% equivale à "entry 25% → cover 65%" do adendo para um
+     diagrama de ~500px, e em cover dá para repartir a faixa entre as caixas (n de count). */
+  @supports (animation-timeline: view()) {
+    html[data-motion="on"] .arq { view-timeline: --arq block; }
+    html[data-motion="on"] .arq-wire,
+    html[data-motion="on"] .arq-packet,
+    html[data-motion="on"] .arq-node::after {
+      animation-timing-function: linear; animation-fill-mode: both;
+      animation-duration: auto; animation-timeline: --arq;
+    }
+    html[data-motion="on"] .arq-wire { animation-name: arq-wire; animation-range: cover 10% cover 65%; }
+    html[data-motion="on"] .arq-packet { animation-name: arq-packet; animation-range: cover 10% cover 65%; }
+    html[data-motion="on"] .arq-node::after {
+      animation-name: arq-hit;
+      animation-range:
+        cover calc(10% + 55% * var(--n) / var(--count))
+        cover calc(10% + 55% * (var(--n) + 1) / var(--count));
+    }
+  }
+  /* Sem scroll-driven (Firefox): a mesma sequência por tempo, 1,6s, depois do reveal do bloco. */
+  @supports not (animation-timeline: view()) {
+    html[data-motion="on"] .arq[data-revealed] .arq-wire { animation: arq-wire 1.6s linear both; }
+    html[data-motion="on"] .arq[data-revealed] .arq-packet { animation: arq-packet 1.6s linear both; }
+    html[data-motion="on"] .arq[data-revealed] .arq-node::after {
+      animation: arq-hit calc(1.6s / var(--count)) linear calc(1.6s * var(--n) / var(--count)) both;
+    }
+  }
+
+  /* X3 · contagem: o valor real fica no fluxo (largura final reservada, lido pelo leitor de tela)
+     e transparente até o fim; a cópia aria-hidden por cima mostra o número contando. */
+  html[data-motion="on"] [data-count] { position: relative; }
+  html[data-motion="on"] [data-count]:not([data-counted]) > .count__real { color: transparent; }
+  html[data-motion="on"] [data-count][data-counting] > .count__out {
+    display: block; position: absolute; left: 0; top: 0; white-space: nowrap;
+  }
+
+  /* X5 · chip do filtro pressionado: o fundo marca-900 entra de opacity 0 (@starting-style). */
+  html[data-motion="on"] .chip-press[aria-pressed="true"] {
+    position: relative; isolation: isolate; background-color: transparent;
+  }
+  html[data-motion="on"] .chip-press[aria-pressed="true"]::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    background: var(--color-marca-900);
+    transition: opacity var(--duration-ui) var(--ease-out-soft);
+  }
+  @starting-style {
+    html[data-motion="on"] .chip-press[aria-pressed="true"]::before { opacity: 0; }
+  }
+
+  /* M2 · régua de leitura: trilho inteiro e preenchimento ocre na proporção lida da seção (a
+     view-timeline --tl vem do Rail). Sem suporte: o traço binário (aria-current) de sempre. */
+  @supports (animation-timeline: view()) and (timeline-scope: none) {
+    /* Trilho inteiro; o da seção ativa um tom acima (o ocre agora é só o preenchimento). */
+    html[data-motion="on"] .nav-ruler { scale: 1; }
+    html[data-motion="on"] [aria-current="location"] > .nav-ruler { background-color: var(--color-controle-500); }
+    html[data-motion="on"] .nav-ruler::after {
+      content: ""; position: absolute; inset: 0; background: var(--color-barro-400);
+      transform-origin: left;
+      animation: fill linear both; animation-duration: auto;
+      animation-timeline: var(--tl); animation-range: entry 0% exit 0%;
+    }
+  }
+}
+
+/* M4 (X2) · esmaecer vizinhos: com ponteiro fino, as outras linhas do ledger passam o texto para
+   papel-400 (AA sobre rio-950), em cor e não opacity. Igual com RM (não há movimento). */
+@media (hover: hover) and (pointer: fine) {
+  .ledger:has(> li:hover) > li:not(:hover) [data-ink] { color: var(--color-papel-400); }
+}
+
 /* M8 troca de idioma: view transition entre documentos (LangSwitch navega por <a href>). */
 @view-transition { navigation: auto; }
 ::view-transition-old(root) { animation: vt-out var(--duration-vt-out) var(--ease-in-quick) both; }

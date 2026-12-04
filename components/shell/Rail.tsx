@@ -3,13 +3,38 @@ import { LinkOut } from "@/components/ui/LinkOut";
 import { getUiStrings } from "@/lib/i18n/ui";
 import type { Lang } from "@/lib/i18n/config";
 import { LangSwitch } from "./LangSwitch";
-import { NavList } from "./NavList";
+import { NavList, sectionTimeline } from "./NavList";
+
+/** Só ids simples viram seletor e nome de timeline no CSS gerado abaixo. */
+const SAFE_ID = /^[a-z][a-z0-9-]*$/;
+
+/**
+ * M2 (E12-c): cada seção do índice declara uma view-timeline com nome próprio, e o <body> as
+ * expõe (timeline-scope) para o traço do índice, que fica fora delas. Gerado dos ids do índice
+ * para não repetir a lista no globals.css; só vale com suporte e sem reduced-motion.
+ */
+function ReadingTimelines({ ids }: { ids: string[] }) {
+  const safe = ids.filter((id) => SAFE_ID.test(id));
+  if (!safe.length) return null;
+  const css =
+    "@supports (animation-timeline: view()) and (timeline-scope: none){@media (prefers-reduced-motion: no-preference){" +
+    `body{timeline-scope:${safe.map(sectionTimeline).join(",")}}` +
+    safe.map((id) => `#${id}{view-timeline:${sectionTimeline(id)} block}`).join("") +
+    "}}";
+  // href + precedence: o React 19 iça o <style> para o <head> (e não o duplica).
+  return (
+    <style href="m2-reading-timelines" precedence="default">
+      {css}
+    </style>
+  );
+}
 
 /**
  * Coluna fixa do desktop (≥1024px, §4): nome, cargo, índice com scrollspy, idioma, links.
  * A1 (E12-a): com 7 itens no índice, a pilha de 4 links não cabia em 720px de altura (precisava de
  * 776). Os links vão para uma grade de 2 colunas e, abaixo de 800px de altura, o respiro encolhe;
  * overflow-y-auto é a rede para janelas ainda mais baixas. view-transition-name: rail (M8).
+ * M2 (E12-c): régua de leitura no traço de cada item (ReadingTimelines + NavList).
  */
 export function Rail({ dict, lang }: { dict: SiteDict; lang: Lang }) {
   const ui = getUiStrings(lang);
@@ -26,6 +51,7 @@ export function Rail({ dict, lang }: { dict: SiteDict; lang: Lang }) {
           {dict.nav.indexLabel}
         </p>
         <NavList items={dict.nav.items} />
+        <ReadingTimelines ids={dict.nav.items.map((item) => item.id)} />
       </nav>
 
       <div className="mt-auto flex flex-col items-start gap-6 pt-6 [@media(max-height:800px)]:gap-4 [@media(max-height:800px)]:pt-4">

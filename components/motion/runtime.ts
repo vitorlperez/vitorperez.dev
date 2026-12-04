@@ -1,6 +1,7 @@
 /**
  * M0 · runtime de movimento (direcao-motion.md §(b) "Base compartilhada"). Sem framer-motion, sem
- * listener de scroll: dois IntersectionObserver (reveal 1× de [data-reveal]; pausa de [data-loop]
+ * listener de scroll: dois IntersectionObserver (reveal 1× de [data-reveal] e contagem 1× de
+ * [data-count], X3; pausa de [data-loop]
  * fora da tela), um pointermove delegado (rAF) para [data-spotlight]/[data-magnetic], um clique
  * delegado em [data-tec], o relógio de [data-clock] (H4) e o fim da coreografia do hero (H2).
  * Iniciado pelo ShellEffects; devolve a função de limpeza.
@@ -16,6 +17,10 @@
  * Experiência (experience/Ledger.tsx) escuta e aplica o filtro daquela tecnologia.
  */
 export const FILTER_EVENT = "pa:filter";
+/** Evento da citação da caixa de pergunta (hero/cite.ts: ASK_CITE_EVENT), repetido aqui sem import. */
+const CITE_EVENT = "pa:ask-cite";
+/** X3: duração da contagem (espelha --duration-count). */
+const COUNT_MS = 1200;
 /** Seção que o clique em [data-tec] rola até ela antes de filtrar. */
 const FILTER_TARGET_ID = "experiencia";
 /** Magnetismo (M5): deslocamento máximo e raio de captura (× o maior lado do botão). */
@@ -42,11 +47,16 @@ export function startMotion(): () => void {
   // nem em loop: não observa.
   if (root.dataset.motion === "on") {
     try {
+      const counts = new Map<Element, () => void>();
       const reveal = new IntersectionObserver(
         (entries) => {
           for (const e of entries) {
             if (!e.isIntersecting) continue;
-            e.target.setAttribute("data-revealed", "");
+            if (e.target.hasAttribute("data-count")) {
+              // X3 dentro de painel recolhido (altura 0, overflow oculto): a interseção vem vazia.
+              if (e.intersectionRatio <= 0) continue;
+              counts.set(e.target, countUp(e.target as HTMLElement, root.lang, () => counts.delete(e.target)));
+            } else e.target.setAttribute("data-revealed", "");
             reveal.unobserve(e.target);
           }
         },
@@ -55,11 +65,31 @@ export function startMotion(): () => void {
       const loops = new IntersectionObserver((entries) => {
         for (const e of entries) e.target.toggleAttribute("data-offscreen", !e.isIntersecting);
       });
-      document.querySelectorAll("[data-reveal]:not([data-revealed])").forEach((el) => reveal.observe(el));
+      document
+        .querySelectorAll("[data-reveal]:not([data-revealed]), [data-count]:not([data-counted])")
+        .forEach((el) => reveal.observe(el));
       document.querySelectorAll("[data-loop]").forEach((el) => loops.observe(el));
+
+      // Citação da caixa de pergunta: o título citado chega já no estado final (data-revealed="cite",
+      // sem animação), para o sublinhado ocre de cite.ts não se desenhar sobre um texto ainda
+      // subindo da máscara (direcao-motion.md, Riscos). Mesmo alvo que cite.ts escolhe.
+      const onCite = (e: Event) => {
+        const id = (e as CustomEvent<{ id?: string }>).detail?.id;
+        const target = id ? document.getElementById(id) : null;
+        if (!target) return;
+        const heading = target.matches("h1, h2, h3, h4") ? target : (target.querySelector("h2, h3, h4") ?? target);
+        const el = heading.closest("[data-reveal]") ?? heading.querySelector("[data-reveal]");
+        if (!el || el.hasAttribute("data-revealed")) return;
+        el.setAttribute("data-revealed", "cite");
+        reveal.unobserve(el);
+      };
+      window.addEventListener(CITE_EVENT, onCite);
       cleanups.push(() => {
+        window.removeEventListener(CITE_EVENT, onCite);
         reveal.disconnect();
         loops.disconnect();
+        // StrictMode/desmontagem no meio de uma contagem: vai ao valor final.
+        counts.forEach((finish) => finish());
       });
     } catch {
       // Sem IntersectionObserver: nada pode ficar esperando um reveal que não vem.
@@ -190,4 +220,52 @@ export function startMotion(): () => void {
   cleanups.push(() => document.removeEventListener("click", onClick));
 
   return () => cleanups.forEach((fn) => fn());
+}
+
+/**
+ * X3 · contador ([GNK]): o número de [data-count] vai de 0 ao valor em COUNT_MS, out-expo, no
+ * [data-count-num] de uma cópia aria-hidden sobreposta ao valor real (que fica no DOM, transparente, para
+ * o leitor de tela e para reservar a largura final: sem salto de layout). Formata no idioma da
+ * página (Intl), com as casas decimais e o agrupamento que o texto original usa; o último quadro
+ * devolve exatamente o texto do servidor. Devolve a função que encerra no valor final.
+ */
+function countUp(el: HTMLElement, lang: string, onEnd: () => void): () => void {
+  const out = el.querySelector<HTMLElement>("[data-count-num]");
+  const to = Number(el.dataset.count);
+  const final = out?.textContent ?? "";
+  let frame = 0;
+  const finish = () => {
+    cancelAnimationFrame(frame);
+    if (out) out.textContent = final;
+    el.removeAttribute("data-counting");
+    el.setAttribute("data-counted", "");
+    onEnd();
+  };
+  if (!out || !Number.isFinite(to)) {
+    finish();
+    return finish;
+  }
+  const dec = Number(el.dataset.countDec) || 0;
+  let fmt: Intl.NumberFormat;
+  try {
+    fmt = new Intl.NumberFormat(lang || undefined, {
+      minimumFractionDigits: dec,
+      maximumFractionDigits: dec,
+      useGrouping: el.hasAttribute("data-count-group"),
+    });
+  } catch {
+    finish();
+    return finish;
+  }
+  const t0 = performance.now();
+  const step = (now: number) => {
+    const t = Math.min(1, (now - t0) / COUNT_MS);
+    if (t >= 1) return finish();
+    out.textContent = fmt.format(to * (1 - Math.pow(2, -10 * t)));
+    frame = requestAnimationFrame(step);
+  };
+  out.textContent = fmt.format(0);
+  el.setAttribute("data-counting", "");
+  frame = requestAnimationFrame(step);
+  return finish;
 }

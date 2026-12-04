@@ -2,7 +2,16 @@
 
 import { ChevronDown } from "lucide-react";
 import { FILTER_EVENT } from "@/components/motion/runtime";
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { flushSync } from "react-dom";
 import AllstacksDemo from "@/components/demos/allstacks";
 import CloudiabotDemo from "@/components/demos/cloudiabot";
@@ -303,33 +312,38 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
     moreRef.current?.focus();
   }, [tech]);
 
+  /** Aplica o filtro (ou limpa, com null) e escreve a linha do status (aria-live). */
+  const applyTech = useCallback(
+    (next: string | null) => {
+      setTech(next);
+      if (!next) {
+        setStatus(s.cleared(rows.length));
+        return;
+      }
+      const users = rows.filter((r) => r.stack.includes(next)).map((r) => r.company);
+      const list = new Intl.ListFormat(s.listLocale, { style: "long", type: "conjunction" }).format(users);
+      setStatus(s.usedAt(next, list, users.length, rows.length));
+    },
+    [rows, s],
+  );
+
   function pickTech(t: string | null) {
     const next = t === tech ? null : t;
     if (next === null && t !== null && !allTech && techs.indexOf(t) >= VISIBLE_TECH) focusMore.current = true;
-    setTech(next);
-    if (!next) {
-      setStatus(s.cleared(rows.length));
-      return;
-    }
-    const users = rows.filter((r) => r.stack.includes(next)).map((r) => r.company);
-    const list = new Intl.ListFormat(s.listLocale, { style: "long", type: "conjunction" }).format(users);
-    setStatus(s.usedAt(next, list, users.length, rows.length));
+    applyTech(next);
   }
 
-  // Faixa de stack do hero (S1): o runtime despacha pa:filter com o nome da tecnologia e já rola
-  // até #experiencia. Aplica (não alterna) o filtro; nome fora da lista é ignorado.
+  // X5 · faixa de stack do hero (S1): o runtime despacha pa:filter com o nome exato da tecnologia
+  // e já rola até #experiencia. Aplica (não alterna) e anuncia; nome fora da lista é ignorado. Um
+  // chip fora dos 12 visíveis aparece na hora (shownTech) e entra com o @starting-style do X5.
   useEffect(() => {
     const onFilter = (e: Event) => {
       const t = (e as CustomEvent<unknown>).detail;
-      if (typeof t !== "string" || !techs.includes(t)) return;
-      setTech(t);
-      const users = rows.filter((r) => r.stack.includes(t)).map((r) => r.company);
-      const list = new Intl.ListFormat(s.listLocale, { style: "long", type: "conjunction" }).format(users);
-      setStatus(s.usedAt(t, list, users.length, rows.length));
+      if (typeof t === "string" && techs.includes(t)) applyTech(t);
     };
     window.addEventListener(FILTER_EVENT, onFilter);
     return () => window.removeEventListener(FILTER_EVENT, onFilter);
-  }, [techs, rows, s]);
+  }, [techs, applyTech]);
 
   // O chip ativo nunca fica escondido atrás de "Mais tecnologias".
   const hiddenCount = Math.max(0, techs.length - VISIBLE_TECH);
@@ -343,13 +357,13 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
         </p>
         <ul className="mt-3 flex flex-wrap gap-2" id="experiencia-tecnologias">
           <li>
-            <ToggleChip pressed={tech === null} onClick={() => pickTech(null)}>
+            <ToggleChip pressed={tech === null} onClick={() => pickTech(null)} className="chip-press">
               {allLabel}
             </ToggleChip>
           </li>
           {shownTech.map((t) => (
             <li key={t}>
-              <ToggleChip pressed={tech === t} onClick={() => pickTech(t)}>
+              <ToggleChip pressed={tech === t} onClick={() => pickTech(t)} className="chip-press">
                 {t}
               </ToggleChip>
             </li>
@@ -375,8 +389,11 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
         </p>
       </div>
 
-      <ol className="mt-8 max-w-demo border-t border-linha-700">
-        {rows.map((r) => {
+      {/* X1: cada linha revela com o fio de cima se desenhando (data-reveal="row", o fio é o
+          border-t da própria linha). X2: spotlight (M3) e, com ponteiro fino, as vizinhas da linha
+          sob o cursor passam o texto [data-ink] para papel-400 (M4, .ledger em globals.css). */}
+      <ol className="ledger mt-8 max-w-demo border-b border-linha-700">
+        {rows.map((r, i) => {
           const isOpen = open === r.id;
           const demoOpen = demo === r.id;
           const dim = tech !== null && !r.stack.includes(tech);
@@ -392,11 +409,15 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                 if (el) rowRefs.current.set(r.id, el);
                 else rowRefs.current.delete(r.id);
               }}
-              className="scroll-mt-6 border-b lg:scroll-mt-20 border-linha-700 py-6 md:grid md:grid-cols-[9rem_minmax(0,1fr)] md:gap-x-8 md:py-8"
+              data-reveal="row"
+              data-spotlight=""
+              style={{ "--i": i } as CSSProperties}
+              className="relative scroll-mt-6 border-t lg:scroll-mt-20 border-linha-700 py-6 md:grid md:grid-cols-[9rem_minmax(0,1fr)] md:gap-x-8 md:py-8"
             >
-              {/* Esmaecer = texto todo em papel-400 (5,56:1 sobre rio-950, AA), sem opacity. */}
+              {/* Esmaecer = texto todo em papel-400 (5,56:1 sobre rio-950, AA), sem opacity; acende e
+                  apaga em --duration-ui (X5). [data-ink] = texto que o M4 esmaece. */}
               <div className="md:pt-3">
-                <p className={cx("text-sm tabular-nums transition-colors duration-(--duration-micro)", tone(dim, "text-papel-300"))}>
+                <p data-ink="" className={cx("text-sm tabular-nums transition-colors duration-(--duration-ui)", tone(dim, "text-papel-300"))}>
                   {r.period}
                 </p>
                 {r.location ? <p className="mt-0.5 text-sm text-papel-400">{r.location}</p> : null}
@@ -417,7 +438,8 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                           <>
                             <span
                               aria-hidden="true"
-                              className={cx("block h-6 max-w-full bg-current transition-colors duration-(--duration-micro)", tone(dim, "text-papel-50"))}
+                              data-ink=""
+                              className={cx("block h-6 max-w-full bg-current transition-colors duration-(--duration-ui)", tone(dim, "text-papel-50"))}
                               style={{
                                 aspectRatio: r.logo.ratio,
                                 maskImage: `url("${r.logo.src}")`,
@@ -433,9 +455,9 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                             <span className="sr-only">{r.company}</span>
                           </>
                         ) : (
-                          <span className={cx("tracking-tight transition-colors duration-(--duration-micro) [font-stretch:88%]", tone(dim, "text-papel-50"))}>{r.company}</span>
+                          <span data-ink="" className={cx("tracking-tight transition-colors duration-(--duration-ui) [font-stretch:88%]", tone(dim, "text-papel-50"))}>{r.company}</span>
                         )}
-                        <span className={cx("mt-1 text-base font-normal transition-colors duration-(--duration-micro)", tone(dim, "text-papel-300"))}>{r.role}</span>
+                        <span data-ink="" className={cx("mt-1 text-base font-normal transition-colors duration-(--duration-ui)", tone(dim, "text-papel-300"))}>{r.role}</span>
                       </span>
                       <ChevronDown
                         aria-hidden="true"
@@ -449,7 +471,7 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                   </h3>
                   {dim ? <p className="sr-only">{s.notUsed(tech!)}</p> : null}
 
-                  <p className={cx("measure mt-3 text-base transition-colors duration-(--duration-micro)", tone(dim, "text-papel-300"))}>
+                  <p data-ink="" className={cx("measure mt-3 text-base transition-colors duration-(--duration-ui)", tone(dim, "text-papel-300"))}>
                     {r.summary}
                   </p>
 
@@ -458,7 +480,7 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                       <li
                         key={t}
                         className={cx(
-                          "rounded-control border px-2 py-0.5 text-sm transition-colors duration-(--duration-micro)",
+                          "rounded-control border px-2 py-0.5 text-sm transition-colors duration-(--duration-ui)",
                           t === tech
                             ? "border-barro-400 bg-marca-900 text-papel-50"
                             : "border-linha-700 text-papel-400",

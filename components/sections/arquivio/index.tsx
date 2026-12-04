@@ -1,6 +1,7 @@
 import ArquivioDemo from "@/components/demos/arquivio";
 import { ArquivioCaption, ArquivioReplica } from "@/components/demos/arquivio/ArquivioFallback";
 import ArchitectureDiagram from "./ArchitectureDiagram";
+import type { CSSProperties } from "react";
 import { Chip } from "@/components/ui/Chip";
 import { LinkOut } from "@/components/ui/LinkOut";
 import demoEn from "@/content/demos/arquivio/en";
@@ -20,21 +21,25 @@ export default async function ArquivioSection({ dict, lang }: SectionProps) {
   return (
     <section id="arquivio" aria-labelledby="arquivio-titulo" className="section-y">
       <div className="max-w-column">
+        {/* A1 (E12-c): título "line", abertura "block", chips sobem em sequência ("rise"). */}
         <h2
           id="arquivio-titulo"
+          data-reveal="line"
           className="text-3xl font-bold [font-stretch:90%] [font-variation-settings:'opsz'_96]"
         >
           {arquivio.title}
         </h2>
-        <p className="mt-4 text-md text-papel-50 sm:text-lg">{arquivio.lead}</p>
-        <div className="measure mt-6 space-y-4 text-base text-papel-300">
+        <p data-reveal="block" className="mt-4 text-md text-papel-50 sm:text-lg">
+          {arquivio.lead}
+        </p>
+        <div data-reveal="block" style={{ "--i": 1 } as CSSProperties} className="measure mt-6 space-y-4 text-base text-papel-300">
           {arquivio.body.map((p) => (
             <p key={p}>{p}</p>
           ))}
         </div>
-        <ul className="mt-6 flex flex-wrap gap-2">
-          {arquivio.stack.map((s) => (
-            <li key={s}>
+        <ul data-reveal="rise" className="mt-6 flex flex-wrap gap-2">
+          {arquivio.stack.map((s, i) => (
+            <li key={s} style={{ "--i": i } as CSSProperties}>
               <Chip>{s}</Chip>
             </li>
           ))}
@@ -52,7 +57,9 @@ export default async function ArquivioSection({ dict, lang }: SectionProps) {
         ) : null}
       </div>
 
-      <div className="mt-12">
+      {/* A3: a janela entra como bloco; o spotlight (M3) vem do DemoFrame. A demo é ilha lazy, então
+          o data-reveal fica neste wrapper do servidor, que existe quando o runtime sobe. */}
+      <div data-reveal="block" className="mt-12">
         <ArquivioDemo
           lang={lang}
           title={arquivio.demoTitle}

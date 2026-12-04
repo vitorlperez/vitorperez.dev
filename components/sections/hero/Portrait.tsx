@@ -1,35 +1,43 @@
 import { preload } from "react-dom";
 
 /**
- * Retrato do hero (direcao-v2.md §2.2–2.7; rodada 2: figura grande). Recorte da V2b, feito do
- * original 2268×4032: cabeça à canela (1140×2556) a partir de 768px e até a cintura (1140×1650)
- * abaixo disso, por direção de arte no <picture>. Larguras 380/760/1140 (o navegador escolhe pela
- * largura de exibição × DPR; a de 1140 é a 2× de 570 CSS px).
+ * Retrato do hero (direcao-v2.md §2.2–2.7; r2: figura grande; r3: busto). Recorte da V2b, feito do
+ * original 2268×4032. Desde a r3 (decisão do usuário) é o recorte da cintura para cima
+ * (figure-waist, 1140×1890 desde o retoque da V2b) em todos os tamanhos, na escala do [GNK]. A
+ * moldura é 1140/1650: o cover corta só a folga acima do cabelo (globals.css, .hero-figure__img).
+ *
+ * Arquivos por faixa (o navegador escolhe pela largura de exibição × DPR):
+ * - < 768: 380/760. A largura máxima é 276px, e 760 já é ≥ 2,75× disso. O 1140 fica fora para um
+ *   iPhone de 402–430px a 3× não baixar 85 KB (revisão de código r2, aviso 1).
+ * - ≥ 768: 380/760/1140. O busto chega a 575 CSS px de largura (1440×900: 528), e a 2× isso pede
+ *   o 1140.
  *
  * O tamanho vem só do CSS (.hero-figure em globals.css: --fig-h + aspect-ratio do recorte), então
  * o espaço está reservado antes de a imagem chegar (CLS 0). A figura é o maior elemento da 1ª dobra
- * (o LCP): sem lazy, fetchpriority alto e um preload por breakpoint, só do recorte que aquele
- * breakpoint usa, em AVIF (quem não lê AVIF ignora o preload e cai no WebP do <picture>).
- * A moldura corta embaixo, no fio, para a figura subir do chão (H1′); a cortina (H3′) fica atrás.
+ * (o LCP): sem lazy, fetchpriority alto e um preload por faixa, com o mesmo srcset/sizes do
+ * <source> daquela faixa, em AVIF (quem não lê AVIF ignora o preload e cai no WebP do <picture>).
+ * A moldura corta embaixo (o fade da base some antes do corte) para a figura subir (H1′); a
+ * cortina (H3′) fica atrás.
  */
 
 const DIR = "/media/hero";
-type Cut = "full" | "waist";
-const set = (cut: Cut, ext: "avif" | "webp") =>
-  [380, 760, 1140].map((w) => `${DIR}/figure-${cut}-${w}.${ext} ${w}w`).join(", ");
+const set = (widths: number[], ext: "avif" | "webp") =>
+  widths.map((w) => `${DIR}/figure-waist-${w}.${ext} ${w}w`).join(", ");
+const MOBILE_W = [380, 760];
+const DESKTOP_W = [380, 760, 1140];
 
 const MOBILE = "(max-width: 767px)";
 /**
- * Largura de exibição por breakpoint: a mesma conta de --fig-h em globals.css (bloco V4), com
- * largura = altura × 380/852 (0,446). Mudar lá → mudar aqui, senão o navegador baixa o tamanho errado.
+ * Largura de exibição por faixa: a mesma conta de --fig-h em globals.css (bloco V4), com
+ * largura = altura × 1140/1650 (0,6909) e sangria = max(100vw − 1296px, 64px) a partir de 1024.
+ * Mudar lá → mudar aqui, senão o navegador baixa o tamanho errado.
  */
-const SIZES_WAIST = "min(64vw, 276px)";
-const SIZES_FULL = [
-  "(max-width: 1023px) min(max(352px, 100vh - 248px) * 0.446, 288px)",
-  "(max-width: 1279px) min(max(352px, 100vh - 208px) * 0.446, 352px)",
-  "(min-width: 1360px) and (min-height: 896px) min((100vh - 128px) * 0.446, 343px)",
-  "(min-height: 960px) min((100vh - 128px) * 0.446, 343px)",
-  "min(max(352px, 100vh - 208px) * 0.446, 416px)",
+const SIZES_MOBILE = "min(64vw, 276px)";
+const SIZES_DESKTOP = [
+  "(max-width: 1023px) min(max(352px, 100vh - 248px) * 0.6909, 288px)",
+  "(max-width: 1279px) min(max(352px, 100vh - 208px) * 0.6909, 352px)",
+  "(min-width: 1360px) and (min-height: 896px) min(575px, 384px + max(100vw - 1296px, 64px))",
+  "min(max(352px, 100vh - 208px) * 0.6909, 352px + max(100vw - 1296px, 64px))",
 ].join(", ");
 
 export default function Portrait({ alt }: { alt: string }) {
@@ -37,16 +45,16 @@ export default function Portrait({ alt }: { alt: string }) {
     as: "image",
     type: "image/avif",
     media: MOBILE,
-    imageSrcSet: set("waist", "avif"),
-    imageSizes: SIZES_WAIST,
+    imageSrcSet: set(MOBILE_W, "avif"),
+    imageSizes: SIZES_MOBILE,
     fetchPriority: "high",
   });
-  preload(`${DIR}/figure-full-760.avif`, {
+  preload(`${DIR}/figure-waist-1140.avif`, {
     as: "image",
     type: "image/avif",
     media: "(min-width: 768px)",
-    imageSrcSet: set("full", "avif"),
-    imageSizes: SIZES_FULL,
+    imageSrcSet: set(DESKTOP_W, "avif"),
+    imageSizes: SIZES_DESKTOP,
     fetchPriority: "high",
   });
 
@@ -58,16 +66,16 @@ export default function Portrait({ alt }: { alt: string }) {
       </span>
       <div className="hero-figure">
         <picture>
-          <source media={MOBILE} type="image/avif" srcSet={set("waist", "avif")} sizes={SIZES_WAIST} />
-          <source media={MOBILE} type="image/webp" srcSet={set("waist", "webp")} sizes={SIZES_WAIST} />
-          <source type="image/avif" srcSet={set("full", "avif")} sizes={SIZES_FULL} />
+          <source media={MOBILE} type="image/avif" srcSet={set(MOBILE_W, "avif")} sizes={SIZES_MOBILE} />
+          <source media={MOBILE} type="image/webp" srcSet={set(MOBILE_W, "webp")} sizes={SIZES_MOBILE} />
+          <source type="image/avif" srcSet={set(DESKTOP_W, "avif")} sizes={SIZES_DESKTOP} />
           <img
-            src={`${DIR}/figure-full-760.webp`}
-            srcSet={set("full", "webp")}
-            sizes={SIZES_FULL}
+            src={`${DIR}/figure-waist-760.webp`}
+            srcSet={set(DESKTOP_W, "webp")}
+            sizes={SIZES_DESKTOP}
             alt={alt}
             width={1140}
-            height={2556}
+            height={1890}
             decoding="async"
             fetchPriority="high"
             className="hero-figure__img"

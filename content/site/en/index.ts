@@ -129,7 +129,7 @@ const dict: SiteDict = {
       question: "Has he worked with LLMs?",
       keywords: [
         "llm", "llms", "artificial intelligence", "generative", "genai", "langchain",
-        "rag", "openai", "gpt", "chatbot", "model", "ia",
+        "rag", "openai", "gpt", "chatbot", "model",
       ],
       answer:
         "Yes, it's his recent focus. At Allstacks he uses LangChain and Django to query project and team metrics in natural language. In Arquivio, his personal project, he combines semantic search with AI-assisted questions over documents.",

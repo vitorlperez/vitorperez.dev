@@ -363,7 +363,7 @@ const dict: SiteDict = {
     more: {
       "label": "How Arquivio works",
       "body": [
-        "A company's documents live in too many places: Drive, OneDrive, Notion, ClickUp. Arquivio connects those sources and indexes the content. Search works two ways: text, for the exact term, and semantic, for the idea.",
+        "A company's documents live in too many places: Drive, OneDrive, Notion, ClickUp. Arquivio connects those sources and indexes the content, so you can find a document by the exact term or by the idea.",
         "On top of the indexed library you can ask in plain language and get an AI answer with the source passages attached. The product is multi-organization, with usage tracking and health checks."
       ]
     },
@@ -786,7 +786,7 @@ const dict: SiteDict = {
     closing: "If the problem has data, queues or an LLM in the middle, I want to hear about it.",
     email: EMAIL,
     copyEmail: "Copy email",
-    copyProfile: "Copy profile as Markdown",
+    copyProfile: "Copy profile",
     copied: "Copied",
     copiedEmail: "Email copied",
     copiedProfile: "Profile copied",

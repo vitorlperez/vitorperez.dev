@@ -87,7 +87,7 @@ const uiPt: ArquivioRealUi = {
     kinds: { pdf: "PDF", doc: "Documento", sheet: "Planilha", slides: "Apresentação", image: "Imagem", generic: "Arquivo" },
   },
   poster: {
-    alt: "Tela do Arquivio: resposta sobre venda de férias com duas fontes citadas e o trecho destacado na Política de férias (dados fictícios).",
+    alt: "Tela do Arquivio: resposta sobre venda de férias com duas fontes citadas (dados fictícios).",
     open: "Abrir demo interativa",
     zoom: "Ampliar imagem",
     zoomTitle: "Tela do Arquivio (dados fictícios)",

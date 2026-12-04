@@ -83,7 +83,7 @@ const uiEn: ArquivioRealUi = {
     kinds: { pdf: "PDF", doc: "Document", sheet: "Spreadsheet", slides: "Presentation", image: "Image", generic: "File" },
   },
   poster: {
-    alt: "Arquivio screen: an answer about selling vacation days with two cited sources and the passage highlighted in the Vacation policy (fictional data).",
+    alt: "Arquivio screen: an answer about selling vacation days with two cited sources (fictional data).",
     open: "Open interactive demo",
     zoom: "Enlarge image",
     zoomTitle: "Arquivio screen (fictional data)",

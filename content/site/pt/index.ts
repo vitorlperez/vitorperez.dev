@@ -362,7 +362,7 @@ const dict: SiteDict = {
     more: {
       "label": "Como o Arquivio funciona",
       "body": [
-        "Documentos de uma empresa moram em lugares demais: Drive, OneDrive, Notion, ClickUp. O Arquivio conecta essas fontes e indexa o conteúdo. A busca é de dois jeitos: textual, para o termo exato, e semântica, para a ideia.",
+        "Documentos de uma empresa moram em lugares demais: Drive, OneDrive, Notion, ClickUp. O Arquivio conecta essas fontes e indexa o conteúdo, para achar um documento pelo termo exato ou pela ideia.",
         "Em cima da biblioteca indexada, dá para perguntar em linguagem natural e receber uma resposta de IA com os trechos de origem. O produto é multi-organização e tem controle de uso e health checks."
       ]
     },
@@ -785,7 +785,7 @@ const dict: SiteDict = {
     closing: "Se o problema tem dados, filas ou um LLM no meio, eu quero ouvir.",
     email: EMAIL,
     copyEmail: "Copiar e-mail",
-    copyProfile: "Copiar perfil em Markdown",
+    copyProfile: "Copiar perfil",
     copied: "Copiado",
     copiedEmail: "E-mail copiado",
     copiedProfile: "Perfil copiado",

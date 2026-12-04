@@ -306,7 +306,7 @@ const dict: SiteDict = {
         "claude", "workflow", "automation", "behind the scenes", "pilot",
       ],
       answer:
-        "He adapted Herdr, a third-party open source project, and built the hh harness on top of it: an AI pilot delegates work to agents and accepts only what comes with evidence from a separate reviewer. He uses the method at hub financeiro and built this site with it. The behind-the-scenes demo shows the rejections.",
+        "He uses Herdr, a third-party open source project, and built the hh harness on top of it, an add-on, not a fork: an AI pilot delegates work to agents and accepts only what comes with evidence from a separate reviewer. He uses the method at hub financeiro and built this site with it. The behind-the-scenes demo shows the rejections.",
       citations: [
         { label: "Herdr", href: "#fluxo" },
         { label: "Behind the scenes", href: "#fluxo-bastidores" },
@@ -320,7 +320,7 @@ const dict: SiteDict = {
         "haiku", "sonnet", "opus", "reviewer", "plan",
       ],
       answer:
-        "Herdr is a third-party open source project (herdr.dev, Apache-2.0) for running coding agents. Vitor adapted it and built hh, a Python CLI, on top of it. Each role has its own model and effort, and the smallest one that works wins (haiku, sonnet, opus). Implementation only starts once a person has approved the plan.",
+        "Herdr is a third-party open source project (herdr.dev, Apache-2.0) for running coding agents. Herdr stays as it is: Vitor built the hh layer, a Python CLI, on top of it as an add-on, not a fork. Each role has its own model and effort, and the smallest one that works wins (haiku, sonnet, opus). Implementation only starts once a person has approved the plan.",
       citations: [{ label: "Herdr", href: "#fluxo" }],
     },
     {
@@ -508,7 +508,7 @@ const dict: SiteDict = {
     herdr: {
       title: "Herdr",
       body: [
-        "Herdr is a third-party open source project (herdr.dev, Apache-2.0): the runtime where coding agents live. Vitor adapted it and built the hh harness on top, to automate the work and raise code quality. In hh, a pilot breaks a mission down and delegates each activity to workers: Claude terminals with their own model, effort, skills and instructions per role. It then verifies the deliveries with evidence and closes out, without executing anything itself.",
+        "Herdr is a third-party open source project (herdr.dev, Apache-2.0): the runtime where coding agents live. Herdr stays as it is: Vitor built the hh harness on top of it, an add-on and not a fork, to automate the work and raise code quality. In hh, a pilot breaks a mission down and delegates each activity to workers: Claude terminals with their own model, effort, skills and instructions per role. It then verifies the deliveries with evidence and closes out, without executing anything itself.",
         "The hh CLI, written in Python by Vitor (about 3,000 lines), handles roles, delegation, lanes and deliveries. Lanes let him work on several tasks at once, and hh links each one to Linear or Jira (hh lane set --source).",
       ],
       stack: ["Python", "Claude Code", "git worktrees", "skills"],
@@ -538,7 +538,7 @@ const dict: SiteDict = {
     },
     setup: {
       title: "Reproduce my setup",
-      lead: "Herdr is third-party and stays as it is. What I added is the hh harness: roles, a pilot, lanes with a plan lock, and tasks linked to Linear and Jira. Install the official Herdr, then my layer, or paste the prompt below into Claude Code and let it do it step by step. Read the repo README first: some hh commands check the usage of your Claude Code accounts.",
+      lead: "Herdr is third-party and stays as it is. What I built on top of it is the hh harness, an add-on and not a fork: roles, a pilot, lanes with a plan lock, and tasks linked to Linear and Jira. Install the official Herdr, then my layer, or paste the prompt below into Claude Code and let it do it step by step. Requirements: macOS, Python 3.9+, git, Claude Code logged in by you, herdr-app (for hh pilot, hh lane and hh shot) and ~/.local/bin on PATH. Read the repo README first: some hh commands check the usage of your Claude Code accounts.",
       steps: [
         { label: "1. Install herdr-core (hc), official", code: "curl -fsSL https://releases.herdr.dev/core/install.sh | sh" },
         { label: "2. Install the Herdr app (herdr-app), official", code: "curl -fsSL https://releases.herdr.dev/app/install.sh | sh" },
@@ -761,7 +761,7 @@ Python, Django, FastAPI and LLMs. 5+ years of experience. Fluent professional En
 - Arquivio (personal project): a document-intelligence platform. Connects Google Drive, OneDrive, Notion and ClickUp; text and semantic search; AI-assisted questions over indexed documents. FastAPI, Celery, Redis, PostgreSQL, React 19, Next.js. https://github.com/vitorlperez/Document-AI
 
 ## AI workflow
-- Adapted Herdr (third-party open source) and built the hh harness, with its own Python CLI: a pilot delegates to workers and accepts only with evidence from a separate reviewer. Used at hub financeiro and to build this site.
+- Built the hh harness, an add-on (not a fork) on top of Herdr (third-party open source), with its own Python CLI: a pilot delegates to workers and accepts only with evidence from a separate reviewer. Used at hub financeiro and to build this site.
 
 ## Results (reported by Vitor)
 - 10x faster Django view by swapping .all() for prefetching.

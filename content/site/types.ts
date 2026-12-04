@@ -150,8 +150,8 @@ export type SiteDict = {
       title: string;               // "Herdr"
       body: string[];              // 2–3 frases (A1, A2)
       stack: string[];             // A8
-      links: LinkItem[];           // vazio até o usuário dar a URL → não renderiza
-      principlesTitle: string;     // "Como o Herdr decide"
+      links: LinkItem[];           // repo do harness hh + herdr.dev (E10e)
+      principlesTitle: string;     // "Como o hh decide" / "How hh decides"
       principles: DefinitionItem[];// exatamente 4 (A3/A4, A5, A6/A7)
     };
     method: {

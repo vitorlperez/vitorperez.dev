@@ -61,8 +61,8 @@ export const copy: HarnessCopy = {
     play: "Reproduzir",
     stop: "Parar",
     reset: "Reiniciar",
-    lanesLabel: "Esteiras",
-    summary: "{lanes} esteiras · {commits} commits ({feat} feat, {fix} fix) · {reviews} relatórios de revisão · {rejected} reprovações",
+    lanesLabel: "Unidades de entrega",
+    summary: "{lanes} unidades de entrega · {commits} commits ({feat} feat, {fix} fix) · {reviews} relatórios de revisão · {rejected} reprovações",
     verdict: {
       aprovado: "APROVADO",
       "aprovado-ressalvas": "APROVADO COM RESSALVAS",
@@ -72,8 +72,8 @@ export const copy: HarnessCopy = {
     review: { codigo: "código", visual: "visual", fatos: "fatos", conferencia: "conferência" },
     replayDone: "Reprodução concluída: {events} eventos",
     caption: [
-      "Replay só de leitura do registro real deste site: cada commit e cada revisão, esteira por esteira, com o motivo de cada reprovação.",
-      "Cada esteira foi revista por revisores diferentes do autor, de código e visual, e o piloto só aceita a entrega com evidência de um revisor separado.",
+      "Replay só de leitura do registro real deste site: cada commit e cada revisão, unidade por unidade, com o motivo de cada reprovação.",
+      "Cada unidade de entrega foi revista por revisores diferentes do autor, de código e visual, e o piloto só aceita a entrega com evidência de um revisor separado.",
     ],
     laneAnnounce: "{lane}: {events} eventos, {rejected}",
     rejectedCount: { zero: "nenhuma reprovação", one: "1 reprovação", other: "{n} reprovações" },

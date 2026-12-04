@@ -61,8 +61,8 @@ export const copy: HarnessCopy = {
     play: "Replay",
     stop: "Stop",
     reset: "Reset",
-    lanesLabel: "Lanes",
-    summary: "{lanes} lanes · {commits} commits ({feat} feat, {fix} fix) · {reviews} review reports · {rejected} rejections",
+    lanesLabel: "Delivery units",
+    summary: "{lanes} delivery units · {commits} commits ({feat} feat, {fix} fix) · {reviews} review reports · {rejected} rejections",
     verdict: {
       aprovado: "APPROVED",
       "aprovado-ressalvas": "APPROVED WITH NOTES",
@@ -72,8 +72,8 @@ export const copy: HarnessCopy = {
     review: { codigo: "code", visual: "visual", fatos: "facts", conferencia: "check" },
     replayDone: "Replay finished: {events} events",
     caption: [
-      "A read-only replay of this site's real record: every commit and every review, lane by lane, with the reason for each rejection.",
-      "Each lane was reviewed by reviewers other than its author, for code and visuals, and the pilot accepts a delivery only with evidence from a separate reviewer.",
+      "A read-only replay of this site's real record: every commit and every review, unit by unit, with the reason for each rejection.",
+      "Each delivery unit was reviewed by reviewers other than its author, for code and visuals, and the pilot accepts a delivery only with evidence from a separate reviewer.",
     ],
     laneAnnounce: "{lane}: {events} events, {rejected}",
     rejectedCount: { zero: "no rejections", one: "1 rejection", other: "{n} rejections" },

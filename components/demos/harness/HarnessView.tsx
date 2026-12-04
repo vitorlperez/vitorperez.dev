@@ -119,7 +119,8 @@ function Row({ e, copy, state, index, animate }: { e: HarnessEvent; copy: Harnes
                   <span className="sr-only">{reason}</span>
                 </>
               ) : null}
-              <div className="truncate font-mono text-xs/5 text-papel-400">
+              {/* Na linha em destaque (marca-900) a fonte sobe para papel-300: 6,35:1 (papel-400 daria 4,00:1). */}
+              <div className={cx("truncate font-mono text-xs/5", state === "current" ? "text-papel-300" : "text-papel-400")}>
                 <span className="sr-only">{ui.sourceLabel}: </span>
                 {e.source}
               </div>
@@ -260,6 +261,8 @@ export function HarnessView({ copy, title, lane, active, playing, animate, annou
 
           <div
             role={handlers ? "tabpanel" : undefined}
+            // APG: a trilha não tem controle focável, então o painel entra na ordem do Tab.
+            tabIndex={handlers ? 0 : undefined}
             id={panelId}
             aria-labelledby={handlers ? tabId(lane) : undefined}
             className="min-w-0"

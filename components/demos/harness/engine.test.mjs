@@ -71,7 +71,27 @@ test("cabeçalho: registro real até 09c1dea; sem URL do repo, hashes sem link",
   assert.equal(REPO_URL, null);
 });
 
-test("hashes e datas batem com o git log", { skip: !existsSync(new URL(".git", ROOT)) }, () => {
+/*
+ * Fontes externas (.git e docs/, que ainda não está commitado). Sem elas o teste NÃO fica verde em
+ * silêncio: vira um SKIP com o motivo no relatório do node --test, e com HARNESS_STRICT=1 (ou CI)
+ * vira falha.
+ */
+const STRICT = Boolean(process.env.HARNESS_STRICT || process.env.CI);
+function needs(path, what) {
+  if (existsSync(new URL(path, ROOT))) return {};
+  const msg = `${path} ausente: ${what} NÃO conferido(s)`;
+  if (STRICT) return { missing: msg };
+  return { skip: msg };
+}
+function guard(opts, fn) {
+  return () => {
+    if (opts.missing) assert.fail(opts.missing);
+    return fn();
+  };
+}
+
+const gitOpts = needs(".git", "hashes, datas, tipos e esteiras dos commits contra o git log");
+test("hashes e datas batem com o git log", gitOpts, guard(gitOpts, () => {
   for (const e of events) {
     if (e.kind !== "commit") continue;
     const out = execFileSync("git", ["log", "-1", "--format=%h|%cI|%s", e.hash], { cwd: ROOT }).toString().trim();
@@ -81,16 +101,78 @@ test("hashes e datas batem com o git log", { skip: !existsSync(new URL(".git", R
     assert.ok(subject.startsWith(`${e.type}(`), `${e.hash} é ${e.type}`);
     assert.match(subject, new RegExp(`^${e.type}\\(${e.lane}[-)]`), `${e.hash} é da esteira ${e.lane}`);
   }
-});
+}));
 
-test("fontes das revisões existem em docs/pesquisa/qa e a linha cita o veredito", { skip: !existsSync(new URL("docs/pesquisa/qa", ROOT)) }, () => {
-  const word = { aprovado: /APROVADO/, "aprovado-ressalvas": /APROVADO \(?COM RESSALVAS/, reprovado: /REPROVADO/, achados: /CORRIGIDO/ };
+/** Veredito lido da linha citada do relatório, sem olhar o evento (REPROVADO contém "PROVADO", não "APROVADO"). */
+function verdictOf(line) {
+  const t = line.toUpperCase();
+  if (/REPROVADO/.test(t)) return "reprovado";
+  if (/APROVADO \(?COM RESSALVAS/.test(t)) return "aprovado-ressalvas";
+  if (/APROVADO/.test(t)) return "aprovado";
+  if (/CORRIGIDO/.test(t)) return "achados";
+  return null;
+}
+
+const qaOpts = needs("docs/pesquisa/qa", "as 24 fontes arquivo:linha e os vereditos");
+test("cada fonte existe em docs/pesquisa/qa e o veredito da linha é o do evento (13 aprovados, 2 ressalvas, 2 achados, 7 reprovados)", qaOpts, guard(qaOpts, () => {
+  const tally = { aprovado: 0, "aprovado-ressalvas": 0, achados: 0, reprovado: 0 };
   for (const e of events) {
     if (e.kind !== "review") continue;
     const [file, line] = e.source.split(":");
     const text = readFileSync(new URL(`docs/pesquisa/qa/${file}`, ROOT), "utf8").split("\n")[Number(line) - 1] ?? "";
-    assert.match(text.toUpperCase(), word[e.verdict], e.source);
+    const v = verdictOf(text);
+    assert.equal(v, e.verdict, `${e.source}: "${text.slice(0, 80)}"`);
+    tally[v]++;
   }
+  assert.deepEqual(tally, { aprovado: 13, "aprovado-ressalvas": 2, achados: 2, reprovado: 7 });
+}));
+
+test("classificador de veredito distingue as 4 classes", () => {
+  assert.equal(verdictOf("# Revisão visual — E7 (7942e3f): APROVADO (com ressalvas)"), "aprovado-ressalvas");
+  assert.equal(verdictOf("**VEREDITO: APROVADO COM RESSALVAS** (0 críticos)"), "aprovado-ressalvas");
+  assert.equal(verdictOf("# Veredito: APROVADO (E1 scaffold)"), "aprovado");
+  assert.equal(verdictOf("**Veredito: REPROVADO.** A base é boa."), "reprovado");
+  assert.equal(verdictOf("- F1 (média), pop do horário morto: CORRIGIDO."), "achados");
+});
+
+/** Motivos PT: cópia literal da coluna "Motivo a exibir (PT)" da tabela §3 (fonte do evento → motivo). */
+const REASONS_PT = {
+  "e1-codigo.md:5": "Framer no caminho inicial e fonte latin-ext a mais; First Load de 151,6 KB gz",
+  "e2-fatos-r1.md:5": "5 erros de fato, como 'LLMs há 5+ anos' e 'primeiro emprego'",
+  "e4-codigo-r1.md:7": "sublinhado da citação preso após 2 cliques; intro trava no StrictMode",
+  "e4-visual-r1.md:7": "resposta errada confiante e anel de foco gigante",
+  "e5-visual-r1.md:5": "foco perdido ao fechar documento; fallback de 1 linha; contraste 4,00:1",
+  "e5-codigo-r1.md:7": "demo baixava 63,7 KB gz contra a meta de 40",
+  "e6-visual-r1.md:5": "citação do hero aterrissa errado na rolagem suave",
+  "e7-revisao-r1.md:5": "réplica no First Load: +4,6 KiB para todo visitante",
+  "e8-revisao-r1.md:5": "a janela salta 29–80 px entre perguntas",
+  "e9-codigo.md:8": "faixa vazia de 37 px; JSON com 2 px de rolagem",
+  "e9-visual.md:10": "o 'pop' do horário não aparecia",
+};
+
+test("pt.ts: motivos idênticos ao snapshot da tabela §3 (roda sempre, mesmo sem docs/)", () => {
+  assert.deepEqual(pt.reasons, REASONS_PT);
+});
+
+const tableOpts = needs("docs/pesquisa/direcao-ia-curiosidades.md", "o snapshot dos motivos contra a tabela §3");
+test("snapshot dos motivos = coluna de motivos da tabela §3, na ordem das revisões não aprovadas de cada esteira", tableOpts, guard(tableOpts, () => {
+  const md = readFileSync(new URL("docs/pesquisa/direcao-ia-curiosidades.md", ROOT), "utf8");
+  const rows = md.split("\n").filter((l) => /^\| \*\*E\d+ /.test(l));
+  assert.equal(rows.length, 10);
+  const fromTable = {};
+  for (const row of rows) {
+    const lane = `e${row.match(/^\| \*\*E(\d+)/)[1]}`;
+    const quotes = [...row.split("|")[3].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    const sources = laneEvents(lane).flatMap((e) => (e.kind === "review" && e.verdict !== "aprovado" ? [e.source] : []));
+    assert.equal(quotes.length, sources.length, `${lane}: ${quotes.length} motivos na tabela × ${sources.length} revisões não aprovadas`);
+    sources.forEach((s, i) => (fromTable[s] = quotes[i]));
+  }
+  assert.deepEqual(fromTable, REASONS_PT);
+}));
+
+test("en.ts: um motivo traduzido para cada motivo PT, sem chave a mais", () => {
+  assert.deepEqual(Object.keys(en.reasons).sort(), Object.keys(REASONS_PT).sort());
+  for (const k of Object.keys(REASONS_PT)) assert.ok(en.reasons[k]?.trim(), k);
 });
 
 for (const [lang, copy] of Object.entries({ pt, en })) {

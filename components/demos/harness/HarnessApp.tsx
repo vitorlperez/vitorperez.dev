@@ -30,7 +30,10 @@ export default function HarnessApp({ copy, title }: HarnessAppProps) {
   const [active, setActive] = useState(-1);
   const [playing, setPlaying] = useState(false);
   const [animate, setAnimate] = useState(false);
-  const [announce, setAnnounce] = useState("");
+  /** Texto do aria-live + contador: cada anúncio alterna um espaço fixo no fim, então a mesma frase
+   *  dita de novo (Reproduzir 2× em RM, Reiniciar já em E4) muda o conteúdo e a região fala outra vez. */
+  const [live, setLive] = useState({ text: "", n: 0 });
+  const setAnnounce = (text: string) => setLive((p) => ({ text, n: p.n + 1 }));
   const [vertical, setVertical] = useState(true);
   const timer = useRef<number | undefined>(undefined);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -140,7 +143,7 @@ export default function HarnessApp({ copy, title }: HarnessAppProps) {
       active={active}
       playing={playing}
       animate={animate}
-      announce={announce}
+      announce={live.n % 2 ? live.text : `${live.text}\u00a0`}
       vertical={vertical}
       idBase={idBase}
       rootRef={rootRef}

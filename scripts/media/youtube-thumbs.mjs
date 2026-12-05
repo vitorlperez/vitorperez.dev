@@ -1,5 +1,5 @@
 // V9 · YouTube em #curiosidades — thumbs e logotipo do canal, self-hosted e sem metadado.
-// Uso: node scripts/media/youtube-thumbs.mjs   (CD_ROOT=/caminho/para/Canais\ Dark para trocar a fonte)
+// Uso: CD_ROOT="/caminho/para/pasta-fonte" node scripts/media/youtube-thumbs.mjs
 // A pasta-fonte é só LIDA: o script nunca escreve fora de public/media/youtube.
 // O sharp não copia EXIF/ICC/XMP a menos que se peça `withMetadata`, e aqui não se pede.
 import sharp from "sharp";
@@ -8,8 +8,19 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const CD = process.env.CD_ROOT ?? "/caminho/para/pasta-fonte";
+const CD = process.env.CD_ROOT;
+if (!CD) {
+  console.error(
+    'youtube-thumbs: defina CD_ROOT com a pasta pasta-fonte (a que contém canal-terror-regras/).\n' +
+      '  Ex.: CD_ROOT="/caminho/para/pasta-fonte" node scripts/media/youtube-thumbs.mjs',
+  );
+  process.exit(1);
+}
 const RPD = path.join(CD, "canal-terror-regras");
+if (!(await stat(RPD).catch(() => null))?.isDirectory()) {
+  console.error(`youtube-thumbs: não achei ${RPD}. CD_ROOT deve apontar para a pasta que contém canal-terror-regras/.`);
+  process.exit(1);
+}
 const out = path.join(root, "public/media/youtube");
 await mkdir(out, { recursive: true });
 

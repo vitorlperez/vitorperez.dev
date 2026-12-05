@@ -11,16 +11,16 @@
  * HTML como proporção, para reservar o espaço (CLS 0). Quem exibe escala pela altura.
  */
 
-/** Empresas com território de cor e logo. */
-export const COMPANY_BRAND_IDS = ["allstacks", "estoca", "cloudia", "wasion"] as const;
+/** Empresas com território de cor e logo. Reino primeiro: é a empresa atual (direcao-v2.md §1.5). */
+export const COMPANY_BRAND_IDS = ["reino", "allstacks", "estoca", "cloudia", "wasion"] as const;
 export type CompanyBrandId = (typeof COMPANY_BRAND_IDS)[number];
 
-/** Todo território de cor: as 4 empresas + o Arquivio (produto do Vitor, sem logo raster). */
+/** Todo território de cor: as 5 empresas + o Arquivio (produto do Vitor, sem logo raster). */
 export type BrandId = CompanyBrandId | "arquivio";
 
 /**
  * "image": o arquivo já tem as cores certas para o fundo escuro (Allstacks original, Cloudia com o
- * preto invertido em papel-50).
+ * preto invertido em papel-50, Reino no ouro oficial: 9,13:1 sobre rio-950).
  * "mask": logo de cor única, usado como `mask-image` e pintado com o tom de tela (`bg-<id>`).
  */
 export type LogoMode = "image" | "mask";
@@ -42,6 +42,14 @@ export type Brand = {
 };
 
 export const BRANDS: Record<CompanyBrandId, Brand> = {
+  reino: {
+    id: "reino",
+    name: "Reino Capital",
+    // SVG oficial, recorte viewBox 90 431 926 218 (§1.5) → 204×48. Ouro oficial, sem recolorir.
+    logo: { src: "/media/logos/reino.webp", w: 204, h: 48, mode: "image" },
+    // Símbolo, viewBox 90 431 222 218 → 49×48.
+    mark: { src: "/media/logos/reino-mark.webp", w: 49, h: 48, mode: "image" },
+  },
   allstacks: {
     id: "allstacks",
     name: "Allstacks",
@@ -75,10 +83,11 @@ export const BRANDS: Record<CompanyBrandId, Brand> = {
 };
 
 /** Ordem do hero: atual primeiro, depois as anteriores. */
-export const BRAND_ORDER: readonly CompanyBrandId[] = ["allstacks", "estoca", "cloudia", "wasion"];
+export const BRAND_ORDER: readonly CompanyBrandId[] = ["reino", "allstacks", "estoca", "cloudia", "wasion"];
 
 /** `ExperienceEntry.id` → território. Só "cloudiabot" difere (marca atual Cloudia). */
 const EXPERIENCE_TO_BRAND: Record<string, CompanyBrandId> = {
+  reino: "reino",
   allstacks: "allstacks",
   estoca: "estoca",
   cloudiabot: "cloudia",

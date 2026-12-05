@@ -1,7 +1,7 @@
-// V2 · Mídia — logos e marcas compactas (direcao-v2.md §1.4). Uso: node scripts/media/logos.mjs
+// V2 · Mídia — logos e marcas compactas (direcao-v2.md §1.4; Reino Capital: §1.5, V11). Uso: node scripts/media/logos.mjs
 // Requer os logos-fonte locais em docs/pesquisa/assets (docs/ é ignorado pelo git); sem eles o script falha alto.
 import sharp from "sharp";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -62,5 +62,17 @@ await save("cloudia-mark.webp", cl, 48, { left: 0, top: 0, width: await symbolWi
 await save("wasion.webp", sharp(src("wasion-logo.png")), 46);
 const wa = sharp(src("wasion-logo.png"));
 await save("wasion-mark.webp", wa, 46, { left: 0, top: 0, width: await symbolWidth(wa), height: 46 });
+
+// Reino Capital (§1.5): SVG oficial de cor única no ouro #E3AC21, sem recolorir e sem versão invertida
+// (9,13:1 sobre rio-950). Recorte pelo viewBox; rasteriza a 4× da altura final e reduz (borda limpa).
+const reinoSvg = await readFile(src("reino-logo.svg"), "utf8");
+const reinoAt = (vb) => {
+  const [, , w, h] = vb.split(" ").map(Number);
+  const svg = reinoSvg.replace(/viewBox="[^"]*"/, `viewBox="${vb}" width="${Math.round((w * 192) / h)}" height="192"`);
+  if (svg === reinoSvg) throw new Error("reino-logo.svg sem viewBox: o recorte não foi aplicado");
+  return sharp(Buffer.from(svg));
+};
+await save("reino.webp", reinoAt("90 431 926 218"), 48);
+await save("reino-mark.webp", reinoAt("90 431 222 218"), 48);
 
 console.table(jobs);

@@ -16,6 +16,9 @@
   --color-cloudia:   #7B93FF; --color-cloudia-wash:   #272730; --color-cloudia-line:   #3D456E; --color-cloudia-marca:   #256EFF;
   --color-wasion:    #8FA9C9; --color-wasion-wash:    #2A292A; --color-wasion-line:    #454E58; --color-wasion-marca:    #2B78EC;
   --color-arquivio:  #7FCAB4; --color-arquivio-wash:  #282D27; --color-arquivio-line:  #3F5B50; --color-arquivio-marca:  #1C6052;
+  /* Reino Capital (§1.5): tela mais amarela, croma e clara que o ocre (ΔE2000 11,3 contra barro-400, que não muda);
+     o ouro oficial #E3AC21 fica só no logo. Wash a 8% sobre rio-900; line a 40% sobre rio-950. */
+  --color-reino:     #F4C21C; --color-reino-wash:     #2D2615; --color-reino-line:     #6E5813; --color-reino-marca:     #E3AC21;
 
   --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -65,6 +68,7 @@
 [data-brand="allstacks"] { --brand: var(--color-allstacks); --brand-wash: var(--color-allstacks-wash); --brand-line: var(--color-allstacks-line); }
 [data-brand="estoca"]    { --brand: var(--color-estoca);    --brand-wash: var(--color-estoca-wash);    --brand-line: var(--color-estoca-line); }
 [data-brand="cloudia"]   { --brand: var(--color-cloudia);   --brand-wash: var(--color-cloudia-wash);   --brand-line: var(--color-cloudia-line); }
+[data-brand="reino"]     { --brand: var(--color-reino);     --brand-wash: var(--color-reino-wash);     --brand-line: var(--color-reino-line); }
 [data-brand="wasion"]    { --brand: var(--color-wasion);    --brand-wash: var(--color-wasion-wash);    --brand-line: var(--color-wasion-line); }
 /* A demo do Arquivio também recebe os tokens escuros reais do produto, escopados no .arq-root (V7). */
 [data-brand="arquivio"]  { --brand: var(--color-arquivio);  --brand-wash: var(--color-arquivio-wash);  --brand-line: var(--color-arquivio-line); }

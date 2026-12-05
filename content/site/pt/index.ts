@@ -16,8 +16,8 @@ const dict: SiteDict = {
   meta: {
     title: "Vitor Perez · Engenheiro de software back-end",
     description:
-      "Sou engenheiro de software back-end, com mais de 5 anos em Python, Django, FastAPI e LLMs. Pergunte ao arquivo e veja meu trabalho funcionando.",
-    ogImageAlt: "Vitor Perez, engenheiro de software back-end. Python, Django, FastAPI e LLMs.",
+      "Sou engenheiro de software back-end, hoje na Reino Capital. Faço back-end em Python (Django, FastAPI) há 5+ anos e trabalho com LLMs. Pergunte ao arquivo e veja meu trabalho funcionando.",
+    ogImageAlt: "Vitor Perez de terno, ao lado do nome: engenheiro de software back-end, hoje na Reino Capital.",
   },
   nav: {
     skipToContent: "Pular para o conteúdo",

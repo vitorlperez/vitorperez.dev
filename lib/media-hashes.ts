@@ -73,6 +73,11 @@ export const logos: Readonly<Record<string, string>> = {
   "wasion.webp": "84c603a65d",
 };
 
+export const og: Readonly<Record<string, string>> = {
+  "og-en.png": "15caf52560",
+  "og-pt.png": "da42e24e62",
+};
+
 export const youtube: Readonly<Record<string, string>> = {
   "ep09-nao-desca-480.avif": "e0f125cb5c",
   "ep09-nao-desca-480.webp": "543903629f",

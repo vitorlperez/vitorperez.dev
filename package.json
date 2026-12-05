@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "npx --yes serve@14 out",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"lib/**/*.test.mjs\" \"components/**/*.test.mjs\""
   },
   "dependencies": {
     "framer-motion": "14.14.0",

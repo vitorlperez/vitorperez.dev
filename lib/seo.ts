@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { SiteDict } from "@/content/site/types";
 import { DEFAULT_LANG, HTML_LANG, LANGS, type Lang } from "@/lib/i18n/config";
+import { mediaUrl } from "@/lib/media";
+import { og } from "@/lib/media-hashes";
 
 /**
  * Esteira E11 (direcao.md §6 Mídia, §7 hreflang). Fonte única da URL pública do site.
@@ -25,9 +27,9 @@ export const LANG_ALTERNATES: Record<string, string> = {
   "x-default": langPath(SEO_DEFAULT_LANG),
 };
 
-/** OG estático por idioma (public/og, PNG 1200×630 gerado pela E11; sem @vercel/og em runtime). */
+/** OG estático por idioma (public/media/og, PNG 1200×630 de scripts/media/og.mjs; sem @vercel/og em runtime), com ?v=<hash>. */
 const OG = { width: 1200, height: 630 } as const;
-const ogPath = (lang: Lang) => `/og/og-${lang}.png`;
+const ogPath = (lang: Lang) => mediaUrl(og, `/media/og/og-${lang}.png`);
 
 /** Locale do Open Graph (formato ll_CC). */
 const OG_LOCALE: Record<Lang, string> = { pt: "pt_BR", en: "en_US" };

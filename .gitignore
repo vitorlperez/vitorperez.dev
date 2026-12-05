@@ -9,3 +9,8 @@ next-env.d.ts
 
 # pesquisa local (não versionar)
 docs/
+
+# saídas do harness Herdr (rodadas, handoffs, estado local): ficam no disco, fora do git
+.herdr/runs/
+.herdr/handoff*.md
+.herdr/renew.json

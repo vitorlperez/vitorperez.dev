@@ -7,7 +7,7 @@
 //     a barra de abas, a barra lateral de Spaces (nomes de outros projetos) e a barra de status de baixo.
 //   - rodada-02 (20:16): só o painel da tripulação à direita (a conversa do centro é assunto pessoal).
 //   - rodada-01, r2 (revisão V8): retângulos opacos na cor do painel (rgb 17,23,32) sobre o comando
-//     com o caminho absoluto <home>/… e sobre o rodapé do Claude Code (modelo e cota do plano).
+//     com o caminho absoluto da home do usuário e sobre o rodapé do Claude Code (modelo e cota do plano).
 //   O custo em US$ fica visível (autorizado pelo usuário).
 // "Antes" e "depois" do site: scripts/media/herdr-depois.mjs (usa o exportShot daqui).
 //
@@ -35,7 +35,7 @@ export const SHOTS = [
     crop: { left: 276, top: 80, width: 1644, height: 968 },
     // Coordenadas do PNG original (antes do recorte).
     redact: [
-      { left: 316, top: 812, width: 1196, height: 56 }, // "$ mkdir -p <home>/…" (3 linhas)
+      { left: 316, top: 812, width: 1196, height: 56 }, // "$ mkdir -p <caminho absoluto>" (3 linhas)
       { left: 296, top: 984, width: 1216, height: 48 }, // "Opus 5.5 · 5h 7% · semana 68%" + "auto mode on…"
     ],
     widths: [822, 1240, 1644],

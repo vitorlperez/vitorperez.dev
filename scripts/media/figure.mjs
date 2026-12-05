@@ -13,7 +13,7 @@ import { access, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { applyFixes, dropYellowSlivers } from "./figure-fixes.mjs";
+import { applyFixes, dropYellowSlivers, dropLamp, HEAD_BOX } from "./figure-fixes.mjs";
 import { retouch } from "./figure-retouch.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -61,14 +61,18 @@ try {
   const blurGray = async (m, sigma) => new Uint8Array(await sharp(Buffer.from(m), { raw: { width: W, height: H, channels: 1 } }).blur(sigma).extractChannel(0).raw().toBuffer());
 
   // Correções manuais (B1) entram antes do pós-processo; no plano A é identidade.
-  mask = await applyFixes(plan, mask, W, H, S);
+  mask = await applyFixes(plan, mask, W, H);
   if (plan !== "A") { const r = await dropYellowSlivers(mask, rgb, W, H, S); mask = r.mask; console.log(`fatias amarelas removidas (px): ${r.n}`); }
+  if (plan !== "A") { const r = await dropLamp(mask, rgb, W, H); mask = r.mask; console.log(`palha da luminária removida por cor (px): ${r.n}`); }
 
   // V2b r2: retoque leve (olho vermelho, ponto da manga, poeira) — só no plano B1; muda `rgb` e fecha o furo da manga na máscara.
   if (plan !== "A") console.log("retoque", JSON.stringify(await retouch(rgb, mask, W)));
   // 1) erode 2px (da foto antiga) + suaviza ~1,5px; raios escalados por S
   // V2b: a máscara do Vision vem de um buffer pequeno e chega mole; uma curva em torno de 50% estreita a transição (borda nítida, sem serrilhar).
-  const softRaw = await blurGray(erode(mask, sc(2)), 0.8 * S);
+  // V2d: dentro de HEAD_BOX o erode é de 1 px (o de 7 px comia o cabelo); fora, o de sempre.
+  const er = erode(mask, sc(2));
+  if (plan !== "A") { const er1 = erode(mask, 1), [bx0, by0, bx1, by1] = HEAD_BOX; for (let y = by0; y < by1; y++) for (let x = bx0; x < bx1; x++) er[y * W + x] = er1[y * W + x]; }
+  const softRaw = await blurGray(er, 0.8 * S);
   const soft = softRaw.map((v) => Math.round(255 * Math.min(1, Math.max(0, (v - 70) / 115))));
 
   // 2) descontaminação: cor "de dentro" estendida para fora (convolução normalizada), aplicada na faixa de 2px da borda

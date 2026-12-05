@@ -566,7 +566,7 @@ const dict: SiteDict = {
         { term: "Agentes", text: "Cada tarefa vai para um agente com papel e modelo próprios." },
         { term: "Revisão", text: "Outro agente, que não fez a tarefa, confere o resultado." },
         { term: "Volta", text: "Se reprova, a tarefa volta com os problemas apontados." },
-        { term: "Aprovação", text: "Só passa com prova: teste rodado, print ou comando com resultado." },
+        { term: "Aprovação", text: "Só passa com prova: teste rodado ou comando com resultado." },
         { term: "Entrega", text: "O piloto junta as provas e me entrega." },
       ],
     },
@@ -574,7 +574,7 @@ const dict: SiteDict = {
       title: "O que há por trás",
       body: [
         "Os agentes rodam no Herdr, um programa open source de terceiros (herdr.dev) para usar agentes de IA no terminal. Por cima dele escrevi o hh, uma ferramenta de linha de comando em Python, com cerca de 3 mil linhas, que dá a cada agente um papel, instruções próprias e o modelo mais barato que dá conta (Haiku, Sonnet ou Opus).",
-        "Cada tarefa grande ganha uma cópia isolada do repositório, então toco várias ao mesmo tempo, vindas do Linear ou do Jira. Nenhuma é implementada sem o plano que eu aprovei; se o plano muda, volta para mim.",
+        "Cada tarefa grande ganha uma cópia isolada do repositório, então toco várias ao mesmo tempo, vindas do Linear ou do Jira. Nas tarefas grandes, nada é implementado sem o plano que eu aprovei; se o plano muda, volta para mim.",
       ],
       roles: {
         label: "Ver os 8 papéis",
@@ -591,20 +591,20 @@ const dict: SiteDict = {
         ],
       },
       links: [
-        { label: "Repositório do hh no GitHub", href: "https://github.com/vitorlperez/herdr-harness" },
+        { label: "Código no GitHub", href: "https://github.com/vitorlperez/herdr-harness" },
         { label: "Herdr oficial", href: "https://herdr.dev" },
       ],
     },
     setup: {
       title: "Copie o meu setup",
-      lead: "Cole este prompt no Claude Code para montar o mesmo ambiente. Ele instala o Herdr oficial e o hh, avisa antes de cada passo e para quando precisar de você. Precisa de macOS, Python 3.9+ e git. Leia antes o README do repositório: alguns comandos do hh consultam o uso das suas contas do Claude Code.",
+      lead: "Cole este prompt no Claude Code para montar o mesmo ambiente. Ele instala o Herdr oficial e o hh, avisa antes de cada passo e para quando precisar de você. Precisa de macOS, Python 3.9+ e git. Leia antes o README do repositório: alguns comandos consultam o uso das suas contas do Claude Code.",
       prompt: {
         title: "Prompt para colar no Claude Code",
         text: "Você vai configurar o meu Mac com o runtime de agentes Herdr e uma camada de harness (\"hh\"), igual ao setup do autor.\nRepo do harness: https://github.com/vitorlperez/herdr-harness\nHerdr é de terceiros (Apache-2.0): https://herdr.dev . O harness precisa do herdr-core (`hc`): https://github.com/herdrdev/herdr-core\ne do app Herdr (`herdr-app`): https://github.com/herdrdev/herdr-app . NÃO do TUI (herdrdev/herdr): ele não fornece esses comandos.\n\nRegras: siga em ordem, diga o que vai rodar antes de cada passo, nunca invente nem peça segredos, nunca imprima tokens/chaves,\nnunca leia nem copie minhas credenciais (única exceção: a checagem de uso de contas do `hh`, descrita no passo 4), e pare e pergunte quando faltar algo. Eu faço o login do Claude Code.\nNão faça push, não publique e não crie repositórios remotos.\n\n0. Pré-requisitos: macOS, git, Python 3.9+, Claude Code logado. Confira cada um e reporte.\n1. Instale o herdr-core e o app Herdr usando SÓ estes comandos oficiais (herdr.dev/core, herdr.dev/download e READMEs de herdrdev/herdr-core e\n   herdrdev/herdr-app); mostre cada comando antes de rodar:\n   `curl -fsSL https://releases.herdr.dev/core/install.sh | sh`   (herdr-core, fornece `hc`)\n   `curl -fsSL https://releases.herdr.dev/app/install.sh | sh`    (app Herdr, fornece `herdr-app`; ou eu baixo o .dmg em https://herdr.dev/download)\n   NÃO instale o `herdr` por brew/mise (é o TUI, não serve). Confirme `hc --version` e `herdr-app --version` e ~/.local/bin no PATH;\n   se não, pergunte antes de editar meu perfil do shell.\n2. Clone: `git clone https://github.com/vitorlperez/herdr-harness ~/herdr-harness && cd ~/herdr-harness`.\n   Leia o README.md e passe os olhos em bin/hh e install.sh antes de rodar; avise se algo parecer estranho.\n3. Rode `./install.sh --dry-run`, mostre a saída e depois `./install.sh` (copia o `hh` para ~/.local/bin, os papéis para\n   ~/.config/herdr-core/harness/, nunca sobrescreve um harness.json existente e instala a skill `herdr-pilot`). Garanta ~/.local/bin no PATH.\n4. Verifique: `hh --help`, `hh config` (8 papéis) e `hh skills`.\n   Avise-me, antes de eu rodar `hh spawn`, `hh pilot` ou `hh lane new`: para escolher a conta do Claude Code com folga, esses comandos e o\n   `hh accounts` leem, de cada conta da config do hh (mesmo que seja uma só), o token OAuth do Claude Code no Keychain e o enviam só a\n   https://api.anthropic.com/api/oauth/usage para consultar o uso, sempre que o cache local de 90 s estiver vencido; se o token expirou, o hh roda\n   `claude auth status` para o Claude Code renová-lo. O endpoint não é documentado e não há opção para desligar. NÃO rode esses comandos sem eu\n   pedir e aceitar; `hh --help`, `hh config`, `hh skills` e `hh lanes` não fazem isso.\n5. Skills opcionais de terceiros (oc-blackbox, oc-stamp, oc-route, advanced-evaluation, pr-review-toolkit, agent-harness-construction):\n   NÃO estão no repo. Pergunte se quero; se sim, ajude a achar cada uma na fonte oficial (conferindo a licença) e rode\n   `./install.sh --full-skills`. Se não, mantenha o padrão (papéis sem skills).\n6. Num repo de teste meu, crie `.herdr/roles/pilot.md` e `.herdr/mission.md` a partir de ~/herdr-harness/templates/space/ e rode `hh config`.\n7. Esteiras com trava do plano: explique `hh lane new --id <ID> --title \"<título>\"` (1 worktree + 1 Space + 1 piloto); o piloto escreve\n   o plano.md; SÓ EU aprovo (`hh lane approve <ID>`), a aprovação é um sha256 e plano alterado reabre a trava. Você nunca aprova.\n8. Opcional: se uso Linear ou Jira, ajude a conectar o MCP no Claude Code (eu faço o login) e mostre `hh lane set --source linear|jira`.\n9. Final: rode `hh lanes` e `hh pilot --help`, resuma o que foi instalado e como desfazer.\n\nEu forneço: login do Claude Code, um repo de teste, o conector de tarefas (se usar) e a aprovação de cada plano.",
         copyLabel: "Copiar prompt",
       },
       links: [
-        { label: "Repositório do hh no GitHub", href: "https://github.com/vitorlperez/herdr-harness" },
+        { label: "README no GitHub", href: "https://github.com/vitorlperez/herdr-harness" },
         { label: "Herdr oficial", href: "https://herdr.dev" },
       ],
     },
@@ -618,14 +618,14 @@ const dict: SiteDict = {
         },
         {
           value: "9",
-          label: "tarefas em paralelo, cada uma com plano e revisões",
+          label: "tarefas em paralelo, com missão, estado e revisões",
         },
         { value: "139", label: "entregas registradas" },
       ],
     },
     behindTheScenes: {
       title: "Bastidores deste site",
-      lead: "Agentes construíram este site sob o hh e os revisores reprovaram {rejected} vezes antes de aprovar.",
+      lead: "Na construção da versão 1 deste site, os revisores reprovaram o trabalho dos agentes {rejected} vezes antes de aprovar.",
       demoTitle: "Registro real das unidades de entrega deste site",
       more: {
         "label": "Ver como ler o registro",
@@ -829,7 +829,7 @@ const dict: SiteDict = {
         "body": [
           "Um Short teve 1.341 views e 64,1% de retenção.",
           "O CTR foi de 0,91% na 1ª thumb e de 3,3% em 7 dias depois de mudar a embalagem.",
-          "Os episódios e Shorts são planejados por um piloto diário do harness.",
+          "Os episódios e Shorts são planejados todo dia por um agente piloto.",
           "Toda publicação mede impressões, CTR e retenção em 48 h e em 7 dias."
         ]
       },
@@ -888,7 +888,7 @@ Python, Django, FastAPI e LLMs. Mais de 5 anos de experiência. Inglês profissi
 - Arquivio (projeto pessoal): plataforma de inteligência documental. Conecta Google Drive, OneDrive, Notion e ClickUp; busca textual e semântica; perguntas com IA sobre os documentos indexados. FastAPI, Celery, Redis, PostgreSQL, React 19, Next.js. https://github.com/vitorlperez/Document-AI
 
 ## Fluxo com IA
-- Criei o harness hh, uma camada (não um fork) sobre o Herdr (open source, de terceiros), com CLI própria em Python: um piloto delega a workers e só aceita com evidência de revisor separado. Uso num projeto da Reino Capital e usei na construção deste site.
+- Escrevi o hh, uma ferramenta de linha de comando em Python que roda por cima do Herdr (open source, de terceiros): um agente piloto divide o trabalho entre outros agentes e só aceita a entrega com a prova de um revisor separado. Uso num projeto da Reino Capital e usei na construção deste site.
 
 ## Resultados (relatados por mim)
 - 10x de performance numa view Django ao trocar .all() por prefetch.

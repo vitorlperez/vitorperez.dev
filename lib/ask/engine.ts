@@ -152,6 +152,14 @@ const isContactEntry = (e: AskEntry) =>
     return n === "contato" || n === "contact";
   });
 
+/**
+ * "Quem é ele?", "sobre o Vitor", "who is he", "about him": perguntas sobre a pessoa em 3ª pessoa.
+ * Todas as palavras são stopwords, então o motor não tem termo para pontuar; este padrão só
+ * vale quando a pergunta inteira é isso (texto normalizado) e devolve a entrada `quem`.
+ */
+const ABOUT_PERSON =
+  /^(?:(?:quem (?:e|eh|foi) |sobre |fale (?:me )?(?:sobre )?|me fale (?:sobre )?|who (?:is|s) |tell me about |about )(?:ele|o vitor|vitor|o vitor perez|vitor perez|him|he|vitor perez))$/;
+
 /** Teto da pergunta: o input tem maxLength e o motor corta também (texto colado gigante). */
 export const MAX_QUERY = 200;
 
@@ -271,6 +279,12 @@ export function ask(
   const terms = [...new Set(parsed.list.flatMap((c) => c.forms))];
   const exact = entries.find((e) => normalize(e.question) === raw);
   if (exact) return { kind: "answer", entry: exact, terms };
+
+  // Só stopwords sobre a pessoa ("quem é ele?"): sem termos o ranking é vazio; responde `quem`.
+  if (!parsed.list.length && ABOUT_PERSON.test(raw)) {
+    const who = entries.find((e) => e.id === "quem");
+    if (who) return { kind: "answer", entry: who, terms };
+  }
 
   const offLimits = raw.split(" ").some((w) => OFF_LIMITS.has(w));
   const ranked = rankConcepts(parsed, raw, entries);

@@ -6,7 +6,7 @@ export const copy: CloudiabotCopy = {
   ui: {
     title: "Chatbot appointment booking",
     caption:
-      "A teaching rebuild, with no Cloudiabot code. There Vitor wrote the chatbot flow builder APIs and the messaging and healthcare integrations that booked appointments with no human agent. Here each flow node is a question, and each answer reaches the back end as a webhook event.",
+      "A teaching rebuild, with no Cloudiabot code. There I wrote the chatbot flow builder APIs and the messaging and healthcare integrations that booked appointments with no human agent. Here each flow node is a question, and each answer reaches the back end as a webhook event.",
     clinicName: "Igarapé Clinic",
     clinicMark: "I",
     clinicRole: "Automated assistant",

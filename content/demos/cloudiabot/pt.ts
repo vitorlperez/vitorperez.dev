@@ -6,7 +6,7 @@ export const copy: CloudiabotCopy = {
   ui: {
     title: "Agendamento por chatbot",
     caption:
-      "Reconstrução didática, sem código da Cloudiabot. Lá o Vitor escrevia as APIs do construtor de fluxo de chatbot e as integrações com mensageria e plataformas de saúde que marcavam consultas sem atendente. Aqui cada nó do fluxo é uma pergunta, e cada resposta chega ao back-end como um evento de webhook.",
+      "Reconstrução didática, sem código da Cloudiabot. Lá eu escrevia as APIs do construtor de fluxo de chatbot e as integrações com mensageria e plataformas de saúde que marcavam consultas sem atendente. Aqui cada nó do fluxo é uma pergunta, e cada resposta chega ao back-end como um evento de webhook.",
     clinicName: "Clínica Igarapé",
     clinicMark: "I",
     clinicRole: "Assistente automática",

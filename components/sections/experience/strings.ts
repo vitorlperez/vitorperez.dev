@@ -32,7 +32,7 @@ const STRINGS: Record<Lang, LedgerStrings> = {
   pt: {
     usedAt: (t, c, n, total) => [`${t}: usado em `, c, ` (${n} de ${total} empresas).`],
     cleared: (total) => `Filtro removido. Mostrando as ${total} empresas.`,
-    notUsed: (t) => `Não usou ${t}.`,
+    notUsed: (t) => `Não usei ${t}.`,
     moreTech: (n) => `Mais ${n} tecnologias`,
     otherTech: "Outras tecnologias",
     rowTech: 5,
@@ -45,7 +45,7 @@ const STRINGS: Record<Lang, LedgerStrings> = {
   en: {
     usedAt: (t, c, n, total) => [`${t}: used at `, c, ` (${n} of ${total} companies).`],
     cleared: (total) => `Filter cleared. Showing all ${total} companies.`,
-    notUsed: (t) => `Didn't use ${t}.`,
+    notUsed: (t) => `I didn't use ${t}.`,
     moreTech: (n) => `${n} more technologies`,
     otherTech: "Other technologies",
     rowTech: 5,

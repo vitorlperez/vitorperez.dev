@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { mkdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { writeMediaHashes } from "./media-hashes.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const src = (f) => path.join(root, "docs/pesquisa/assets", f);
@@ -76,3 +77,5 @@ await save("reino.webp", reinoAt("90 431 926 218"), 48);
 await save("reino-mark.webp", reinoAt("90 431 222 218"), 48);
 
 console.table(jobs);
+// V13: no fim, lib/media-hashes.ts é regravado (?v=<hash> nas URLs; arquivo regravado com o mesmo nome → URL nova).
+await writeMediaHashes();

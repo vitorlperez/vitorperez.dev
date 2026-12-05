@@ -2,6 +2,8 @@ import { Check, X } from "lucide-react";
 import { cx } from "@/components/ui/cx";
 import type { HerdrCase as HerdrCaseText } from "@/content/site/types";
 import type { Lang } from "@/lib/i18n/config";
+import { mediaUrl } from "@/lib/media";
+import { herdr } from "@/lib/media-hashes";
 
 /**
  * V8 · Caso real do Herdr (Server Component, 0 JS). Mora DENTRO do modal "Como funciona o hh": o
@@ -11,6 +13,8 @@ import type { Lang } from "@/lib/i18n/config";
  */
 
 const DIR = "/media/herdr";
+/** URL com ?v=<hash do conteúdo> (lib/media.ts). */
+const file = (m: Media, w: number | undefined, ext: "avif" | "webp") => mediaUrl(herdr, `${DIR}/${m.name}-${w}.${ext}`);
 
 type Media = { name: string; widths: number[]; width: number; height: number };
 
@@ -25,15 +29,15 @@ const shots = (lang: Lang) => ({
   afterMobile: { name: `depois-${lang}-390`, widths: [390], width: 390, height: 844 },
 });
 
-const srcSet = (m: Media, ext: "avif" | "webp") => m.widths.map((w) => `${DIR}/${m.name}-${w}.${ext} ${w}w`).join(", ");
-const largest = (m: Media) => `${DIR}/${m.name}-${m.widths[m.widths.length - 1]}.webp`;
+const srcSet = (m: Media, ext: "avif" | "webp") => m.widths.map((w) => `${file(m, w, ext)} ${w}w`).join(", ");
+const largest = (m: Media) => file(m, m.widths[m.widths.length - 1], "webp");
 
 function Shot({ media, alt, sizes, className }: { media: Media; alt: string; sizes: string; className?: string }) {
   return (
     <picture className={cx("block overflow-hidden rounded-control border border-linha-700 bg-rio-950", className)}>
       <source type="image/avif" srcSet={srcSet(media, "avif")} sizes={sizes} />
       <img
-        src={`${DIR}/${media.name}-${media.widths[0]}.webp`}
+        src={file(media, media.widths[0], "webp")}
         srcSet={srcSet(media, "webp")}
         sizes={sizes}
         width={media.width}

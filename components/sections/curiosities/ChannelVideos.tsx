@@ -4,6 +4,8 @@ import type { YouTubeVideo } from "@/content/youtube/types";
 import { getYouTubeUi } from "@/content/youtube/ui";
 import { videos } from "@/content/youtube/videos";
 import type { Lang } from "@/lib/i18n/config";
+import { mediaUrl } from "@/lib/media";
+import { youtube } from "@/lib/media-hashes";
 import { YouTubeFacade } from "./YouTubeFacade";
 
 /**
@@ -19,10 +21,12 @@ import { YouTubeFacade } from "./YouTubeFacade";
  */
 
 const DIR = "/media/youtube";
+/** URL com ?v=<hash do conteúdo> (lib/media.ts). */
+const file = (name: string) => mediaUrl(youtube, `${DIR}/${name}`);
 const micro = "duration-(--duration-micro) ease-standard motion-reduce:transition-none";
 
 const srcSet = (v: YouTubeVideo, ext: "avif" | "webp") =>
-  v.widths.map((w) => `${DIR}/${v.thumb}-${w}.${ext} ${w}w`).join(", ");
+  v.widths.map((w) => `${file(`${v.thumb}-${w}.${ext}`)} ${w}w`).join(", ");
 
 const watchUrl = (v: YouTubeVideo) =>
   v.format === "short" ? `https://www.youtube.com/shorts/${v.id}` : `https://www.youtube.com/watch?v=${v.id}`;
@@ -61,10 +65,10 @@ export function ChannelVideos({ lang, newTabLabel }: { lang: Lang; newTabLabel: 
     <>
       <h3>
         <picture>
-          <source type="image/avif" srcSet={`${DIR}/logo-160.avif 1x, ${DIR}/logo-320.avif 2x`} />
+          <source type="image/avif" srcSet={`${file("logo-160.avif")} 1x, ${file("logo-320.avif")} 2x`} />
           <img
-            src={`${DIR}/logo-160.webp`}
-            srcSet={`${DIR}/logo-160.webp 1x, ${DIR}/logo-320.webp 2x`}
+            src={file("logo-160.webp")}
+            srcSet={`${file("logo-160.webp")} 1x, ${file("logo-320.webp")} 2x`}
             alt={ui.logoAlt}
             width={160}
             height={35}
@@ -106,7 +110,7 @@ export function ChannelVideos({ lang, newTabLabel }: { lang: Lang; newTabLabel: 
                 <picture>
                   <source type="image/avif" srcSet={srcSet(v, "avif")} sizes={SIZES[v.format]} />
                   <img
-                    src={`${DIR}/${v.thumb}-${v.widths[0]}.webp`}
+                    src={file(`${v.thumb}-${v.widths[0]}.webp`)}
                     srcSet={srcSet(v, "webp")}
                     sizes={SIZES[v.format]}
                     alt=""

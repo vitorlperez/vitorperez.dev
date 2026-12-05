@@ -41,7 +41,7 @@ export function YouTubeFacade({
         ref={(el) => el?.focus()}
         src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`}
         title={frameTitle}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
         allowFullScreen
         referrerPolicy="strict-origin-when-cross-origin"
         className="absolute inset-0 block size-full rounded-window border border-linha-700 bg-rio-950"

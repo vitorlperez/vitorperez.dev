@@ -1,12 +1,14 @@
 import type { ArquivioDemoData } from "@/content/demos/arquivio/types";
 import type { Lang } from "@/lib/i18n/config";
+import { mediaUrl } from "@/lib/media";
+import { arquivio } from "@/lib/media-hashes";
 
 /** Larguras exportadas por scripts/media/arquivio-shot.mjs (public/media/arquivio/exemplo-{lang}-{w}.{avif,webp}). */
 export const POSTER_WIDTHS = [800, 1600] as const;
 /** Proporção da janela da demo e da imagem (16:10). */
 export const POSTER_SIZE = { width: 1600, height: 1000 } as const;
 
-const src = (lang: Lang, w: number, ext: "avif" | "webp") => `/media/arquivio/exemplo-${lang}-${w}.${ext}`;
+const src = (lang: Lang, w: number, ext: "avif" | "webp") => mediaUrl(arquivio, `/media/arquivio/exemplo-${lang}-${w}.${ext}`);
 const srcSet = (lang: Lang, ext: "avif" | "webp") => POSTER_WIDTHS.map((w) => `${src(lang, w, ext)} ${w}w`).join(", ");
 
 /**

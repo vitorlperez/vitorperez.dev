@@ -6,6 +6,7 @@ import sharp from "sharp";
 import { mkdir, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { writeMediaHashes } from "./media-hashes.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const CD = process.env.CD_ROOT;
@@ -60,3 +61,5 @@ for (const w of [160, 320]) {
 }
 
 for (const [f, w, h, s] of results) console.log(`${f.padEnd(34)} ${w}×${h}  ${s} B`);
+// V13: no fim, lib/media-hashes.ts é regravado (?v=<hash> nas URLs; arquivo regravado com o mesmo nome → URL nova).
+await writeMediaHashes();

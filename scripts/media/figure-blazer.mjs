@@ -1,5 +1,5 @@
 // V2c — recorte da CINTURA para cima da foto 09 (blazer preto), mesmo pipeline da V2b: Vision → máscara só do rosto →
-// erode + curva de nitidez + descontaminação da borda → crop → AVIF/WebP com alfa. Só grava o `figure-waist-*` (os `figure-full-*` não são tocados).
+// erode + curva de nitidez + descontaminação da borda → crop → AVIF/WebP com alfa. Só grava o `figure-waist-*`.
 // Uso: node scripts/media/figure-blazer.mjs [--out=<pasta>]   (padrão: public/media/hero; use --out para testar sem sobrescrever)
 // Insumo local (docs/ é ignorado pelo git): 09-blazer-preto-original.jpg, 899×1599. Falha alto (exit 1) sem gravar nada se faltar ou mudar de tamanho.
 // A fonte é pequena: o recorte útil tem ~470 px de largura. NÃO há upscale: cada largura do nome vira min(largura, 470);
@@ -11,6 +11,7 @@ import { access, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { writeMediaHashes } from "./media-hashes.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const PHOTO = path.join(root, "docs/pesquisa/assets/instagram/09-blazer-preto-original.jpg");
@@ -23,7 +24,7 @@ if (PW !== 899 || PH !== 1599) { console.error(`insumo com dimensão inesperada 
 const FACE = [527, 330];
 // Mesma proporção do waist da V2b (380×630). Cabeça (topo ≈ y208) a ~16% da altura, como na 08; o corte cai logo abaixo do cinto.
 const CROP = { left: Number(process.env.CROP_LEFT ?? 320), top: Number(process.env.CROP_TOP ?? 84), width: 470, height: 779 };
-const WIDTHS = [1140, 760, 380, 190];
+const WIDTHS = [1140, 760, 380]; // V13: 190 saiu (sem uso no Portrait.tsx)
 await mkdir(OUT, { recursive: true });
 
 const tmp = await mkdtemp(path.join(tmpdir(), "figure-blazer-"));
@@ -106,6 +107,8 @@ try {
     }
   }
   console.table(rows);
+  // V13: no fim, lib/media-hashes.ts é regravado (?v=<hash> nas URLs; arquivo regravado com o mesmo nome → URL nova).
+  if (!outArg) await writeMediaHashes();
 } finally {
   await rm(tmp, { recursive: true, force: true });
 }

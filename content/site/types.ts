@@ -241,7 +241,8 @@ export type SiteDict = {
     body: string[];
     stack: string[];
     links: LinkItem[];
-    demoTitle: string;
+    /** Nenhum componente lê (V13): opcional e fora do dict. */
+    demoTitle?: string;
     architecture: { title: string; alt: string };
     /** "Como o Arquivio funciona": os parágrafos + o diagrama A2. */
     more?: MoreBlock;

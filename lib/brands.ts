@@ -11,6 +11,12 @@
  * HTML como proporção, para reservar o espaço (CLS 0). Quem exibe escala pela altura.
  */
 
+import { mediaUrl } from "@/lib/media";
+import { logos } from "@/lib/media-hashes";
+
+/** Logo de public/media/logos com ?v=<hash do conteúdo> (lib/media.ts). */
+const logo = (file: `${string}.webp`) => mediaUrl(logos, `/media/logos/${file}`) as BrandAsset["src"];
+
 /** Empresas com território de cor e logo. Reino primeiro: é a empresa atual (direcao-v2.md §1.5). */
 export const COMPANY_BRAND_IDS = ["reino", "allstacks", "estoca", "cloudia", "wasion"] as const;
 export type CompanyBrandId = (typeof COMPANY_BRAND_IDS)[number];
@@ -26,7 +32,8 @@ export type BrandId = CompanyBrandId | "arquivio";
 export type LogoMode = "image" | "mask";
 
 export type BrandAsset = {
-  src: `/media/logos/${string}.webp`;
+  /** Com ?v=<hash do conteúdo> (lib/media.ts): o logo da Reino já foi regravado com o mesmo nome. */
+  src: `/media/logos/${string}.webp?v=${string}`;
   w: number;
   h: number;
   mode: LogoMode;
@@ -46,39 +53,39 @@ export const BRANDS: Record<CompanyBrandId, Brand> = {
     id: "reino",
     name: "Reino Capital",
     // SVG oficial, recorte viewBox 90 431 926 218 (§1.5) → 204×48. Ouro oficial, sem recolorir.
-    logo: { src: "/media/logos/reino.webp", w: 204, h: 48, mode: "image" },
+    logo: { src: logo("reino.webp"), w: 204, h: 48, mode: "image" },
     // Símbolo, viewBox 90 431 222 218 → 49×48.
-    mark: { src: "/media/logos/reino-mark.webp", w: 49, h: 48, mode: "image" },
+    mark: { src: logo("reino-mark.webp"), w: 49, h: 48, mode: "image" },
   },
   allstacks: {
     id: "allstacks",
     name: "Allstacks",
     // Fonte 500×115 → h 48.
-    logo: { src: "/media/logos/allstacks.webp", w: 209, h: 48, mode: "image" },
+    logo: { src: logo("allstacks.webp"), w: 209, h: 48, mode: "image" },
     // Símbolo (triângulo) → 49×48.
-    mark: { src: "/media/logos/allstacks-mark.webp", w: 49, h: 48, mode: "image" },
+    mark: { src: logo("allstacks-mark.webp"), w: 49, h: 48, mode: "image" },
   },
   estoca: {
     id: "estoca",
     name: "Estoca",
     // Fonte 1920×601 com margem; aparada = 1742×339 → h 48.
-    logo: { src: "/media/logos/estoca.webp", w: 247, h: 48, mode: "mask" },
+    logo: { src: logo("estoca.webp"), w: 247, h: 48, mode: "mask" },
   },
   cloudia: {
     id: "cloudia",
     name: "Cloudiabot",
     // Fonte 226×52 → h 48; pixels #181818 viram papel-50, o "ia" mantém o degradê.
-    logo: { src: "/media/logos/cloudia.webp", w: 209, h: 48, mode: "image" },
+    logo: { src: logo("cloudia.webp"), w: 209, h: 48, mode: "image" },
     // Símbolo até a 1ª coluna transparente (V2, v2-estado.md) → 66×48.
-    mark: { src: "/media/logos/cloudia-mark.webp", w: 66, h: 48, mode: "image" },
+    mark: { src: logo("cloudia-mark.webp"), w: 66, h: 48, mode: "image" },
   },
   wasion: {
     id: "wasion",
     name: "Wasion",
     // Fonte 224×46, sem upscale (exibir até 23px).
-    logo: { src: "/media/logos/wasion.webp", w: 224, h: 46, mode: "mask" },
+    logo: { src: logo("wasion.webp"), w: 224, h: 46, mode: "mask" },
     // "W" até a 1ª coluna transparente (V2, v2-estado.md) → 71×46.
-    mark: { src: "/media/logos/wasion-mark.webp", w: 71, h: 46, mode: "mask" },
+    mark: { src: logo("wasion-mark.webp"), w: 71, h: 46, mode: "mask" },
   },
 };
 

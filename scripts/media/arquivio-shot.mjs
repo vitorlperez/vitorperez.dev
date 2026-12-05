@@ -15,6 +15,7 @@ import sharp from "sharp";
 import { mkdir, stat } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
+import { writeMediaHashes } from "./media-hashes.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const outDir = path.join(root, "public/media/arquivio");
@@ -89,3 +90,5 @@ if (mode === "--capture") {
   console.error("Uso: node scripts/media/arquivio-shot.mjs --capture [BASE]  |  --from <pt.png> <en.png>");
   process.exit(1);
 }
+// V13: no fim, lib/media-hashes.ts é regravado (?v=<hash> nas URLs; arquivo regravado com o mesmo nome → URL nova).
+await writeMediaHashes();

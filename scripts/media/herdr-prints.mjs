@@ -18,6 +18,7 @@ import sharp from "sharp";
 import { mkdir, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { writeMediaHashes } from "./media-hashes.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const outDir = path.join(root, "public/media/herdr");
@@ -80,6 +81,8 @@ async function main() {
     all.push(...(await exportShot({ name: s.name, input, widths: s.widths })));
   }
   console.table(all);
+  // V13: no fim, lib/media-hashes.ts é regravado (?v=<hash> nas URLs; arquivo regravado com o mesmo nome → URL nova).
+  await writeMediaHashes();
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

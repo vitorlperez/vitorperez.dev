@@ -375,7 +375,6 @@ const dict: SiteDict = {
         "Docker Compose",
       ],
     links: [{ label: "View code on GitHub", href: REPO("Document-AI") }],
-    demoTitle: "Arquivio demo with fictional documents",
     architecture: {
       title: "How Arquivio works",
       alt: "Diagram: connectors for Drive, OneDrive, Notion and ClickUp feed Celery queues backed by Redis, which index into PostgreSQL; the FastAPI API serves the Next.js interface.",

@@ -14,6 +14,16 @@ const clamp = (v) => (v < 0 ? 0 : v > 255 ? 255 : Math.round(v));
 export const DUST = [[1037, 3138], [1288, 3081], [831, 3047], [922, 3509]];
 export const EYES = [[1080, 1396], [1215, 1411]];
 export const SLEEVE = [1501, 2470];
+/** Insumo esperado: 08-terno-noite-original.jpg, 2268×4032, RGB. As coordenadas acima só valem para ele. */
+export const EXPECTED = { width: 2268, height: 4032, channels: 3 };
+
+/** Falha alto (throw) se o insumo não for a foto esperada: retocar outra foto nessas coordenadas a estragaria. */
+export function assertInput(rgb, mask, W) {
+  const { width, height, channels } = EXPECTED;
+  const H = rgb.length / (W * channels);
+  if (W !== width || H !== height) throw new Error(`figure-retouch: insumo ${W}×${H} (${rgb.length} bytes RGB), esperado ${width}×${height}. Nada foi retocado.`);
+  if (mask.length !== width * height) throw new Error(`figure-retouch: máscara com ${mask.length} px, esperado ${width * height} (${width}×${height}). Nada foi retocado.`);
+}
 
 /** Troca, dentro de `spot` (0..255, suave), a cor pelo fundo vizinho + grão. Opera num patch [x0,y0,pw,ph]. */
 async function fillPatch(rgb, W, [x0, y0, pw, ph], spot, sigma) {
@@ -41,6 +51,7 @@ async function fillPatch(rgb, W, [x0, y0, pw, ph], spot, sigma) {
 }
 
 export async function retouch(rgb, mask, W) {
+  assertInput(rgb, mask, W);
   const log = {};
   // (c) poeira: mancha = amarelada/esverdeada e clara demais para o tecido (azul-cinza, B ≥ R) dentro do ROI
   const R = 60;

@@ -91,7 +91,8 @@ export function Dialog({
       const via = viaHashRef.current;
       viaHashRef.current = null;
       // Ainda com #id na URL (fechou por Esc/X/fundo): sai do hash sem deixar entrada repetida.
-      if (location.hash !== `#${id}`) return;
+      // Sem openOnHash o hash não é deste modal: não mexe na URL.
+      if (!openOnHash || location.hash !== `#${id}`) return;
       if (via) history.back();
       else history.replaceState(history.state, "", location.href.split("#")[0]);
     };
@@ -102,8 +103,10 @@ export function Dialog({
     };
     // No hashchange o navegador já tirou o foco do link: o link citado é guardado no click.
     let cited: Element | null = null;
+    // Alvo pode não ser Element (click sintético em document/window): ?. evita o TypeError.
     const onDocClick = (e: MouseEvent) => {
-      cited = (e.target as Element).closest(`a[href$="#${id}"]`);
+      if (!openOnHash) return;
+      cited = (e.target as Element | null)?.closest?.(`a[href$="#${id}"]`) ?? null;
     };
     const onHash = (e?: Event) => {
       if (!openOnHash) return;

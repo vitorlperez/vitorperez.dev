@@ -3,6 +3,8 @@ import { cx } from "@/components/ui/cx";
 import { Disclosure } from "@/components/ui/Disclosure";
 import type { CuriosityStepId, SectionProps } from "@/content/site/types";
 import { getUiStrings } from "@/lib/i18n/ui";
+import { mediaUrl } from "@/lib/media";
+import { curiosidades } from "@/lib/media-hashes";
 import { ChannelVideos } from "./ChannelVideos";
 import { LinkP2 } from "./LinkP2";
 
@@ -230,9 +232,9 @@ export default async function CuriositiesSection({ dict, lang }: SectionProps) {
         // intrínsecos + aspect-ratio (sem CLS), lazy; AVIF com WebP de reserva. Sem nome, data nem local.
         <figure className="mt-14 grid max-w-column gap-6 border-t border-linha-700 pt-8 sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-end sm:gap-x-8">
           <picture className="block w-full max-w-60 sm:max-w-none">
-            <source type="image/avif" srcSet={personal.photo.avif} />
+            <source type="image/avif" srcSet={mediaUrl(curiosidades, personal.photo.avif)} />
             <img
-              src={personal.photo.webp}
+              src={mediaUrl(curiosidades, personal.photo.webp)}
               alt={personal.photo.alt}
               width={personal.photo.width}
               height={personal.photo.height}

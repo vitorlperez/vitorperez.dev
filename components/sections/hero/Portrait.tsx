@@ -1,4 +1,6 @@
 import { preload } from "react-dom";
+import { mediaUrl } from "@/lib/media";
+import { hero } from "@/lib/media-hashes";
 
 /**
  * Retrato do hero (direcao-v2.md §2.2–2.7; r2: figura grande; r3: busto). Recorte da V2b, feito do
@@ -21,8 +23,9 @@ import { preload } from "react-dom";
  */
 
 const DIR = "/media/hero";
-const set = (widths: number[], ext: "avif" | "webp") =>
-  widths.map((w) => `${DIR}/figure-waist-${w}.${ext} ${w}w`).join(", ");
+/** URL com ?v=<hash do conteúdo> (lib/media.ts): a foto já foi trocada mantendo o nome. */
+const file = (w: number, ext: "avif" | "webp") => mediaUrl(hero, `${DIR}/figure-waist-${w}.${ext}`);
+const set = (widths: number[], ext: "avif" | "webp") => widths.map((w) => `${file(w, ext)} ${w}w`).join(", ");
 const MOBILE_W = [380, 760];
 const DESKTOP_W = [380, 760, 1140];
 
@@ -41,7 +44,7 @@ const SIZES_DESKTOP = [
 ].join(", ");
 
 export default function Portrait({ alt }: { alt: string }) {
-  preload(`${DIR}/figure-waist-760.avif`, {
+  preload(file(760, "avif"), {
     as: "image",
     type: "image/avif",
     media: MOBILE,
@@ -49,7 +52,10 @@ export default function Portrait({ alt }: { alt: string }) {
     imageSizes: SIZES_MOBILE,
     fetchPriority: "high",
   });
-  preload(`${DIR}/figure-waist-1140.avif`, {
+  // href = 760, não 1140 (V13). Com imageSrcSet o React 19 não escreve o href no <link> (conferido no
+  // out/pt.html), então nenhum navegador baixa por ele; o valor só precisa ser coerente. 760 é o src
+  // do <img> e a escolha do srcset num desktop a 1× (1440×900: ~528 CSS px); 1140 sugeria o contrário.
+  preload(file(760, "avif"), {
     as: "image",
     type: "image/avif",
     media: "(min-width: 768px)",
@@ -70,7 +76,7 @@ export default function Portrait({ alt }: { alt: string }) {
           <source media={MOBILE} type="image/webp" srcSet={set(MOBILE_W, "webp")} sizes={SIZES_MOBILE} />
           <source type="image/avif" srcSet={set(DESKTOP_W, "avif")} sizes={SIZES_DESKTOP} />
           <img
-            src={`${DIR}/figure-waist-760.webp`}
+            src={file(760, "webp")}
             srcSet={set(DESKTOP_W, "webp")}
             sizes={SIZES_DESKTOP}
             alt={alt}

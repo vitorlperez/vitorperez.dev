@@ -374,7 +374,6 @@ const dict: SiteDict = {
         "Docker Compose",
       ],
     links: [{ label: "Ver código no GitHub", href: REPO("Document-AI") }],
-    demoTitle: "Demo do Arquivio com documentos fictícios",
     architecture: {
       title: "Como o Arquivio funciona",
       alt: "Diagrama: conectores de Drive, OneDrive, Notion e ClickUp alimentam filas Celery com Redis, que indexam no PostgreSQL; a API FastAPI responde à interface em Next.js.",

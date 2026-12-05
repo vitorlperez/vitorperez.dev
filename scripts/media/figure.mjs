@@ -4,7 +4,8 @@
 // Plano A grava em docs/pesquisa/qa/v2/planA (nunca em public/); B1 grava em public/media/hero.
 // 1) Vision (portrait-cutout.swift) gera a máscara só da instância do rosto (333,430).
 // 2) Pós-processo: erode 2px, suaviza ~1,5px, descontamina a borda (2px) puxando a cor para o tom do terno.
-// 3) Recorta full e waist (proporção 380×852 e 380×630) da MESMA máscara; exporta 1140/760/380/190 em AVIF e WebP com alfa.
+// 3) Recorta a cintura para cima (waist, proporção 380×630) da máscara; exporta 1140/760/380 em AVIF e WebP com alfa.
+//    V13: o recorte full (corpo inteiro) e a largura 190 saíram: o site não os usa (Portrait.tsx) e eram arquivos órfãos.
 // V2b: insumo = original 2268×4032 (08-terno-noite-original.jpg, escala S = 2268/665 ≈ 3,41× da antiga 06). Coordenadas, raios e polígono
 // ficam em unidades da foto de 665 px e são multiplicados por S. A saída NÃO leva metadado (sharp remove EXIF/GPS por padrão; verificado no QA).
 import sharp from "sharp";
@@ -15,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { applyFixes, dropYellowSlivers, HEAD_BOX } from "./figure-fixes.mjs";
 import { retouch } from "./figure-retouch.mjs";
+import { writeMediaHashes } from "./media-hashes.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const PHOTO = path.join(root, "docs/pesquisa/assets/instagram/08-terno-noite-original.jpg");
@@ -31,11 +33,10 @@ const S = PW / 665; // escala sobre as coordenadas da foto antiga (665×1182)
 const sc = (v) => Math.round(v * S);
 const FACE = [sc(333), sc(430)]; // ≈ (1136,1466)
 const CROPS = {
-  full: { left: sc(148), top: sc(330), width: sc(380), height: sc(852) },
   // V2b r2: a cintura ganha folga acima da cabeça (topo da cabeça ≈ y 350 na foto de 665 px): 100 px de margem em vez de 20.
   waist: { left: sc(148), top: sc(250), width: sc(380), height: sc(630) },
 };
-const WIDTHS = [1140, 760, 380, 190];
+const WIDTHS = [1140, 760, 380];
 await mkdir(OUT, { recursive: true });
 
 const tmp = await mkdtemp(path.join(tmpdir(), "figure-"));
@@ -133,6 +134,8 @@ try {
   }
   console.table(rows);
   console.log(`plano ${plan}`);
+  // V13: no fim, lib/media-hashes.ts é regravado (?v=<hash> nas URLs; arquivo regravado com o mesmo nome → URL nova).
+  if (plan !== "A") await writeMediaHashes();
 } finally {
   await rm(tmp, { recursive: true, force: true });
 }

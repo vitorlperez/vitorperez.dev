@@ -15,6 +15,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 import { exportShot } from "./herdr-prints.mjs";
+import { writeMediaHashes } from "./media-hashes.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const qaDir = path.join(root, "docs/pesquisa/qa/v8");
@@ -54,3 +55,5 @@ try {
   await browser.close();
 }
 console.table(rows);
+// V13: no fim, lib/media-hashes.ts é regravado (?v=<hash> nas URLs; arquivo regravado com o mesmo nome → URL nova).
+await writeMediaHashes();

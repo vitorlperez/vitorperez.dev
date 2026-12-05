@@ -20,7 +20,7 @@ const PREVIEW_LINES = 4;
 export function WorkflowSetup({ setup, ui }: { setup: NonNullable<Workflow["setup"]>; ui: ReturnType<typeof getUiStrings> }) {
   const { prompt } = setup;
   const preview = prompt.text.split("\n").slice(0, PREVIEW_LINES).join("\n");
-  const links = setup.links ?? [setup.repo];
+  const links = setup.links;
 
   return (
     <div className="mt-14">

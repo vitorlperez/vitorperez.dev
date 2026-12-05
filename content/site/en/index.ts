@@ -596,84 +596,14 @@ const dict: SiteDict = {
         { label: "Official Herdr", href: "https://herdr.dev" },
       ],
     },
-    harness: {
-      title: "Herdr and hh",
-      lead: "Herdr is a third-party, open source program where AI agents run in the terminal. hh, which I built on top of it, is a harness: rules and roles that organize the agents (who plans, implements and reviews). Skills are ready-made instructions for one task.",
-      diagram: {
-        title: "How hh splits the work",
-        desc: "An example with three parallel tasks, read left to right. The pilot splits the mission and hands each task to the role that does it: builder, writer or builder. In each task, a separate reviewer checks the work; if it fails, the task goes back to whoever did it. What passes becomes a delivery with evidence, and only then does the pilot accept it.",
-        pilot: "pilot",
-        lanes: "parallel tasks",
-        tracks: [["builder", "reviewer"], ["writer", "reviewer"], ["builder", "reviewer"]],
-        rejects: "back if rejected",
-        delivery: ["delivery", "with evidence"],
-      },
-      rolesLabel: "My hh roles, with model and effort",
-      key: { role: "role", model: "AI model", effort: "effort", levels: { low: "low", medium: "medium", high: "high" } },
-      efforts: { low: "low effort", medium: "medium effort", high: "high effort" },
-      roles: [
-        { id: "pilot", model: "opus", effort: "medium", skills: [], does: "Plans, delegates and verifies. Never executes." },
-        { id: "scout", model: "haiku", effort: "low", skills: [], does: "Researches and maps, read-only." },
-        { id: "builder", model: "sonnet", effort: "medium", skills: ["oc-blackbox", "oc-stamp"], does: "Implements, tests and commits." },
-        { id: "reviewer", model: "sonnet", effort: "high", skills: ["advanced-evaluation", "pr-review-toolkit"], does: "Reviews the diff, never edits." },
-        { id: "runner", model: "haiku", effort: "low", skills: [], does: "Builds, tests and logs." },
-        { id: "writer", model: "sonnet", effort: "low", skills: [], does: "Writes docs and copy." },
-        { id: "architect", model: "opus", effort: "high", skills: ["agent-harness-construction"], does: "Escalation only: a hard decision or a stuck bug." },
-        { id: "harness-smith", model: "opus", effort: "high", skills: ["oc-route", "agent-harness-construction", "advanced-evaluation"], does: "Tunes roles and skills." },
-      ],
-      more: {
-        label: "See roles and skills",
-        rolesTitle: "Roles",
-        skillsTitle: "Skills",
-        skillsNote: "Third-party skills: hh only loads them per role. A skill is a set of instructions that teaches an agent one kind of work.",
-        skills: [
-          { name: "oc-blackbox", description: "Finds the root cause before any fix: reproduce, one hypothesis at a time, failing test first." },
-          { name: "oc-stamp", description: "Evidence before saying done: run the command that proves it and read the exit code." },
-          { name: "advanced-evaluation", description: "Model-as-judge evaluation: rubrics and comparing workers' deliverables." },
-          { name: "pr-review-toolkit", description: "Diff review without editing: silent failures, test gaps, path:line findings." },
-          { name: "agent-harness-construction", description: "Designs agents' tools and actions, including roles, briefings and hh done." },
-          { name: "oc-route", description: "An implementation plan from a spec that a worker with no context can execute." },
-        ],
-      },
-    },
-    herdr: {
-      title: "Herdr",
-      body: [
-        "Herdr is a third-party open source project (herdr.dev, Apache-2.0): the runtime, the program where coding agents run in the terminal. It stays as it is. I built the hh harness on top of it, a layer and not a fork, to automate the work and raise code quality. In hh, a pilot breaks a mission down and delegates each activity to workers: Claude terminals with their own model, effort, skills and instructions per role. It then verifies the deliveries with evidence and closes out, without executing anything itself.",
-        "The hh CLI, which I wrote in Python (about 3,000 lines), handles roles, delegation, lanes and deliveries. A lane is a task with a space of its own: its git worktree (an isolated copy of the repository), its plan and its reviews. Lanes let me work on several tasks at once, and hh links each one to Linear or Jira (hh lane set --source).",
-        "Each role has its own model and effort, and the smallest one that gets it done wins: haiku, sonnet, opus, in that order of cost. The pilot accepts a delivery only with evidence: a separate reviewer's verdict, path:line, command and exit code. Round N of the reviewer receives only the diff and the open findings.",
-        "In hh, each lane has its own git worktree. Implementation requires the approved, untouched plan (sha256, a fingerprint of the file), and I approve it, never the agent.",
-        "On a Reino Capital project, hh runs in a Herdr Space of its own (a workspace with its roles and lanes), with 12 product-team roles (planner, web/db/mobile dev, QA, code and security review, UX and pilot) and 9 lanes, each with a mission, state and rounds; on the larger ones, a plan or spec approved before implementing.",
-      ],
-      stack: ["Python", "Claude Code", "git worktrees", "skills"],
-      links: [
-        { label: "hh harness repo", href: "https://github.com/vitorlperez/herdr-harness" },
-        { label: "Official Herdr", href: "https://herdr.dev" },
-      ],
-      principlesTitle: "How hh decides",
-      principles: [
-        { term: "The pilot doesn't execute", detail: "The pilot plans and delegates; it accepts only evidence from a separate reviewer." },
-        { term: "Cheapest that works", detail: "Each role uses the smallest model that works." },
-        { term: "Reviewer is not the author", detail: "Whoever reviews never wrote it." },
-        { term: "Human gate", detail: "Nothing gets implemented until I approve the plan." },
-      ],
-    },
     setup: {
       title: "Copy my setup",
       lead: "Paste this prompt into Claude Code to build the same environment. It installs the official Herdr and hh, tells you before each step and stops when it needs you. It needs macOS, Python 3.9+ and git. Read the repository README first: some hh commands check the usage of your Claude Code accounts.",
-      steps: [
-        { label: "1. Install herdr-core (hc), official", code: "curl -fsSL https://releases.herdr.dev/core/install.sh | sh" },
-        { label: "2. Install the Herdr app (herdr-app), official", code: "curl -fsSL https://releases.herdr.dev/app/install.sh | sh" },
-        { label: "3. Clone the harness and install it", code: "git clone https://github.com/vitorlperez/herdr-harness\ncd herdr-harness\n./install.sh --dry-run\n./install.sh" },
-        { label: "4. Check", code: "hh --help\nhh config" },
-        { label: "5. Use it in a repo", code: "mkdir -p .herdr/roles\ncp <herdr-harness>/templates/space/pilot.md   .herdr/roles/pilot.md\ncp <herdr-harness>/templates/space/mission.md .herdr/mission.md\nhh pilot \"your mission\"\nhh lane new --id ENG-1 --title \"My task\"" },
-      ],
       prompt: {
         title: "Prompt to paste into Claude Code",
         text: "You will set up my Mac with the Herdr agent runtime plus a harness layer (\"hh\") so it matches the author's setup.\nRepo with the harness: https://github.com/vitorlperez/herdr-harness\nHerdr is third-party (Apache-2.0): https://herdr.dev . What the harness needs: herdr-core (`hc`): https://github.com/herdrdev/herdr-core ,\nand the Herdr app (`herdr-app`): https://github.com/herdrdev/herdr-app . NOT the Herdr TUI (herdrdev/herdr): it does not provide them.\n\nRules: go in order, tell me what you are about to run before each step, never invent or ask for secrets,\nnever print tokens/keys, never read or copy my credentials (the only exception is the account-usage check of `hh`, described in step 4), and stop and ask whenever something is missing.\nI do the Claude Code login myself. Do not push, publish or create remote repos.\n\n0. Prerequisites: macOS, git, Python 3.9+, Claude Code logged in. Check each with a version command and report.\n1. Install the official herdr-core and Herdr app, using ONLY these official commands (herdr.dev/core, herdr.dev/download, and the READMEs of\n   herdrdev/herdr-core and herdrdev/herdr-app). Show me each command before running it:\n   `curl -fsSL https://releases.herdr.dev/core/install.sh | sh`   (herdr-core, provides `hc`)\n   `curl -fsSL https://releases.herdr.dev/app/install.sh | sh`    (Herdr app, provides `herdr-app`; or I download the .dmg at https://herdr.dev/download)\n   Do NOT install `herdr` via brew/mise (that is the TUI, not needed). Verify `hc --version` and `herdr-app --version` work and ~/.local/bin is on\n   PATH; if not, ask me before editing my shell profile.\n2. Clone the harness: `git clone https://github.com/vitorlperez/herdr-harness ~/herdr-harness && cd ~/herdr-harness`.\n   Read README.md and skim bin/hh and install.sh before running anything, and tell me anything that looks unexpected.\n3. Run `./install.sh --dry-run`, show me the output, then `./install.sh`. (It copies `hh` to ~/.local/bin, role templates to\n   ~/.config/herdr-core/harness/, never overwrites an existing harness.json, and installs the skill `herdr-pilot` to ~/.claude/skills.)\n   Make sure ~/.local/bin is on PATH (ask me before editing the profile).\n4. Verify: `hh --help`, `hh config` (8 roles: pilot opus/medium; scout haiku/low read-only; builder sonnet/medium;\n   reviewer sonnet/high read-only; runner haiku/low; writer sonnet/low; architect opus/high read-only; harness-smith opus/high), and `hh skills`.\n   Warning to tell me, before I ever run `hh spawn`, `hh pilot` or `hh lane new`: to pick the Claude Code account with headroom, those commands and\n   `hh accounts` read, for every account in hh's config (even if there is only one), my Claude Code OAuth token from the macOS Keychain and send it only to\n   https://api.anthropic.com/api/oauth/usage to fetch usage, whenever the local 90-second usage cache is stale; if the token expired, hh runs\n   `claude auth status` so Claude Code renews it. That endpoint is undocumented and there is no switch to disable this. Do NOT run these commands\n   unless I ask and accept it; `hh --help`, `hh config`, `hh skills` and `hh lanes` do not do this.\n5. Optional skills: the author also attaches third-party skills to some roles (oc-blackbox, oc-stamp, oc-route, advanced-evaluation,\n   pr-review-toolkit, agent-harness-construction). They are NOT in the repo. Ask me if I want them; if yes, help me find each one at its\n   own official source (and check its license) and then re-run `./install.sh --full-skills`. If no, keep the default (no skills on roles).\n6. In a test repo of mine (ask me which, or create an empty one), create `.herdr/roles/pilot.md` and `.herdr/mission.md` from\n   ~/herdr-harness/templates/space/, then run `hh config` there and show me the result.\n7. Lanes with plan lock: explain that `hh lane new --id <ID> --title \"<title>\"` creates 1 worktree + 1 Herdr Space + 1 pilot;\n   the pilot writes the lane's plano.md; ONLY I approve it (`hh lane approve <ID>`), approval is a sha256 of the file and a changed\n   plan closes the lock again. You must never approve a plan yourself. Do a dry run only if I ask.\n8. Optional task tracker: if I use Linear or Jira, help me connect its MCP connector in Claude Code (I log in), then show\n   `hh lane set --source linear` or `--source jira`. Skip if I don't.\n9. Final check: run `hh lanes` and `hh pilot --help`, summarize what was installed, where, and how to undo it\n   (delete ~/.local/bin/hh, ~/.config/herdr-core/harness/, ~/.claude/skills/herdr-pilot; backups end in .bak-<timestamp>).\n\nWhat I provide: the Claude Code login, a test repo, my tracker connector (if any), and approval of every plan.",
         copyLabel: "Copy prompt",
       },
-      repo: { label: "Harness repo on GitHub", href: "https://github.com/vitorlperez/herdr-harness" },
       links: [
         { label: "hh repository on GitHub", href: "https://github.com/vitorlperez/herdr-harness" },
         { label: "Official Herdr", href: "https://herdr.dev" },
@@ -694,9 +624,6 @@ const dict: SiteDict = {
         { value: "139", label: "deliveries logged" },
       ],
     },
-    skills: [
-      { name: "herdr-pilot", description: "Turns a Claude Code session into the pilot: it thinks, delegates (hh spawn), verifies and never executes." },
-    ],
     behindTheScenes: {
       title: "Behind the scenes of this site",
       lead: "Agents built this site under hh, and reviewers rejected work {rejected} times before approving it.",
@@ -712,27 +639,6 @@ const dict: SiteDict = {
     herdrCase: {
       title: "A real case: this site",
       lead: "Version 2 of this site went through this flow. Across 7 workstreams, review rejected work 5 times before approving it.",
-      flow: {
-        title: "The flow",
-        steps: [
-          "I give feedback",
-          "The creative director writes the direction",
-          "I approve",
-          "7 lanes, at most 2 builders at a time",
-          "Each lane is reviewed: code, copy or visual",
-        ],
-        lanesTitle: "How many times review failed each lane",
-        rejectedLabel: { zero: "never", one: "once", other: "{n} times" },
-        lanes: [
-          { id: "V1", name: "Foundation", rejected: 1 },
-          { id: "V2", name: "Media", rejected: 1 },
-          { id: "V3", name: "Copy", rejected: 0 },
-          { id: "V4", name: "Hero", rejected: 0 },
-          { id: "V5", name: "Sections", rejected: 0 },
-          { id: "V6", name: "Demos", rejected: 1 },
-          { id: "V7", name: "Arquivio", rejected: 2 },
-        ],
-      },
       shots: {
         pilot: {
           name: "3:16 pm screenshot",
@@ -768,18 +674,6 @@ const dict: SiteDict = {
           after: "First screen of the site after version 2, on a phone (390 px): a waist-up portrait in a suit, next to the name.",
         },
       },
-    },
-    dialogs: {
-      "herdr": {
-        "trigger": "How hh works",
-        "title": "How hh works",
-        "close": "Close"
-      },
-      "setup": {
-        "trigger": "Reproduce my setup",
-        "title": "Reproduce my setup",
-        "close": "Close"
-      }
     },
   },
   projects: {

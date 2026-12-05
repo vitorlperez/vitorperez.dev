@@ -95,56 +95,6 @@ export type MoreBlock = {
   body?: string[];
 };
 
-/** V10 (#fluxo): papel global do hh, como `hh config` o lista. */
-export type HarnessRole = {
-  id: string;                                  // nome do papel no hh (pilot, scout…)
-  model: "haiku" | "sonnet" | "opus";
-  effort: "low" | "medium" | "high";
-  skills: string[];
-  does: string;                                // a descrição do papel, encurtada (só no Disclosure)
-};
-
-export type HarnessBlock = {
-  title: string;                               // "Herdr e hh"
-  lead: string;                                // ≤ 16 palavras, à vista
-  diagram: {
-    title: string;                             // <title> do SVG
-    desc: string;                              // <desc>: o diagrama inteiro em prosa
-    pilot: string;                             // id do papel, igual à lista ("pilot")
-    lanes: string;                             // "tarefas em paralelo" (não são as lanes do hh)
-    /** Uma por tarefa: [quem executa, quem revisa], com os ids dos papéis da lista. */
-    tracks: [string, string][];
-    rejects: string;                           // legenda do retorno tracejado
-    delivery: [string, string];                // 2 linhas: "entrega" / "com evidência"
-  };
-  rolesLabel: string;                          // nome acessível da lista de papéis
-  /** Chave da lista: cabeçalho das colunas e os 3 níveis do medidor de esforço. */
-  key: { role: string; model: string; effort: string; levels: Record<HarnessRole["effort"], string> };
-  efforts: Record<HarnessRole["effort"], string>;  // texto do medidor para leitor de tela
-  roles: HarnessRole[];
-  /** Detalhes: o que cada papel e cada skill faz. */
-  more: {
-    label: string;
-    rolesTitle: string;
-    skillsTitle: string;
-    skillsNote: string;
-    skills: { name: string; description: string }[];
-  };
-};
-
-/**
- * Rótulos de um modal (direcao-v2 §3.3). O conteúdo vem dos campos que já existem na seção (ex.:
- * workflow.herdr, workflow.setup); aqui só o que é do próprio modal.
- */
-export type DialogText = {
-  /** Texto do botão que abre: verbo + objeto ("Reproduzir meu setup"). */
-  trigger: string;
-  /** Título do modal. */
-  title: string;
-  /** aria-label do botão X ("Fechar" / "Close"). */
-  close: string;
-};
-
 /** Legenda + texto alternativo de um print do caso do Herdr (V8). */
 /** `name`: nome curto (sr-only) que distingue os links "Ver em tamanho real" dos dois prints. */
 export type CaseShotText = { caption: string; alt: string; name: string };
@@ -157,19 +107,6 @@ export type CaseShotText = { caption: string; alt: string; name: string };
 export type HerdrCase = {
   title: string;
   lead: string;
-  flow: {
-    title: string;
-    /** Sequência real (feedback → direção → aprovação → esteiras → revisão). */
-    steps: string[];
-    lanesTitle: string;
-    /** Rótulo do número: 0, 1 e plural ("{n}" vem de `rejected`). */
-    rejectedLabel: { zero: string; one: string; other: string };
-    /**
-     * V1–V7: nome curto + rodadas de revisão com veredito REPROVADO (linha 3 de cada
-     * .herdr/runs/revisar-{codigo,visual,texto}-vN, arquivos rodadaN.md). Tabela com as fontes: v8-estado.md, "Rodada 2".
-     */
-    lanes: { id: string; name: string; rejected: number }[];
-  };
   shots: {
     /** Print 01 (piloto + tripulação) e painel da tripulação do print 02. */
     pilot: CaseShotText;
@@ -260,8 +197,8 @@ export type SiteDict = {
   workflow: {
     title: string;                 // "Fluxo com IA" / "AI workflow"
     lead: string;                  // 1 frase
-    /** v3: diagrama "tipo vídeo" do pedido de ponta a ponta (opcional até a A2). */
-    flow?: {
+    /** Diagrama "tipo vídeo" do pedido de ponta a ponta. */
+    flow: {
       title: string;
       nodes: {
         request: string; pilot: string; agents: [string, string, string]; review: string;
@@ -269,8 +206,8 @@ export type SiteDict = {
       };
       steps: { term: string; text: string }[]; // exatamente 7
     };
-    /** v3: "O que há por trás", no lugar de `herdr` e `harness` (opcional até a A2). */
-    how?: {
+    /** "O que há por trás". */
+    how: {
       title: string;
       body: string[];
       roles: {
@@ -279,36 +216,19 @@ export type SiteDict = {
       };
       links: LinkItem[];
     };
-    /**
-     * V10: o Herdr + hh à vista. Papéis globais e skills = saída de `hh config`; descrição de cada
-     * skill = frontmatter do SKILL.md dela. O esforço é um medidor (texto só para leitor de tela).
-     */
-    harness?: HarnessBlock;
-    herdr: {
-      title: string;               // "Herdr"
-      body: string[];              // 2–3 frases (A1, A2)
-      stack: string[];             // A8
-      links: LinkItem[];           // repo do harness hh + herdr.dev (E10e)
-      principlesTitle: string;     // "Como o hh decide" / "How hh decides"
-      principles: DefinitionItem[];// exatamente 4 (A3/A4, A5, A6/A7)
-    };
     method: {
       title: string;               // "Num projeto da Reino Capital"
       lead: string;                // 1 frase
       facts: FactLine[];           // exatamente 3 (A9–A11)
     };
     /** "Reproduza o meu setup": guia de instalação + prompt literal do repo herdr-harness. */
-    setup?: {
+    setup: {
       title: string;
       lead: string;
-      steps: { label: string; code: string }[];        // passos do README do repo
       prompt: { title: string; text: string; copyLabel: string }; // texto literal de PROMPT.md
-      repo: LinkItem;                                  // repo público do harness
-      /** v3: os 2 links (hh no GitHub e herdr.dev); substitui `repo` (opcional até a A2). */
-      links?: LinkItem[];
+      /** Os 2 links: hh no GitHub e herdr.dev. */
+      links: LinkItem[];
     };
-    /** Skills próprias do Vitor (só as dele). */
-    skills?: { name: string; description: string }[];
     behindTheScenes: {
       title: string;               // "Bastidores deste site"
       /** Frase com {rejected} preenchido pelo motor da demo (nunca escrito à mão). */
@@ -318,12 +238,7 @@ export type SiteDict = {
       more?: MoreBlock;
     };
     /** V8: caso real do Herdr (esta rodada v2 do site). Mora no modal "Como funciona o hh". */
-    herdrCase?: HerdrCase;
-    /** Teto de 2 modais no site (§3.3): "Como funciona o hh" (herdr) e "Reproduzir meu setup" (setup). */
-    dialogs?: {
-      herdr?: DialogText;
-      setup?: DialogText;
-    };
+    herdrCase: HerdrCase;
   };
   projects: {
     title: string;

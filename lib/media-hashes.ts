@@ -74,8 +74,8 @@ export const logos: Readonly<Record<string, string>> = {
 };
 
 export const og: Readonly<Record<string, string>> = {
-  "og-en.png": "f1d4ccd720",
-  "og-pt.png": "1cda751042",
+  "og-en.png": "fb3325a95f",
+  "og-pt.png": "edc925d174",
 };
 
 export const youtube: Readonly<Record<string, string>> = {

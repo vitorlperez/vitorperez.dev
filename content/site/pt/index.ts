@@ -15,10 +15,10 @@ const REPO = (name: string) => `${GITHUB}/${name}`;
 
 const dict: SiteDict = {
   meta: {
-    title: "Vitor Perez · Engenheiro de software back-end",
+    title: "Vitor Perez · Engenheiro de software, back-end e IA",
     description:
-      "Sou engenheiro de software back-end, hoje na Reino Capital. Faço back-end em Python (Django, FastAPI) há 5+ anos e trabalho com LLMs. Pergunte ao arquivo e veja meu trabalho funcionando.",
-    ogImageAlt: "Vitor Perez de terno, ao lado do nome: engenheiro de software back-end, hoje na Reino Capital.",
+      "Engenheiro de software, back-end e IA, hoje na Reino Capital. Python há 5+ anos (Django, FastAPI e Flask) e, desde 2025, LLMs e agentes em produtos reais. Pergunte ao arquivo e veja meu trabalho funcionando.",
+    ogImageAlt: "Vitor Perez de terno, ao lado do nome: engenheiro de software, back-end e IA, hoje na Reino Capital.",
   },
   nav: {
     skipToContent: "Pular para o conteúdo",
@@ -39,7 +39,7 @@ const dict: SiteDict = {
   hero: {
     name: "Vitor Perez",
     role: "Engenheiro de software, back-end e IA",
-    tagline: "Há mais de 5 anos construo back-ends em Python, com Django, FastAPI e Flask. Desde 2025, coloco LLMs e agentes em produtos reais.",
+    tagline: "Python há 5+ anos: Django, FastAPI e Flask. Desde 2025, LLMs e agentes em produtos reais.",
     current: "Hoje, na Reino Capital. Antes, Allstacks, Estoca, Cloudiabot e Wasion.",
     avatarAlt: "Retrato de Vitor Perez",
     companies: [
@@ -182,7 +182,7 @@ const dict: SiteDict = {
       id: "allstacks",
       question: "O que você fez na Allstacks?",
       keywords: [
-        "allstacks", "metricas", "metrica", "linguagem natural", "agente conversacional", "saas", "engenharia de software", "labels", "filtros", "produtividade",
+        "allstacks", "metricas", "metrica", "linguagem natural", "agente conversacional", "saas", "labels", "filtros", "produtividade",
       ],
       answer:
         "Construí um agente em Django e LangChain que cria e altera métricas por linguagem natural. Minhas features de IA atendiam de 50 a 200 usuários, pela minha estimativa.",
@@ -192,10 +192,10 @@ const dict: SiteDict = {
       id: "estoca",
       question: "O que você fez na Estoca?",
       keywords: [
-        "estoca", "logistica", "trabalhou estoca", "erp", "erps", "transportadora", "transportadoras", "microsservicos", "csv", "arquivos", "assincrono", "processamento assincrono", "portal do cliente", "america latina",
+        "estoca", "logistica", "trabalhou estoca", "erp", "erps", "transportadora", "transportadoras", "microsservicos", "csv", "arquivos csv", "assincrono", "processamento assincrono", "portal do cliente", "america latina",
       ],
       answer:
-        "Fui full stack com foco em back-end: microsserviços integrando ERPs e transportadoras, multi-tenant em Django e processamento assíncrono de 100 a 1.000 CSVs por dia (estimativa).",
+        "Fui full stack com foco em back-end: microsserviços integrando ERPs e transportadoras, multi-tenant em Django e processamento assíncrono de CSVs com capacidade para uns 100 a 1.000 arquivos por dia.",
       citations: [{ label: "Estoca", href: "#experiencia-estoca" }],
     },
     {
@@ -261,7 +261,7 @@ const dict: SiteDict = {
       id: "remoto",
       question: "Você trabalha remoto?",
       keywords: [
-        "remoto", "remote", "fuso", "internacional", "eua", "home office",
+        "remoto", "remote", "fuso", "internacional", "eua", "home office", "allstacks", "estoca",
       ],
       answer:
         "Trabalhei remoto para a Allstacks, empresa dos EUA, em projeto internacional, e também na Estoca. Moro em Manaus.",
@@ -296,7 +296,7 @@ const dict: SiteDict = {
       id: "whatsapp",
       question: "Já integrou com WhatsApp?",
       keywords: [
-        "integrou", "integrar", "integracao", "integracoes", "api oficial", "chatbot", "mensagens", "agendamento", "saude", "clinica", "fluxo", "webhook", "cloudia", "cloudiabot", "whatsapp business", "api do whatsapp", "meta", "instagram", "facebook", "webhooks",
+        "integrou", "integrar", "integracao", "integracoes", "api oficial", "chatbot", "mensagens", "agendamento", "saude", "clinica", "fluxo", "webhook", "cloudia", "cloudiabot", "whatsapp business", "api do whatsapp", "api da meta", "apis da meta", "webhooks",
       ],
       answer:
         "Na Cloudiabot integrei as APIs oficiais da Meta e do WhatsApp: atendimento automatizado em WhatsApp, Instagram e Facebook, com webhooks e agendamento em sistemas de saúde.",
@@ -320,7 +320,7 @@ const dict: SiteDict = {
         "tailwind", "interface", "full stack", "fullstack",
       ],
       answer:
-        "Meu foco é back-end, mas faço front também: portal da Estoca (FastAPI e React), tarefas em Vue.js na Allstacks e a interface em React 19 e Next.js do Arquivio.",
+        "Meu foco é back-end, mas faço front: funcionalidades do portal de clientes da Estoca (FastAPI e React), tarefas em Vue.js na Allstacks e o Arquivio, em React 19 e Next.js.",
       citations: [
         { label: "Estoca", href: "#experiencia-estoca" },
         { label: "Arquivio", href: "#arquivio" },
@@ -478,13 +478,13 @@ const dict: SiteDict = {
         context: "Plataforma de logística e tecnologia com operações na América Latina.",
         summary:
           "Fiz APIs e microsserviços que integram clientes, ERPs e transportadoras, em FastAPI e Django.",
-        estimate: { min: "100", max: "1.000", label: "arquivos CSV por dia no processamento assíncrono" },
+        estimate: { min: "100", max: "1.000", label: "arquivos CSV por dia de capacidade assíncrona" },
         highlights: [
           "Desenvolvi e mantive APIs e microsserviços que integram sistemas de clientes, ERPs e provedores logísticos.",
           "Participei da implementação do multi-tenant em Django: o subdomínio identifica o cliente e escolhe, na hora, o banco isolado dele.",
           "Fiz o processamento assíncrono de CSVs, com acompanhamento de progresso e capacidade de 100 a 1.000 arquivos por dia (estimativa).",
           "Num grupo de 3 devs, investiguei incidentes críticos em produção, contribuindo para uma redução estimada de 25% a 50% em uns 2 meses.",
-          "Fiz back-end e front-end do portal de clientes, em FastAPI e React.",
+          "Desenvolvi funcionalidades de back-end e front-end para o portal de clientes, em FastAPI e React.",
         ],
         stack: ["Python", "Django", "FastAPI", "React", "PostgreSQL", "Multi-tenant", "Microsserviços", "AWS", "CI/CD", "REST", "Redis", "MongoDB", "Datadog", "Pytest", "TDD"],
         demo: "estoca",
@@ -907,7 +907,7 @@ Python, Django, FastAPI, Flask e LLMs. Mais de 5 anos de experiência. Inglês p
 - Allstacks (EUA, projeto internacional, remoto) · Engenheiro de software, back-end e IA · jul/2025 – set/2026
   Agente em Django e LangChain que cria e altera métricas por linguagem natural. Features de IA usadas por 50 a 200 usuários (estimativa minha).
 - Estoca · Desenvolvedor full stack · fev/2023 – jun/2025 · São Paulo (remoto)
-  Participei da implementação do multi-tenant em Django por subdomínio. Processamento assíncrono de 100 a 1.000 CSVs por dia (estimativa minha).
+  Participei da implementação do multi-tenant em Django por subdomínio. Processamento assíncrono de CSVs com capacidade de lidar com uns 100 a 1.000 arquivos por dia (estimativa minha).
 - Cloudiabot · Desenvolvedor back-end · set/2021 – jan/2023 · São Paulo
   APIs oficiais da Meta e do WhatsApp, atendimento em 3 canais e integrações com saúde. 10 a 50 empresas atendidas na época (estimativa minha).
 - Wasion International · Estagiário full stack · jan/2021 – ago/2021 · Manaus
@@ -941,7 +941,7 @@ Integrações: WhatsApp API, Meta API, Webhooks, ERPs e transportadoras, n8n.
       "label": "Ver mais sobre mim",
       "body": [
         "Escrevo Python há mais de 5 anos: APIs, microsserviços, filas e integrações com sistemas de terceiros. Levo a funcionalidade da ideia até a produção e cuido dela depois.",
-        "Desde 2025, trabalho com LLMs em produto: agentes com LangChain, tool calling e recuperação de contexto, sempre com validação determinística em volta da resposta do modelo.",
+        "Desde 2025, trabalho com LLMs em produto: agentes com LangChain, tool calling e recuperação de contexto; na Allstacks, com validação determinística em volta da resposta do modelo.",
         "Gosto de problema que pede mais do que a tarefa: entender o negócio, achar o passo manual que dá para tirar e deixar código que o próximo dev mantém. Já fui o único dev de uma infraestrutura inteira e já trabalhei em startup de ritmo acelerado. Tenho inglês profissional completo.",
       ]
     },

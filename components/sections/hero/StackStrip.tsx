@@ -5,7 +5,9 @@ import type { SiteDict } from "@/content/site/types";
  * um <a href="#experiencia" data-tec> (sem JS, a âncora leva à seção) e o clique delegado do
  * runtime (components/motion/runtime.ts) rola até #experiencia e despacha pa:filter, que o
  * Ledger escuta. Itens = dict.experience.entries[].stack, na mesma ordem do filtro do Ledger
- * (mais usadas primeiro, empate pela 1ª aparição).
+ * (mais usadas primeiro, empate pela 1ª aparição), cortada nas STRIP_MAX primeiras: as de 2+ empresas
+ * vêm antes e o resto completa a trilha (o hero tem teto de palavras; a lista inteira fica no filtro do
+ * Ledger e nos chips de cada linha). 16 itens ainda passam de 1440px, o que o marquee de -50% precisa.
  *
  * Duas cópias da trilha (a 2ª aria-hidden, de <span> clicáveis e não focáveis) e marquee de
  * -50%. O movimento só existe com o runtime de pé e sem RM (globals.css, bloco E12-b); sem
@@ -17,6 +19,8 @@ import type { SiteDict } from "@/content/site/types";
  */
 /** Âncora de fallback sem JS (com JS o runtime rola até lá e despacha pa:filter). */
 const FILTER_TARGET = "experiencia";
+/** Itens na faixa do hero (teto de palavras do hero, direção v4 / A1). */
+const STRIP_MAX = 16;
 
 function rankTech(entries: SiteDict["experience"]["entries"]): string[] {
   const count = new Map<string, number>();
@@ -30,7 +34,7 @@ const item =
   "transition-colors duration-(--duration-micro) ease-standard hover:text-papel-50 focus-visible:text-papel-50";
 
 export default function StackStrip({ experience }: { experience: SiteDict["experience"] }) {
-  const techs = rankTech(experience.entries);
+  const techs = rankTech(experience.entries).slice(0, STRIP_MAX);
   if (techs.length === 0) return null;
   const list = (copy: boolean) => (
     <ul

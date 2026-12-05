@@ -204,7 +204,7 @@ export type SiteDict = {
     /** "Detalhes" de cada linha: destaques + números com fonte (o conteúdo vem da própria entrada). */
     more?: MoreBlock;
     /** "Ver especialidades por área": ledger área → itens, em Disclosure. */
-    skills?: { label: string; groups: { area: string; items: string[] }[] };
+    skills: { label: string; groups: { area: string; items: string[] }[] };
     entries: ExperienceEntry[];
   };
   workflow: {

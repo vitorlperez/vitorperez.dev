@@ -263,7 +263,7 @@ export default async function ExperienceSection({ dict, lang }: SectionProps) {
           allLabel={experience.filter.all}
           showDemo={experience.showDemo}
           hideDemo={experience.hideDemo}
-          skills={experience.skills ? <Skills skills={experience.skills} techs={techs} s={s} /> : null}
+          skills={<Skills skills={experience.skills} techs={techs} s={s} />}
         />
       </div>
     </section>

@@ -54,6 +54,8 @@ const SETTLE_SLACK = 48;
 const IDLE_MS = 200;
 /** Abaixo de md os chips ocupam a tela: o filtro vindo da faixa rola até as linhas (X5). */
 const NARROW = "(max-width: 47.99rem)";
+/** Quanto da 1ª linha filtrada precisa caber abaixo do status para dispensar a rolagem extra (px). */
+const ROW_PEEK = 120;
 
 export type LedgerRow = {
   id: string;
@@ -109,7 +111,7 @@ const demoButton = (open: boolean) =>
     open ? "bg-brand text-rio-950" : "text-brand hover:bg-brand-wash",
   );
 
-/** Abre o "Ver detalhes" de uma linha sem animar a altura (a rolagem que vem depois mede o final). */
+/** Abre o "Ver resultados" de uma linha sem animar a altura (a rolagem que vem depois mede o final). */
 function openDetailsNow(id: string) {
   const d = document.getElementById(`${ROW_PREFIX}${id}-detalhes`);
   if (!(d instanceof HTMLDetailsElement) || d.open) return;
@@ -350,9 +352,9 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
   }
 
   /**
-   * Pedido de rolagem até as linhas, feito só pelo pa:filter (tela estreita). Um objeto novo a cada
-   * evento tratado: re-renderiza mesmo quando o filtro já era aquele, e o efeito abaixo depende só
-   * dele, então um chip da própria seção nunca herda um pedido velho. Fora da tela estreita, null.
+   * Pedido de rolagem até as linhas, feito só pelo pa:filter (faixa do hero e especialidades). Um
+   * objeto novo a cada evento tratado: re-renderiza mesmo quando o filtro já era aquele, e o efeito
+   * abaixo depende só dele, então um chip da própria seção nunca herda um pedido velho.
    */
   const [rowsRequest, setRowsRequest] = useState<{ tech: string } | null>(null);
 
@@ -363,24 +365,33 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
     const onFilter = (e: Event) => {
       const t = (e as CustomEvent<unknown>).detail;
       if (typeof t !== "string" || !techs.includes(t)) return;
-      setRowsRequest(window.matchMedia(NARROW).matches ? { tech: t } : null);
+      setRowsRequest({ tech: t });
       applyTech(t);
     };
     window.addEventListener(FILTER_EVENT, onFilter);
     return () => window.removeEventListener(FILTER_EVENT, onFilter);
   }, [techs, applyTech]);
 
-  // Em tela estreita, os chips enchem a 1ª tela da seção e as linhas filtradas ficariam abaixo da
-  // dobra: depois do render (status já visível), troca a rolagem do runtime por uma até o status,
-  // que fica logo acima da lista; se a 1ª linha que usa a tecnologia ainda ficar fora da tela, vai
-  // direto até ela. Com RM, sem smooth. Roda 1× por pedido (deps: só o pedido).
+  // O runtime rola até o topo da seção. Em tela estreita os chips enchem essa 1ª tela; no desktop,
+  // com "especialidades" aberto, o bloco empurra status e linhas para baixo da dobra (v4 M1). Então,
+  // depois do render (status já visível), se o status ou o topo da 1ª linha que usa a tecnologia
+  // ficariam fora da janela com a seção no topo, troca a rolagem do runtime por uma até o status,
+  // que fica logo acima da lista; se a linha ainda ficar longe dele, vai direto até ela. Em tela
+  // estreita, sempre. Com RM, sem smooth. Roda 1× por pedido (deps: só o pedido).
   useEffect(() => {
     if (!rowsRequest) return;
     const first = rows.find((r) => r.stack.includes(rowsRequest.tech));
     const row = first ? rowRefs.current.get(first.id) : undefined;
     const status = document.getElementById("experiencia-status");
     if (!row || !status) return;
-    const gap = row.getBoundingClientRect().top - status.getBoundingClientRect().top;
+    const statusTop = status.getBoundingClientRect().top;
+    const gap = row.getBoundingClientRect().top - statusTop;
+    const section = document.getElementById("experiencia");
+    if (section && !window.matchMedia(NARROW).matches) {
+      // Posições com a seção no topo da janela (independem de onde a rolagem suave está agora).
+      const fromTop = statusTop - section.getBoundingClientRect().top;
+      if (fromTop + gap + ROW_PEEK <= window.innerHeight) return;
+    }
     const target = gap < window.innerHeight * 0.6 ? status : row;
     target.scrollIntoView({ block: "start", behavior: reducedMotion() ? "instant" : "smooth" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- rows é estável (props do servidor); reexecutar por ele rolaria sem pedido
@@ -461,8 +472,9 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
               // teclado (:focus-visible), para o wash não ficar depois de um clique. Sob o wash, o
               // papel-400 cai para ~4,3:1; sobe para papel-300 (AA). O `!` cobre a linha focada por
               // teclado enquanto o ponteiro está em outra: o M4 (globals.css, seletor com #id) a
-              // esmaeceria para papel-400 sobre o wash.
-              className="relative scroll-mt-6 border-t border-linha-700 py-6 pl-4 transition-colors duration-(--duration-micro) ease-standard hover:bg-brand-wash has-[:focus-visible]:bg-brand-wash hover:[&_.text-papel-400]:text-papel-300 has-[:focus-visible]:[&_.text-papel-400]:text-papel-300 has-[:focus-visible]:[&_[data-ink]]:text-papel-300! md:grid md:grid-cols-[8.5rem_minmax(0,1fr)] md:gap-x-8 md:py-8 md:pl-5 lg:scroll-mt-20"
+              // esmaeceria para papel-400 sobre o wash. Só [data-ink=""]: o valor da faixa
+              // (data-ink="value") mantém o text-brand da empresa no foco, como no hover.
+              className="relative scroll-mt-6 border-t border-linha-700 py-6 pl-4 transition-colors duration-(--duration-micro) ease-standard hover:bg-brand-wash has-[:focus-visible]:bg-brand-wash hover:[&_.text-papel-400]:text-papel-300 has-[:focus-visible]:[&_.text-papel-400]:text-papel-300 has-[:focus-visible]:[&_[data-ink='']]:text-papel-300! md:grid md:grid-cols-[8.5rem_minmax(0,1fr)] md:gap-x-8 md:py-8 md:pl-5 lg:scroll-mt-20"
             >
               {/* Fio da empresa: 2px em `brand` na borda esquerda, desce de cima para baixo depois
                   que o fio de cima (X1) atravessa a linha. Embrulhado porque os filhos diretos da
@@ -491,9 +503,10 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                 </p>
               </div>
 
-              {/* lg+: a coluna de números (w-44) é reservada em toda linha, com ou sem faixa, para o
-                  texto ter a mesma medida nas cinco; a faixa fica nela em posição absoluta. */}
-              <div className="mt-2 min-w-0 md:mt-0 lg:relative lg:pr-52">
+              {/* xl+: a coluna de números (w-44) é reservada em toda linha, com ou sem faixa, para o
+                  texto ter a mesma medida nas cinco; a faixa fica nela em posição absoluta. Em lg
+                  (1024) a coluna deixaria o texto com ~228px (v4 M2): lá a faixa fica sob o resumo. */}
+              <div className="mt-2 min-w-0 md:mt-0 xl:relative xl:pr-52">
                 <h3 className="text-xl font-semibold">
                   {r.logo ? (
                     <>
@@ -525,13 +538,13 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
 
                 {/* Faixa estimada (direcao-v4 §1.1): texto puro, sem data-count, sem animação própria
                     (entra com o reveal da linha). O valor visual é aria-hidden; o leitor de tela lê
-                    "de 50 a 200 <rótulo>, estimativa minha". lg+: coluna à direita, no topo do cargo
+                    "de 50 a 200 <rótulo>, estimativa minha". xl+: coluna à direita, no topo do cargo
                     (logo h-7 + mt-1 = top-8). Esmaecida pelo filtro: o valor vai para papel-400. */}
                 {r.estimate ? (
-                  <p className="mt-4 text-sm text-papel-400 lg:absolute lg:top-8 lg:right-0 lg:mt-0 lg:w-44 lg:text-right">
+                  <p className="mt-4 text-sm text-papel-400 xl:absolute xl:top-8 xl:right-0 xl:mt-0 xl:w-44 xl:text-right">
                     <span
                       aria-hidden="true"
-                      data-ink=""
+                      data-ink="value"
                       className={cx(
                         "block text-2xl leading-tight font-semibold tabular-nums transition-colors duration-(--duration-ui)",
                         tone(dim, "text-brand"),
@@ -561,7 +574,7 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                     </li>
                   ))}
                   {rest > 0 ? (
-                    // As demais ficam listadas no "Ver detalhes"; aqui só a contagem.
+                    // As demais ficam listadas no "Ver resultados"; aqui só a contagem.
                     <li className="px-1 py-0.5 text-sm text-papel-400 tabular-nums">
                       <span aria-hidden="true">+{rest}</span>
                       <span className="sr-only">{s.moreTech(rest)}</span>

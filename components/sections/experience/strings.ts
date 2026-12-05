@@ -17,7 +17,7 @@ export type LedgerStrings = {
   /** Texto só para leitor de tela numa linha esmaecida. */
   notUsed: (tech: string) => string;
   moreTech: (n: number) => string;
-  /** Título da lista das tecnologias além das 5 da linha, dentro de "Ver detalhes" (sem número). */
+  /** Título da lista das tecnologias além das 5 da linha, dentro de "Ver resultados" (sem número). */
   otherTech: string;
   /** Chips de stack visíveis por linha (§3.2: ≤ 5 + "+N"). */
   rowTech: number;

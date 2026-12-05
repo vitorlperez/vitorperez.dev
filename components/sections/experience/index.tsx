@@ -6,12 +6,14 @@ import type { Lang } from "@/lib/i18n/config";
 import { getUiStrings, type UiStrings } from "@/lib/i18n/ui";
 import { countable } from "./countable";
 import Ledger, { type LedgerRow } from "./Ledger";
+import { Skills } from "./Skills";
 import { getLedgerStrings, type LedgerStrings } from "./strings";
 
 /**
  * Experiência (direcao.md §5.3, esteira E6; direcao-v2 §1.3 e §3.2, esteira V5). Server component:
- * período, logo, cargo, resumo e chips saem como HTML; "Ver detalhes" é um Disclosure nativo por
- * linha (destaques, números com fonte e links; abre sem JS). A ilha `Ledger` só cuida do filtro por
+ * período, logo, cargo, contexto, resultado em destaque, faixa estimada e chips saem como HTML;
+ * "Ver resultados" é um Disclosure nativo por linha (resultados, números com fonte e links; abre
+ * sem JS), e "Ver especialidades por área" outro, logo abaixo do filtro (direcao-v4 §1 e §3). A ilha `Ledger` só cuida do filtro por
  * tecnologia, de abrir a linha citada e de montar a demo da empresa ("Ver na prática").
  */
 
@@ -204,7 +206,10 @@ export default async function ExperienceSection({ dict, lang }: SectionProps) {
       company: e.company,
       role: e.role,
       period: e.period,
+      context: e.context,
       summary: e.summary,
+      // Faixa do Vitor: só texto, sem data-count (o countable vale só para `metrics`).
+      estimate: e.estimate,
       stack: e.stack,
       demo: e.demo,
       // Logo de lib/brands.ts (V2): "image" com as cores do arquivo, "mask" pintado com bg-brand.
@@ -215,7 +220,7 @@ export default async function ExperienceSection({ dict, lang }: SectionProps) {
       details: label ? (
         <Disclosure
           id={`experiencia-${e.id}-detalhes`}
-          // Nome acessível distinto por linha ("Ver detalhes — Estoca").
+          // Nome acessível distinto por linha ("Ver resultados — Estoca").
           summary={
             <>
               {label}
@@ -234,6 +239,9 @@ export default async function ExperienceSection({ dict, lang }: SectionProps) {
       ),
     };
   });
+
+  // Itens de especialidade que casam (igualdade exata) com um chip de alguma linha viram filtro.
+  const techs = new Set(experience.entries.flatMap((e) => e.stack));
 
   return (
     <section id="experiencia" aria-labelledby="experiencia-titulo" className="section-y">
@@ -255,6 +263,7 @@ export default async function ExperienceSection({ dict, lang }: SectionProps) {
           allLabel={experience.filter.all}
           showDemo={experience.showDemo}
           hideDemo={experience.hideDemo}
+          skills={experience.skills ? <Skills skills={experience.skills} techs={techs} s={s} /> : null}
         />
       </div>
     </section>

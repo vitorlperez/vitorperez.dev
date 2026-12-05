@@ -26,6 +26,21 @@ export type LedgerStrings = {
   source: string;
   highlightsLabel: string;
   listLocale: string;
+  /**
+   * Faixa estimada pelo Vitor (direcao-v4 §1.1): sempre "min–max", nunca contada nem arredondada.
+   * O qualificador mora aqui (não no conteúdo) para nenhuma linha esquecê-lo.
+   */
+  estimate: {
+    qualifier: string;
+    /** Valor visual (aria-hidden). */
+    shown: (min: string, max: string) => string;
+    /** O mesmo valor para leitor de tela ("de 50 a 200"). */
+    spoken: (min: string, max: string) => string;
+  };
+  /** Rótulo da lista de itens de uma área em "Ver especialidades por área". */
+  skillsArea: (area: string) => string;
+  /** Nome acessível de um item de especialidade que filtra o ledger. */
+  skillFilter: (tech: string) => string;
 };
 
 const STRINGS: Record<Lang, LedgerStrings> = {
@@ -39,8 +54,15 @@ const STRINGS: Record<Lang, LedgerStrings> = {
     lessTech: "Menos tecnologias",
     metricsLabel: (c) => `Números públicos da ${c}`,
     source: "fonte",
-    highlightsLabel: "Destaques",
+    highlightsLabel: "Resultados",
     listLocale: "pt-BR",
+    estimate: {
+      qualifier: "estimativa minha",
+      shown: (a, b) => `${a}–${b}`,
+      spoken: (a, b) => `de ${a} a ${b}`,
+    },
+    skillsArea: (a) => `Especialidades em ${a}`,
+    skillFilter: (t) => `Filtrar experiências por ${t}`,
   },
   en: {
     usedAt: (t, c, n, total) => [`${t}: used at `, c, ` (${n} of ${total} companies).`],
@@ -52,8 +74,15 @@ const STRINGS: Record<Lang, LedgerStrings> = {
     lessTech: "Fewer technologies",
     metricsLabel: (c) => `Public figures from ${c}`,
     source: "source",
-    highlightsLabel: "Highlights",
+    highlightsLabel: "Results",
     listLocale: "en",
+    estimate: {
+      qualifier: "my estimate",
+      shown: (a, b) => `${a}–${b}`,
+      spoken: (a, b) => `${a} to ${b}`,
+    },
+    skillsArea: (a) => `${a} skills`,
+    skillFilter: (t) => `Filter experience by ${t}`,
   },
 };
 

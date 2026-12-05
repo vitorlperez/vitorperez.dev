@@ -19,7 +19,7 @@ import EstocaDemo from "@/components/demos/estoca";
 import { ASK_CITE_EVENT } from "@/components/sections/hero/cite";
 import { ToggleChip } from "@/components/ui/Chip";
 import { cx } from "@/components/ui/cx";
-import type { DemoProps, LedgerDemoId } from "@/content/site/types";
+import type { DemoProps, EstimateRange, LedgerDemoId } from "@/content/site/types";
 import type { CompanyBrandId } from "@/lib/brands";
 import type { Lang } from "@/lib/i18n/config";
 import { getLedgerStrings } from "./strings";
@@ -27,10 +27,12 @@ import { getLedgerStrings } from "./strings";
 /**
  * Ilha do ledger (direcao.md §5.3, esteira E6; direcao-v2 §1.3/§3.2, esteira V5): filtra por
  * tecnologia (esmaece quem não usou, anuncia a contagem), abre a linha citada e monta a demo da
- * empresa só depois de "Ver na prática". "Ver detalhes" é um <details> nativo que chega pronto do
+ * empresa só depois de "Ver na prática". "Ver resultados" é um <details> nativo que chega pronto do
  * servidor em `details` (abre sem JS, várias linhas ao mesmo tempo, para comparar empresas).
  * Cada linha é um território de cor (`data-brand`): logo, fio da coluna de datas, fundo do
- * "Ver detalhes" no hover/foco, spotlight e o botão "Ver na prática".
+ * "Ver resultados" no hover/foco, spotlight, o valor da faixa estimada e o botão "Ver na prática".
+ * direcao-v4 §1.1: cada linha tem contexto, resultado em destaque e, opcional, uma faixa numérica
+ * que em lg+ ocupa a coluna de números à direita e abaixo de lg desce para baixo do resultado.
  */
 
 const DEMOS: Record<LedgerDemoId, ComponentType<DemoProps>> = {
@@ -60,12 +62,17 @@ export type LedgerRow = {
   company: string;
   role: string;
   period: string;
+  /** O que a empresa faz (≤ 12 palavras). */
+  context: string;
+  /** Resultado em destaque. */
   summary: string;
+  /** Faixa estimada pelo Vitor; sempre "min–max" + "estimativa minha", nunca contada. */
+  estimate?: EstimateRange;
   stack: string[];
   demo?: LedgerDemoId;
   /** Logo da empresa (BrandLogo, renderizado no servidor). null → nome em texto. */
   logo: ReactNode;
-  /** "Ver detalhes" (Disclosure com destaques, métricas e links), renderizado no servidor. */
+  /** "Ver resultados" (Disclosure com resultados, métricas e links), renderizado no servidor. */
   details: ReactNode;
 };
 
@@ -76,6 +83,8 @@ export type LedgerProps = {
   allLabel: string;
   showDemo: string;
   hideDemo: string;
+  /** "Ver especialidades por área" (Disclosure do servidor), logo abaixo dos chips do filtro. */
+  skills?: ReactNode;
 };
 
 /** Tecnologias por frequência (mais empresas primeiro) e, no empate, pela ordem em que aparecem. */
@@ -112,7 +121,7 @@ function openDetailsNow(id: string) {
 const reducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hideDemo }: LedgerProps) {
+export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hideDemo, skills }: LedgerProps) {
   const s = getLedgerStrings(lang);
   const techs = useMemo(() => rankTech(rows), [rows]);
   const [demo, setDemo] = useState<string | null>(null);
@@ -415,6 +424,7 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
             </li>
           ) : null}
         </ul>
+        {skills}
         {/* Visível quando há filtro (é a resposta "LangChain: usado na Allstacks"); ao limpar, só anuncia. */}
         <p id="experiencia-status" role="status" className={cx("mt-4 min-h-6 scroll-mt-6 text-base text-papel-50", tech === null && "sr-only")}>
           {status}
@@ -481,7 +491,9 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                 </p>
               </div>
 
-              <div className="mt-2 min-w-0 md:mt-0">
+              {/* lg+: a coluna de números (w-44) é reservada em toda linha, com ou sem faixa, para o
+                  texto ter a mesma medida nas cinco; a faixa fica nela em posição absoluta. */}
+              <div className="mt-2 min-w-0 md:mt-0 lg:relative lg:pr-52">
                 <h3 className="text-xl font-semibold">
                   {r.logo ? (
                     <>
@@ -502,10 +514,37 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                 </h3>
                 {dim ? <p className="sr-only">{s.notUsed(tech!)}</p> : null}
 
+                <p data-ink="" className={cx("measure mt-2 text-sm transition-colors duration-(--duration-ui)", tone(dim, "text-papel-400"))}>
+                  {r.context}
+                </p>
+
                 {/* Resumo em balance (! vence o `p { pretty }` global, fora de layer): sem "de IA." sozinho na última linha (v12, A3). */}
                 <p data-ink="" className={cx("measure mt-3 text-base text-balance! transition-colors duration-(--duration-ui)", tone(dim, "text-papel-300"))}>
                   {r.summary}
                 </p>
+
+                {/* Faixa estimada (direcao-v4 §1.1): texto puro, sem data-count, sem animação própria
+                    (entra com o reveal da linha). O valor visual é aria-hidden; o leitor de tela lê
+                    "de 50 a 200 <rótulo>, estimativa minha". lg+: coluna à direita, no topo do cargo
+                    (logo h-7 + mt-1 = top-8). Esmaecida pelo filtro: o valor vai para papel-400. */}
+                {r.estimate ? (
+                  <p className="mt-4 text-sm text-papel-400 lg:absolute lg:top-8 lg:right-0 lg:mt-0 lg:w-44 lg:text-right">
+                    <span
+                      aria-hidden="true"
+                      data-ink=""
+                      className={cx(
+                        "block text-2xl leading-tight font-semibold tabular-nums transition-colors duration-(--duration-ui)",
+                        tone(dim, "text-brand"),
+                      )}
+                    >
+                      {s.estimate.shown(r.estimate.min, r.estimate.max)}
+                    </span>
+                    <span className="sr-only">{s.estimate.spoken(r.estimate.min, r.estimate.max)} </span>
+                    <span className="mt-1 block text-balance">{r.estimate.label}</span>
+                    <span className="sr-only">, </span>
+                    <span className="mt-1 block">{s.estimate.qualifier}</span>
+                  </p>
+                ) : null}
 
                 <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Stack">
                   {shown.map((t) => (

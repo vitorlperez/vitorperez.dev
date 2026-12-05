@@ -109,11 +109,12 @@ export type DialogText = {
 };
 
 /** Legenda + texto alternativo de um print do caso do Herdr (V8). */
-export type CaseShotText = { caption: string; alt: string };
+/** `name`: nome curto (sr-only) que distingue os links "Ver em tamanho real" dos dois prints. */
+export type CaseShotText = { caption: string; alt: string; name: string };
 
 /**
  * V8 · Caso real do Herdr: a rodada v2 deste site. Fontes: direcao-v2.md §(e) (fluxo e esteiras),
- * docs/pesquisa/qa/v1..v7-estado.md (rodadas), .herdr/runs/revisar-visual-v7*.md e v7-estado.md
+ * .herdr/runs/revisar-*-v1..v7 (reprovações), .herdr/runs/revisar-visual-v7*.md e v7-estado.md
  * (revisão), os 2 prints do Herdr (horários, agentes, US$). Fica fechado no modal (não soma texto à vista).
  */
 export type HerdrCase = {
@@ -124,10 +125,13 @@ export type HerdrCase = {
     /** Sequência real (feedback → direção → aprovação → esteiras → revisão). */
     steps: string[];
     lanesTitle: string;
-    /** "{n} rodadas"; {n} vem de `rounds`. */
-    roundsLabel: string;
-    /** V1–V7: nome curto + rodadas até a aprovação (cabeçalhos "Rodada N" dos estados). */
-    lanes: { id: string; name: string; rounds: number }[];
+    /** Rótulo do número: 0, 1 e plural ("{n}" vem de `rejected`). */
+    rejectedLabel: { zero: string; one: string; other: string };
+    /**
+     * V1–V7: nome curto + rodadas de revisão com veredito REPROVADO (linha 3 de cada
+     * .herdr/runs/revisar-{codigo,visual,texto}-vN, arquivos rodadaN.md). Tabela com as fontes: v8-estado.md, "Rodada 2".
+     */
+    lanes: { id: string; name: string; rejected: number }[];
   };
   shots: {
     /** Print 01 (piloto + tripulação) e painel da tripulação do print 02. */

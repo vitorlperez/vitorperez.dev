@@ -2,7 +2,6 @@ import { Check, X } from "lucide-react";
 import { cx } from "@/components/ui/cx";
 import type { HerdrCase as HerdrCaseText } from "@/content/site/types";
 import type { Lang } from "@/lib/i18n/config";
-import { RuleHeading } from "./ledger";
 
 /**
  * V8 · Caso real do Herdr (Server Component, 0 JS). Mora DENTRO do modal "Como funciona o hh": o
@@ -66,15 +65,22 @@ function FullSize({ media, label, context }: { media: Media; label: string; cont
 export function HerdrCase({ text, lang, newTabLabel }: { text: HerdrCaseText; lang: Lang; newTabLabel: string }) {
   const { flow, shots: shotText, review, beforeAfter: ba } = text;
   const m = shots(lang);
-  // Coluna do modal: min(92vw, 44rem) menos o padding; o print 01 ocupa ~81% dela no sm+.
-  const pilotSizes = "(min-width: 640px) 33rem, 92vw";
+  // Coluna do modal: min(92vw, 44rem) menos o padding (41rem no desktop); o print 01 ocupa a coluna.
+  const pilotSizes = "(min-width: 768px) 41rem, 92vw";
+  const rejected = (n: number) =>
+    (n === 0 ? flow.rejectedLabel.zero : n === 1 ? flow.rejectedLabel.one : flow.rejectedLabel.other).replace("{n}", String(n));
   const halfSizes = "(min-width: 640px) 20rem, 92vw";
 
   return (
     <section aria-labelledby="fluxo-caso-titulo" className="mt-12">
-      <RuleHeading id="fluxo-caso-titulo" as="h4">
-        {text.title}
-      </RuleHeading>
+      {/* Como o RuleHeading, mas o título quebra e o fio encolhe (em 320 o fio passava da borda do modal). */}
+      <h4
+        id="fluxo-caso-titulo"
+        className="flex items-center gap-4 text-md font-semibold tracking-tight text-papel-50 [font-stretch:92%]"
+      >
+        <span className="min-w-0">{text.title}</span>
+        <span aria-hidden="true" className="h-px min-w-6 flex-1 bg-linha-700" />
+      </h4>
       <p className="measure mt-3 text-base text-papel-300">{text.lead}</p>
 
       {/* 1. O fluxo: sequência real, por isso numerada (ol). */}
@@ -97,23 +103,24 @@ export function HerdrCase({ text, lang, newTabLabel }: { text: HerdrCaseText; la
             <p className="text-papel-50">
               <span className="text-papel-400">{l.id}</span> {l.name}
             </p>
-            <p className="text-sm text-papel-300 tabular-nums">{flow.roundsLabel.replace("{n}", String(l.rounds))}</p>
+            <p className="text-sm text-papel-300 tabular-nums">{rejected(l.rejected)}</p>
           </li>
         ))}
       </ul>
 
-      {/* Os 2 prints na mesma altura (os dois recortes têm 968 px): colunas na proporção da largura. */}
-      <div className="mt-6 grid gap-4 sm:grid-cols-[1644fr_383fr] sm:items-start">
-        <figure className="min-w-0">
-          <Shot media={PILOT} alt={shotText.pilot.alt} sizes={pilotSizes} />
-          <figcaption className="mt-2 text-sm text-papel-300">{shotText.pilot.caption}</figcaption>
-          <FullSize media={PILOT} label={shotText.openFull} context={newTabLabel} />
-        </figure>
-        <figure className="min-w-0 max-w-48 sm:max-w-none">
-          <Shot media={CREW} alt={shotText.crew.alt} sizes="(min-width: 640px) 8rem, 12rem" />
-          <figcaption className="mt-2 text-sm text-papel-300">{shotText.crew.caption}</figcaption>
-        </figure>
-      </div>
+      {/* Print 01 na coluna inteira; a tripulação (estreita e alta) ao lado da própria legenda. */}
+      <figure className="mt-6 min-w-0">
+        <Shot media={PILOT} alt={shotText.pilot.alt} sizes={pilotSizes} />
+        <figcaption className="mt-2 text-sm text-papel-300">{shotText.pilot.caption}</figcaption>
+        <FullSize media={PILOT} label={shotText.openFull} context={`(${shotText.pilot.name}) ${newTabLabel}`} />
+      </figure>
+      <figure className="mt-4 flex min-w-0 items-start gap-4">
+        <Shot media={CREW} alt={shotText.crew.alt} sizes="9rem" className="w-32 shrink-0 sm:w-36" />
+        <figcaption className="min-w-0 text-sm text-papel-300">
+          <p>{shotText.crew.caption}</p>
+          <FullSize media={CREW} label={shotText.openFull} context={`(${shotText.crew.name}) ${newTabLabel}`} />
+        </figcaption>
+      </figure>
 
       {/* 2. A revisão que reprovou: 3 rodadas em ordem. */}
       <h5 className="mt-10 font-semibold text-papel-50">{review.title}</h5>

@@ -6,6 +6,8 @@
 //   - rodada-01 (15:16): só o painel do piloto + a tripulação. Corta fora a barra de menus do macOS,
 //     a barra de abas, a barra lateral de Spaces (nomes de outros projetos) e a barra de status de baixo.
 //   - rodada-02 (20:16): só o painel da tripulação à direita (a conversa do centro é assunto pessoal).
+//   - rodada-01, r2 (revisão V8): retângulos opacos na cor do painel (rgb 17,23,32) sobre o comando
+//     com o caminho absoluto <home>/… e sobre o rodapé do Claude Code (modelo e cota do plano).
 //   O custo em US$ fica visível (autorizado pelo usuário).
 // "Antes" e "depois" do site: scripts/media/herdr-depois.mjs (usa o exportShot daqui).
 //
@@ -21,6 +23,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const outDir = path.join(root, "public/media/herdr");
 const src = (p) => path.join(root, p);
 const BUDGET = 120 * 1024;
+/** Fundo do painel do terminal no print (amostrado em 4 pontos). */
+const PANEL = { r: 17, g: 23, b: 32 };
 
 /** Recortes em px do PNG 1920×1080. */
 export const SHOTS = [
@@ -28,6 +32,11 @@ export const SHOTS = [
     name: "rodada-01",
     file: "docs/pesquisa/assets/herdr/herdr-rodada-v2-01.png",
     crop: { left: 276, top: 80, width: 1644, height: 968 },
+    // Coordenadas do PNG original (antes do recorte).
+    redact: [
+      { left: 316, top: 812, width: 1196, height: 56 }, // "$ mkdir -p <home>/…" (3 linhas)
+      { left: 296, top: 984, width: 1216, height: 48 }, // "Opus 5.5 · 5h 7% · semana 68%" + "auto mode on…"
+    ],
     widths: [822, 1240, 1644],
   },
   {
@@ -62,7 +71,12 @@ export async function exportShot({ name, input, widths }, dir = outDir) {
 async function main() {
   const all = [];
   for (const s of SHOTS) {
-    const input = s.crop ? await sharp(src(s.file)).extract(s.crop).png().toBuffer() : src(s.file);
+    let img = sharp(src(s.file));
+    if (s.redact) {
+      const fill = (r) => ({ input: { create: { width: r.width, height: r.height, channels: 3, background: PANEL } }, left: r.left, top: r.top });
+      img = sharp(await img.composite(s.redact.map(fill)).png().toBuffer());
+    }
+    const input = s.crop ? await img.extract(s.crop).png().toBuffer() : await img.png().toBuffer();
     all.push(...(await exportShot({ name: s.name, input, widths: s.widths })));
   }
   console.table(all);

@@ -72,8 +72,10 @@ export async function retouch(rgb, mask, W) {
         const m = (g + b) / 2 * 0.75;
         rgb[i] = clamp(r * (1 - w) + m * w); rgb[i + 1] = clamp(g * (1 - w) + m * w); rgb[i + 2] = clamp(b * (1 - w) + m * 1.05 * w); n++;
       }
+      // V2e: tom rosado que sobra na íris/pupila → R≈G≈B (tira só o excesso de vermelho sobre (G+B)/2, com borda macia até r=15)
+      { const ex = r - (g + b) / 2; if (d < 15 && ex > 4) { const wn = Math.min(1, (ex - 4) / 10) * (d > 11 ? (15 - d) / 4 : 1), m2 = (g + b) / 2; rgb[i] = clamp(r * (1 - wn) + m2 * wn); rgb[i + 1] = clamp(g * (1 - wn) + m2 * wn); rgb[i + 2] = clamp(b * (1 - wn) + m2 * wn); } }
       // brilho do flash (catchlight) rosado → neutro
-      if (d < 9 && Math.min(r, g, b) > 150 && r - b > 10) { const a = (r + g + b) / 3; rgb[i] = clamp((r + a * 3) / 4); rgb[i + 1] = clamp((g + a * 3) / 4); rgb[i + 2] = clamp((b + a * 3) / 4); }
+      if (d < 9 && Math.min(r, g, b) > 150 && r - b > 10) { const a = (r + g + b) / 3; rgb[i] = clamp(a); rgb[i + 1] = clamp(a); rgb[i + 2] = clamp(a); }
     }
     log.eyes.push({ at: [cx, cy], px: n });
   }

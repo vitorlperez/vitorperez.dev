@@ -13,7 +13,7 @@ import { access, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { applyFixes, dropYellowSlivers, dropLamp, HEAD_BOX } from "./figure-fixes.mjs";
+import { applyFixes, dropYellowSlivers, HEAD_BOX } from "./figure-fixes.mjs";
 import { retouch } from "./figure-retouch.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -63,7 +63,7 @@ try {
   // Correções manuais (B1) entram antes do pós-processo; no plano A é identidade.
   mask = await applyFixes(plan, mask, W, H);
   if (plan !== "A") { const r = await dropYellowSlivers(mask, rgb, W, H, S); mask = r.mask; console.log(`fatias amarelas removidas (px): ${r.n}`); }
-  if (plan !== "A") { const r = await dropLamp(mask, rgb, W, H); mask = r.mask; console.log(`palha da luminária removida por cor (px): ${r.n}`); }
+  // V2e: dropLamp (palha por cor) saiu do fluxo: a curva do crânio já é o corte, e picotar a máscara por cor dentro dela abria os dentes que o usuário viu. A folga de palha/fundo de ≤3 px junto da curva é recolorida com o cabelo (faixa de borda, abaixo).
 
   // V2b r2: retoque leve (olho vermelho, ponto da manga, poeira) — só no plano B1; muda `rgb` e fecha o furo da manga na máscara.
   if (plan !== "A") console.log("retoque", JSON.stringify(await retouch(rgb, mask, W)));
@@ -74,6 +74,12 @@ try {
   if (plan !== "A") { const er1 = erode(mask, 1), [bx0, by0, bx1, by1] = HEAD_BOX; for (let y = by0; y < by1; y++) for (let x = bx0; x < bx1; x++) er[y * W + x] = er1[y * W + x]; }
   const softRaw = await blurGray(er, 0.8 * S);
   const soft = softRaw.map((v) => Math.round(255 * Math.min(1, Math.max(0, (v - 70) / 115))));
+  // V2e: na cabeça o feather é de ~2 px na resolução de origem (sigma 1,6, mesma curva): a curva do crânio fica nítida e lisa; fora dela, o de sempre.
+  const [hx0, hy0, hx1, hy1] = HEAD_BOX;
+  if (plan !== "A") {
+    const softH = await blurGray(er, 1.6);
+    for (let y = hy0; y < hy1; y++) for (let x = hx0; x < hx1; x++) soft[y * W + x] = Math.round(255 * Math.min(1, Math.max(0, (softH[y * W + x] - 70) / 115)));
+  }
 
   // 2) descontaminação: cor "de dentro" estendida para fora (convolução normalizada), aplicada na faixa de 2px da borda
   const deep = erode(mask, sc(4));
@@ -92,6 +98,22 @@ try {
       out[i * 4 + c] = Math.round(orig * (1 - edge) + Math.min(orig, interior) * edge);
     }
     out[i * 4 + 3] = soft[i];
+  }
+  // V2e: borda do cabelo sem a linha escura de 1 px (o `min(orig, interior)` acima escurece e o fundo escuro vaza): na cabeça, a faixa de 6 px da borda
+  // recebe a cor do cabelo logo ali dentro (convolução normalizada de 4 px, a partir de 8 px para dentro do corte), não o mínimo.
+  if (plan !== "A") {
+    const deepH = erode(er, 8), innerH = erode(er, 6);
+    const pmH = Buffer.alloc(W * H * 3);
+    for (let i = 0; i < W * H; i++) for (let c = 0; c < 3; c++) pmH[i * 3 + c] = (rgb[i * 3 + c] * deepH[i]) / 255;
+    const numH = await blurRGB(pmH, 4), denH = await blurGray(deepH, 4);
+    let nh = 0;
+    for (let y = hy0; y < hy1; y++) for (let x = hx0; x < hx1; x++) {
+      const i = y * W + x, e = 1 - innerH[i] / 255;
+      if (e <= 0 || denH[i] < 8) continue;
+      nh++;
+      for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.round(rgb[i * 3 + c] * (1 - e) + Math.min(255, (numH[i * 3 + c] * 255) / denH[i]) * e);
+    }
+    console.log(`faixa de borda da cabeça recolorida (px): ${nh}`);
   }
   const cut = sharp(out, { raw: { width: W, height: H, channels: 4 } });
   const cutPng = await cut.png().toBuffer();

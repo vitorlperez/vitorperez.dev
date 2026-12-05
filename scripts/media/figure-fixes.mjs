@@ -6,12 +6,33 @@ import sharp from "sharp";
 // A V2b cortava por um polígono ~10 px DENTRO do cabelo (e o erode de 7 px da máscara comia o resto): o usuário ficou "careca".
 // Agora: o contorno do cabelo foi traçado sobre a foto ORIGINAL (2268×4032, coordenadas em px dela, NÃO escaladas por S), ~3 px para FORA do cabelo;
 // a franja amarela que sobra nessa folga sai por cor (dropLamp) e o erode da máscara é leve (1 px) dentro de HEAD_BOX (ver figure.mjs).
-export const HAIR_PX = [
-  [985, 1290], [1000, 1262], [1025, 1240], [1040, 1223], [1067, 1207], [1090, 1194], [1120, 1182], [1140, 1180],
-  [1180, 1185], [1217, 1197], [1240, 1210], [1267, 1234], [1283, 1257], [1303, 1290], [1323, 1378],
-];
-export const HEAD_BOX = [940, 1150, 1360, 1400]; // x0, y0, x1, y1 da cabeça (px da original)
-const R1_ALLOW_PX = [[0, 4032], [0, 1371], [965, 1371], ...HAIR_PX, [2268, 1378], [2268, 4032]];
+// V2e: o topo do contorno deixou de ser uma poligonal à mão (os ressaltos viam-se a 200%). Agora é UMA superelipse ajustada (mínimos quadrados aparados, 68 pontos, rms ≈2,7 px:
+// 17 marcados à mão + 51 medidos por bordas de luminância ao longo das normais) ao limite externo do cabelo, da têmpora esquerda à direita. n=2 (elipse; a versão livre deu n≈1,8, mas deixava o ápice em ponta).
+// Coordenadas em px da original (2268×4032). off = -1 px (para dentro): a elipse única fica ~2–5 px fora do cabelo nas diagonais e a palha entraria como aro; 1 px a menos poupa o cabelo do ápice e das têmporas e a faixa de borda recolore o resto.
+export const CROWN = { cx: 1145.2, cy: 1368.4, a: 176.9, b: 183.2, n: 2, off: -1 };
+export function crownPoints(step = 0.5) { // têmpora esquerda (y=cy) → topo → têmpora direita; 1 ponto a cada ~step grau
+  const { cx, cy, a, b, n, off } = CROWN, pts = [];
+  for (let d = 180; d <= 360 + 1e-9; d += step) {
+    const t = (d * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t);
+    pts.push([cx + Math.sign(c) * (a + off) * Math.abs(c) ** (2 / n), cy + Math.sign(s) * (b + off) * Math.abs(s) ** (2 / n)]);
+  }
+  return pts;
+}
+export const HAIR_PX = crownPoints();
+export const HEAD_BOX = [930, 1150, 1360, 1410]; // x0, y0, x1, y1 da cabeça (px da original)
+const CY = Math.round(CROWN.cy);
+const R1_ALLOW_PX = [[0, 4032], [0, CY], ...HAIR_PX, [2268, CY], [2268, 4032]];
+
+/** V2e: dentro da curva e acima da linha das têmporas o corte é a própria curva (a máscara do Vision não pode abrir reentrâncias no cabelo). */
+export function fillCrown(mask, W) {
+  const out = Uint8Array.from(mask), top = Math.floor(Math.min(...HAIR_PX.map((p) => p[1])));
+  for (let y = top; y < CY; y++) {
+    let x0 = 1e9, x1 = -1e9; // extensão da curva nesta linha (curva convexa: um intervalo só)
+    for (let k = 0; k < HAIR_PX.length - 1; k++) { const [ax, ay] = HAIR_PX[k], [bx, by] = HAIR_PX[k + 1]; if ((ay - y) * (by - y) <= 0 && ay !== by) { const x = ax + ((y - ay) / (by - ay)) * (bx - ax); x0 = Math.min(x0, x); x1 = Math.max(x1, x); } }
+    if (x0 < x1) for (let x = Math.ceil(x0) + 1; x < Math.floor(x1); x++) out[y * W + x] = 255;
+  }
+  return out;
+}
 
 export async function applyFixes(plan, mask, W, H) {
   if (plan === "A") return mask;
@@ -20,7 +41,7 @@ export async function applyFixes(plan, mask, W, H) {
   const allow = await sharp(Buffer.from(svg)).removeAlpha().extractChannel(0).raw().toBuffer();
   const out = new Uint8Array(mask.length);
   for (let i = 0; i < mask.length; i++) out[i] = (mask[i] * allow[i]) / 255;
-  return out;
+  return fillCrown(out, W);
 }
 
 // R7 (V2b): fatias amarelas do fundo (lâmpada/palha) que o Vision deixa entre as pernas e junto ao braço direito.

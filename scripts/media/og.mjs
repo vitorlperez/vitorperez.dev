@@ -1,5 +1,5 @@
 // V15 · Cartões de compartilhamento (Open Graph / Twitter) por idioma → public/media/og/og-{pt,en}.png
-// 1200×630, PNG sem metadado (o sharp regrava sem EXIF/XMP/ICC). Entram em lib/media-hashes.ts
+// 1200×630, PNG em paleta (≤ 250 KB) sem metadado (o sharp regrava sem EXIF/XMP/ICC). Entram em lib/media-hashes.ts
 // (?v=<hash>), como o resto de public/media.
 //
 // Texto: lido de content/site/<lang>/index.ts (hero.name, hero.role, hero.tagline, hero.current),
@@ -24,6 +24,8 @@ const OUT_DIR = path.join(root, "public/media/og");
 const W = 1200;
 const H = 630;
 const LANGS = ["pt", "en"];
+/** Teto por cartão (gate Vercel: nada em public/ acima de 300 KB; alvo 250 KB). */
+const OG_BUDGET = 250 * 1024;
 
 // Tokens do tema (app/globals.css @theme). Repetidos aqui porque o cartão é renderizado fora do app.
 const T = {
@@ -126,7 +128,13 @@ try {
     ], { stdio: "ignore" });
     const out = path.join(OUT_DIR, `og-${lang}.png`);
     // Regravado pelo sharp: sem EXIF/XMP/ICC (o padrão do sharp não copia metadado).
-    const info = await sharp(shot).resize(W, H, { fit: "fill" }).png({ compressionLevel: 9, palette: false }).toFile(out);
+    // PNG em paleta de 256 cores (quality 100, dither leve): ~100 KB contra ~313 KB do truecolor, texto
+    // igual de nítido; o gate do Vercel reprova arquivo de public/ acima de 300 KB (alvo ≤ 250 KB).
+    const info = await sharp(shot)
+      .resize(W, H, { fit: "fill" })
+      .png({ compressionLevel: 9, palette: true, quality: 100, colors: 256, dither: 1, effort: 10 })
+      .toFile(out);
+    if (info.size > OG_BUDGET) throw new Error(`og: ${path.relative(root, out)} tem ${info.size} B (> ${OG_BUDGET} B)`);
     console.log(`og: ${path.relative(root, out)} ${info.width}×${info.height} ${info.size} B`);
   }
 } finally {

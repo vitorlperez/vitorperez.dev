@@ -57,6 +57,9 @@ export type LogoSlot = {
   alt: string;
 };
 
+/** Faixa estimada pelo próprio Vitor (perfil-experiencia); nunca contada nem arredondada. */
+export type EstimateRange = { min: string; max: string; label: string };
+
 export type ExperienceEntry = {
   /** Slug usado na âncora `#experiencia-<id>`. */
   id: string;
@@ -64,7 +67,12 @@ export type ExperienceEntry = {
   role: string;
   period: string;
   location?: string;
+  /** O que a empresa faz: ≤ 12 palavras, sem número. */
+  context: string;
+  /** Resultado em destaque: o que eu fiz, ≤ 18 palavras, 1ª pessoa. */
   summary: string;
+  /** Faixa numérica à vista; o qualificador "estimativa minha" vem do componente. */
+  estimate?: EstimateRange;
   highlights: string[];
   /** Tecnologias — alimentam o filtro (§5.3). */
   stack: string[];
@@ -195,6 +203,8 @@ export type SiteDict = {
     hideDemo: string;
     /** "Detalhes" de cada linha: destaques + números com fonte (o conteúdo vem da própria entrada). */
     more?: MoreBlock;
+    /** "Ver especialidades por área": ledger área → itens, em Disclosure. */
+    skills?: { label: string; groups: { area: string; items: string[] }[] };
     entries: ExperienceEntry[];
   };
   workflow: {

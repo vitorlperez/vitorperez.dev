@@ -2,7 +2,8 @@ import type { SiteDict } from "../types";
 
 /**
  * English content (E2 lane). Written for English readers, not translated line by line.
- * Facts come from docs/pesquisa/perfil.md (user decisions win), linkedin.md and
+ * Experience and "about me" facts: docs/pesquisa/perfil-experiencia-2026-12-05.md (wins on conflict).
+ * Other facts come from docs/pesquisa/perfil.md (user decisions win), linkedin.md and
  * numeros-verificados.md ("Usar no site"). Company numbers are always the company's own,
  * with source and date in the label.
  */
@@ -38,8 +39,8 @@ const dict: SiteDict = {
   },
   hero: {
     name: "Vitor Perez",
-    role: "Back-end software engineer",
-    tagline: "I've built Python back ends (Django, FastAPI) for 5+ years, and now I work with LLMs, the models behind AI chats.",
+    role: "Software Engineer, Backend & AI",
+    tagline: "I've built Python backends for 5+ years, with Django, FastAPI and Flask. Since 2025, I've been putting LLMs and agents into real products.",
     current: "Now at Reino Capital. Before that, Allstacks, Estoca, Cloudiabot and Wasion.",
     avatarAlt: "Portrait of Vitor Perez",
     companies: [
@@ -86,11 +87,10 @@ const dict: SiteDict = {
       id: "hoje",
       question: "What do you do today?",
       keywords: [
-        "today", "currently", "present", "job", "works", "company",
-        "role", "allstacks", "reino",
+        "today", "currently", "present", "job", "works", "company", "role", "reino",
       ],
       answer:
-        "Since 2026 I'm a software engineer at Reino Capital, on its financial app. Before that, Jun 2025–Sep 2026, I was on Allstacks' AI team.",
+        "Since 2026 I'm a software engineer at Reino Capital, on its financial app. Before that, Jul 2025–Sep 2026, I did back end and AI at Allstacks, a US company.",
       citations: [
         { label: "Reino Capital", href: "#experiencia-reino" },
         { label: "Allstacks", href: "#experiencia-allstacks" },
@@ -111,19 +111,17 @@ const dict: SiteDict = {
       id: "multi-tenant",
       question: "Have you built multi-tenant systems?",
       keywords: [
-        "multi-tenant", "multitenant", "multi tenant", "tenant", "tenancy", "subdomain",
-        "slug", "database per customer", "architecture", "scale", "large scale", "estoca",
+        "multi-tenant", "multitenant", "multi tenant", "tenant", "tenancy", "subdomain", "slug", "database per customer", "architecture", "scale",
       ],
       answer:
-        "At Estoca I redesigned the architecture for a high-scale customer: subdomain-based multi-tenancy (many customers on one system) in Django, routing requests dynamically to separate databases by slug.",
+        "At Estoca I took part in implementing multi-tenancy (many customers on one system) in Django: the subdomain identifies the customer and picks their isolated database.",
       citations: [{ label: "Estoca", href: "#experiencia-estoca" }],
     },
     {
       id: "arquivio",
       question: "What is Arquivio?",
       keywords: [
-        "arquivio", "document-ai", "document ai", "side project", "personal project",
-        "featured", "documents", "semantic search", "platform", "rag", "drive", "notion",
+        "arquivio", "document-ai", "document ai", "side project", "personal project", "featured", "documents", "semantic search", "platform", "drive", "notion",
       ],
       answer:
         "It's my featured personal project: a document-intelligence platform. It connects Google Drive, OneDrive, Notion and ClickUp, with text and semantic search and AI answers over the files.",
@@ -137,7 +135,7 @@ const dict: SiteDict = {
         "resume", "cv", "reino", "estoca", "allstacks", "cloudiabot", "cloudia", "wasion",
       ],
       answer:
-        "I've worked at five: Reino Capital (since 2026, AI), Allstacks (Jun 2025–Sep 2026, AI), Estoca (Feb 2023–Jun 2025, logistics), Cloudiabot (Sep 2021–Jan 2023, chatbots) and Wasion (2021 internship, energy meters).",
+        "Five: Reino Capital (since 2026, AI), Allstacks (Jul 2025–Sep 2026, AI), Estoca (Feb 2023–Jun 2025, logistics), Cloudiabot (Sep 2021–Jan 2023, messaging automation) and Wasion (2021 internship).",
       citations: [
         { label: "Reino Capital", href: "#experiencia-reino" },
         { label: "Allstacks", href: "#experiencia-allstacks" },
@@ -154,7 +152,7 @@ const dict: SiteDict = {
         "first", "tracking",
       ],
       answer:
-        "I was a full-stack intern at Wasion International, a smart energy-meter maker in Manaus (Jan–Aug 2021). I built internal web apps for product control and tracking in Flask and MySQL.",
+        "I was a full-stack intern at Wasion International, a smart energy-meter factory in Manaus (Jan–Aug 2021). I built internal web apps with Flask, jQuery and MySQL.",
       citations: [{ label: "Wasion", href: "#experiencia-wasion" }],
     },
     {
@@ -165,7 +163,7 @@ const dict: SiteDict = {
         "profile", "bio", "profession",
       ],
       answer:
-        "I'm Vitor Perez, a back-end engineer in Manaus, with 5+ years in Python, Django and FastAPI. Now I work with AI at Reino Capital; before, Allstacks, logistics, chatbots and manufacturing.",
+        "I'm Vitor Perez, a software engineer in Manaus with 5+ years of Python. Now I work with AI at Reino Capital; before, Allstacks, Estoca, Cloudiabot and Wasion.",
       citations: [
         { label: "Experience", href: "#experiencia" },
         { label: "Contact", href: "#contato" },
@@ -175,11 +173,31 @@ const dict: SiteDict = {
       id: "cloudiabot",
       question: "What did you do at Cloudiabot?",
       keywords: [
-        "cloudiabot", "cloudia", "flow builder", "lambda", "chatbot platform",
+        "cloudiabot", "cloudia", "flow builder", "lambda", "chatbot platform", "messaging automation",
       ],
       answer:
-        "I was a back-end software engineer at Cloudiabot (Sep 2021–Jan 2023, São Paulo): flow-builder APIs, integrations with WhatsApp, Meta and healthcare platforms, and AWS Lambda automations.",
+        "I was a backend developer at Cloudiabot (Sep 2021–Jan 2023): Python, Flask, FastAPI, Meta, WhatsApp and healthcare integrations, Docker and AWS. We served 10 to 50 companies, by my estimate.",
       citations: [{ label: "Cloudiabot", href: "#experiencia-cloudiabot" }],
+    },
+    {
+      id: "allstacks",
+      question: "What did you do at Allstacks?",
+      keywords: [
+        "allstacks", "metrics", "metric", "natural language", "conversational agent", "saas", "software engineering", "labels", "filters", "productivity",
+      ],
+      answer:
+        "I built a Django and LangChain agent that creates and changes metrics from natural language. My AI features served 50 to 200 users, by my estimate.",
+      citations: [{ label: "Allstacks", href: "#experiencia-allstacks" }],
+    },
+    {
+      id: "estoca",
+      question: "What did you do at Estoca?",
+      keywords: [
+        "estoca", "logistics", "work at estoca", "erp", "erps", "carrier", "carriers", "microservices", "csv", "files", "async", "asynchronous processing", "customer portal", "latin america",
+      ],
+      answer:
+        "Full stack with a back-end focus: microservices connecting ERPs and carriers, multi-tenancy in Django and async processing of 100 to 1,000 CSVs a day (estimate).",
+      citations: [{ label: "Estoca", href: "#experiencia-estoca" }],
     },
     {
       id: "contato",
@@ -196,11 +214,10 @@ const dict: SiteDict = {
       id: "llm",
       question: "Have you worked with LLMs?",
       keywords: [
-        "llm", "llms", "artificial intelligence", "generative", "genai", "langchain",
-        "rag", "openai", "gpt", "chatbot", "model",
+        "llm", "llms", "artificial intelligence", "generative", "genai", "langchain", "rag", "openai", "gpt", "chatbot", "model", "tool calling", "function calling", "context retrieval", "retrieval", "prompt", "context engineering", "structured output", "structured outputs",
       ],
       answer:
-        "It's my recent focus: at Reino I contribute to R.A.I., its AI agent; at Allstacks I used LangChain and Django to query metrics in natural language; in Arquivio, semantic search.",
+        "AI and LLMs: my focus since 2025. At Allstacks, LangChain agents, tool calling and context retrieval with deterministic validation; at Reino, I contribute to R.A.I.; in Arquivio, semantic search.",
       citations: [
         { label: "Reino Capital", href: "#experiencia-reino" },
         { label: "Allstacks", href: "#experiencia-allstacks" },
@@ -211,11 +228,10 @@ const dict: SiteDict = {
       id: "stack",
       question: "What is your main stack?",
       keywords: [
-        "stack", "technology", "technologies", "tech", "languages", "python",
-        "django", "fastapi", "flask", "postgres", "postgresql", "redis", "skills", "tools",
+        "stack", "technology", "technologies", "tech", "languages", "python", "django", "fastapi", "flask", "postgres", "postgresql", "redis", "skills", "tools", "langchain", "specialties",
       ],
       answer:
-        "Python on the back end, with Django and FastAPI, over PostgreSQL and Redis; React and some Vue.js on the front. AWS (ECS, RDS, Lambda), Docker and CI/CD for infrastructure.",
+        "Python back ends with Django, FastAPI and Flask over PostgreSQL; LangChain for LLMs; React and Vue.js up front; AWS (ECS, RDS, Lambda), Docker and CI/CD.",
       citations: [{ label: "Experience", href: "#experiencia" }],
     },
     {
@@ -226,18 +242,17 @@ const dict: SiteDict = {
         "how long", "anos", "tempo", "experiencia",
       ],
       answer:
-        "5+ years. I started as a full-stack intern in 2021, moved through chatbots and logistics, and now work on applied AI.",
+        "5+ years. I started as a full-stack intern in 2021, moved through messaging automation, logistics and SaaS, and since 2025 I've worked on applied AI.",
       citations: [{ label: "Experience", href: "#experiencia" }],
     },
     {
       id: "aws",
       question: "Do you know AWS and CI/CD?",
       keywords: [
-        "aws", "cloud", "ci/cd", "cicd", "docker", "ecs", "rds", "lambda",
-        "deploy", "devops", "github actions", "circleci", "datadog", "infrastructure",
+        "aws", "cloud", "ci/cd", "cicd", "docker", "ecs", "rds", "lambda", "deploy", "devops", "github actions", "circleci", "datadog", "infrastructure", "step functions", "cloudwatch",
       ],
       answer:
-        "I've used AWS (ECS, RDS, Lambda, CloudWatch), Docker and CI/CD with GitHub Actions and CircleCI. At Cloudiabot: ECS services and Lambda automations; at Estoca: Datadog.",
+        "I use AWS (ECS, RDS, Lambda, Step Functions, CloudWatch), Docker and CI/CD with GitHub Actions and CircleCI. At Cloudiabot, ECS and Lambda services; at Estoca, Datadog.",
       citations: [
         { label: "Cloudiabot", href: "#experiencia-cloudiabot" },
         { label: "Estoca", href: "#experiencia-estoca" },
@@ -246,7 +261,9 @@ const dict: SiteDict = {
     {
       id: "remoto",
       question: "Do you work remotely?",
-      keywords: ["remote", "remotely", "timezone", "time zone", "international", "home office", "allstacks"],
+      keywords: [
+        "remote", "remotely", "timezone", "time zone", "international", "home office",
+      ],
       answer:
         "I worked remotely for Allstacks, a US company, on an international project, and at Estoca too. I live in Manaus.",
       citations: [
@@ -280,24 +297,20 @@ const dict: SiteDict = {
       id: "whatsapp",
       question: "Have you integrated with WhatsApp?",
       keywords: [
-        "integrated", "integrate", "integration", "integrations", "official api", "chatbot",
-        "messaging", "messages", "booking", "appointment",
-        "appointments", "healthcare", "clinic", "flow", "webhook", "cloudia", "cloudiabot",
+        "integrated", "integrate", "integration", "integrations", "official api", "chatbot", "messaging", "messages", "booking", "appointment", "appointments", "healthcare", "clinic", "flow", "webhook", "cloudia", "cloudiabot", "whatsapp business", "whatsapp api", "meta", "instagram", "facebook", "webhooks",
       ],
       answer:
-        "At Cloudiabot (2021–2023) I built REST APIs and integrations with the official WhatsApp API, with Meta, and with healthcare platforms for automated appointment booking.",
+        "At Cloudiabot I integrated the official Meta and WhatsApp APIs: automated messaging on WhatsApp, Instagram and Facebook, with webhooks and healthcare appointment booking.",
       citations: [{ label: "Cloudiabot", href: "#experiencia-cloudiabot" }],
     },
     {
       id: "pressao",
       question: "Have you stabilized a system in crisis?",
       keywords: [
-        "crisis", "incident", "incidents", "stabilize", "stabilise", "pressure", "critical",
-        "task force", "taskforce", "production", "reliability", "solo", "only developer",
-        "sozinho", "incidentes", "estoca",
+        "crisis", "incident", "incidents", "stabilize", "stabilise", "pressure", "critical", "task force", "taskforce", "production", "reliability", "solo", "only developer", "incidentes",
       ],
       answer:
-        "At Estoca I joined a three-developer task force that stabilized critical problems; after two months, critical incidents dropped significantly. Elsewhere I was the only developer responsible for the infrastructure.",
+        "At Estoca, in a three-developer group, I investigated critical production incidents. We helped cut them by 25% to 50% in about 2 months, by my estimate.",
       citations: [{ label: "Estoca", href: "#experiencia-estoca" }],
     },
     {
@@ -322,7 +335,7 @@ const dict: SiteDict = {
         "claude", "workflow", "automation", "behind the scenes", "pilot",
       ],
       answer:
-        "I work with AI agents as a team: one coordinates, others do the work and another reviews; I accept only with proof. I use it at Reino Capital and used it here.",
+        "I work with AI agents as a team: one coordinates, others do the work, another reviews; I accept only with proof. I use it at Reino Capital and here.",
       citations: [
         { label: "Herdr", href: "#fluxo" },
         { label: "Behind the scenes", href: "#fluxo-bastidores" },
@@ -389,24 +402,36 @@ const dict: SiteDict = {
   },
   experience: {
     title: "Experience",
-    lead: "Five companies, newest first.",
+    lead: "Five companies: manufacturing, customer messaging, logistics, engineering SaaS and finance.",
     filter: { label: "Filter by technology", all: "All" },
     showDemo: "See it in action",
     hideDemo: "Close demo",
     more: {
-      "label": "See details",
+      "label": "See results",
       "body": [
         "Company numbers are the company's own, with source and date."
       ]
+    },
+    skills: {
+      label: "See skills by area",
+      groups: [
+        { area: "AI", items: ["LLM", "LangChain", "Agents", "Tool calling", "RAG", "Prompt and context engineering", "Structured outputs and validation", "Process automation"] },
+        { area: "Backend", items: ["Python", "Django", "FastAPI", "Flask", "REST", "Microservices", "Multi-tenant", "Asynchronous processing", "Pytest", "TDD"] },
+        { area: "Data", items: ["PostgreSQL", "MySQL", "MariaDB", "MongoDB", "SQLAlchemy", "Redis"] },
+        { area: "Cloud and DevOps", items: ["AWS", "AWS Lambda", "ECS", "RDS", "CloudWatch", "Step Functions", "Docker", "CI/CD", "GitHub Actions", "CircleCI", "Datadog"] },
+        { area: "Front end", items: ["React", "Vue.js", "JavaScript", "jQuery", "Bootstrap"] },
+        { area: "Integrations", items: ["WhatsApp API", "Meta API", "Webhooks", "ERPs and carriers", "n8n"] },
+      ],
     },
     entries: [
       {
         id: "reino",
         company: "Reino Capital",
-        role: "Software engineer",
+        role: "Software Engineer",
         period: "2026 – present",
+        context: "An independent investment advisory firm, licensed by Brazil's CVM.",
         summary:
-          "An independent investment advisory firm, authorised by Brazil's securities regulator (CVM). On the financial app, an Open Finance hub (banks and brokers in one place), I contribute to R.A.I., the AI agent.",
+          "On the financial app, an Open Finance hub, I contribute to R.A.I., the AI agent.",
         highlights: [
           "I work on a project of Reino's financial app, an Open Finance hub: the system regulated by Brazil's Central Bank that brings banks and brokers together in one place.",
           "I contribute to R.A.I., the app's AI agent, which recommends investments and answers questions about investing.",
@@ -416,19 +441,21 @@ const dict: SiteDict = {
       {
         id: "allstacks",
         company: "Allstacks",
-        role: "Software engineer",
-        period: "Jun 2025 – Sep 2026",
-        location: "International project (US) · remote",
+        role: "Software Engineer, Backend & AI",
+        period: "Jul 2025 – Sep 2026",
+        location: "International project (US), remote",
+        context: "A US SaaS that measures the software development cycle.",
         summary:
-          "Engineering intelligence. On the AI team, I built so teams could query their own numbers in plain language.",
+          "I built a Django and LangChain agent that creates and changes metrics from natural language.",
+        estimate: { min: "50", max: "200", label: "users of the AI features I built" },
         highlights: [
-        "Allstacks turns software-delivery data into metrics and insights.",
-        "I built natural-language querying of project and team metrics with Django and LangChain.",
-        "I developed new AI features with LLMs and generative AI on top of the existing back end.",
-        "I implemented APIs, and maintained and improved the Allstacks Analytics back end, in Python/Django on PostgreSQL.",
-        "I picked up occasional front-end tasks in Vue.js.",
-      ],
-        stack: ["Python", "Django", "LLM", "Generative AI", "LangChain", "PostgreSQL", "SQLAlchemy", "Vue.js"],
+          "I built a conversational agent with Django and LangChain: users create and change software metrics by asking in plain language.",
+          "I automated nearly all the manual metric setup, which used to require deep knowledge of the platform's data structure.",
+          "I built a context-retrieval workflow that analyzes companies' structured data and suggests labels and filter criteria.",
+          "I connected LLMs to existing services through agents, specialized tools and deterministic validation, for more reliable answers.",
+          "My AI features served 50 to 200 users, by my estimate. I also took on occasional Vue.js front-end tasks.",
+        ],
+        stack: ["Python", "Django", "LangChain", "LLM", "PostgreSQL", "RAG", "Tool calling", "SQLAlchemy", "Vue.js"],
         demo: "allstacks",
         metrics: [
           {
@@ -446,22 +473,21 @@ const dict: SiteDict = {
       {
         id: "estoca",
         company: "Estoca",
-        role: "Software engineer",
+        role: "Full Stack Developer",
         period: "Feb 2023 – Jun 2025",
-        location: "São Paulo, Brazil · remote",
+        location: "São Paulo, remote",
+        context: "A logistics and technology platform operating across Latin America.",
         summary:
-          "Logistics in Latin America. Full stack, back-end focus: microservices and integrations with ERPs and carriers.",
+          "I built APIs and microservices connecting customers, ERPs and carriers, in FastAPI and Django.",
+        estimate: { min: "100", max: "1,000", label: "CSV files a day in async processing" },
         highlights: [
-        "New customer portal on microservices (FastAPI and React), to view and manage data in real time.",
-        "I redesigned the architecture for a high-scale customer that later became one of the company's largest partners.",
-        "Subdomain-based multi-tenancy in Django (each customer with its own address and database), with dynamic routing to separate databases by domain slug.",
-        "I joined a three-developer task force to stabilize critical problems; after two months, critical incidents dropped significantly.",
-        "Testing (Pytest, TDD) and monitoring (Datadog) in CI/CD pipelines on AWS.",
-      ],
-        stack: [
-          "Python", "Django", "FastAPI", "React", "AWS", "CI/CD", "REST", "PostgreSQL", "Redis",
-          "MongoDB", "Datadog", "Pytest", "TDD",
+          "I built and maintained APIs and microservices that integrate customer systems, ERPs and logistics providers.",
+          "I took part in implementing multi-tenancy in Django: the subdomain identifies the customer and picks their isolated database on the fly.",
+          "I built asynchronous CSV processing with progress tracking, able to handle 100 to 1,000 files a day (estimate).",
+          "In a three-developer group, I investigated critical production incidents, contributing to an estimated 25% to 50% drop in about 2 months.",
+          "I built the back end and front end of the customer portal, in FastAPI and React.",
         ],
+        stack: ["Python", "Django", "FastAPI", "React", "PostgreSQL", "Multi-tenant", "Microservices", "AWS", "CI/CD", "REST", "Redis", "MongoDB", "Datadog", "Pytest", "TDD"],
         demo: "estoca",
         metrics: [
           {
@@ -489,19 +515,21 @@ const dict: SiteDict = {
       {
         id: "cloudiabot",
         company: "Cloudiabot",
-        role: "Software engineer (back end)",
+        role: "Backend Developer",
         period: "Sep 2021 – Jan 2023",
         location: "São Paulo, Brazil",
+        context: "Customer-messaging automation on WhatsApp, Instagram and Facebook, with healthcare booking.",
         summary:
-          "A chatbot platform. REST APIs and integrations with WhatsApp, Meta and healthcare platforms.",
+          "I integrated the official Meta and WhatsApp APIs: messaging automations across 3 channels.",
+        estimate: { min: "10", max: "50", label: "companies served by the platform back then" },
         highlights: [
-        "I developed in Python the REST APIs behind the platform's core services, including the chatbot flow builder.",
-        "I integrated the platform with the official WhatsApp API and the Meta API.",
-        "I integrated healthcare platforms for automated appointment booking.",
-        "I created automations on AWS Lambda.",
-        "I ran Flask services in Docker on AWS (ECS and RDS), tested with Pytest and Postman.",
-      ],
-        stack: ["Python", "Flask", "FastAPI", "AWS Lambda", "ECS", "RDS", "CloudWatch", "Docker", "MariaDB", "MySQL", "Pytest"],
+          "I built back-end services in Python, Flask and FastAPI, including the APIs behind the chatbot flow builder.",
+          "I integrated the official Meta and WhatsApp APIs: messaging automations on WhatsApp, Instagram and Facebook.",
+          "I integrated healthcare systems to automate appointment booking and patient communication.",
+          "I worked with REST APIs, webhooks and events from external platforms, in Docker on AWS (ECS, RDS, Lambda, CloudWatch).",
+          "I used MySQL and MariaDB, with automated tests in Pytest.",
+        ],
+        stack: ["Python", "Flask", "FastAPI", "WhatsApp API", "Meta API", "AWS Lambda", "ECS", "RDS", "CloudWatch", "Docker", "Webhooks", "MySQL", "MariaDB", "Pytest"],
         demo: "cloudiabot",
         metrics: [
           {
@@ -519,16 +547,17 @@ const dict: SiteDict = {
       {
         id: "wasion",
         company: "Wasion International",
-        role: "Full-stack intern",
+        role: "Full Stack Developer Intern",
         period: "Jan 2021 – Aug 2021",
         location: "Manaus, Brazil",
+        context: "A smart energy-meter factory in Manaus.",
         summary:
-          "Full-stack internship at an energy-meter factory. Internal web apps for product tracking.",
+          "My first developer experience: internal Flask web apps to digitize factory processes.",
         highlights: [
-        "I developed internal product-control web apps in Flask, JavaScript, jQuery and Bootstrap.",
-        "I built product tracking for a smart energy-meter factory.",
-        "I used MySQL and MariaDB to store the apps' data.",
-      ],
+          "I built internal web apps in Python and Flask, with interfaces in JavaScript, jQuery and Bootstrap.",
+          "I built product control and tracking features at the smart energy-meter factory.",
+          "I stored the data in MySQL and MariaDB and helped digitize operational processes.",
+        ],
         stack: ["Python", "Flask", "JavaScript", "jQuery", "Bootstrap", "MySQL", "MariaDB"],
         metrics: [
           {
@@ -857,8 +886,8 @@ const dict: SiteDict = {
   contact: {
     title: "Contact",
     about: [
-        "I'm Vitor, a back-end engineer in Manaus, Brazil. I've worked remotely for Allstacks (US) and Estoca.",
-      ],
+      "I'm Vitor, a software engineer in Manaus, Brazil. I've worked remotely for Allstacks (US) and Estoca, across back end, integrations and AI.",
+    ],
     closing: "If the problem has data, queues or an LLM in the middle, I want to hear about it.",
     email: EMAIL,
     copyEmail: "Copy email",
@@ -868,21 +897,21 @@ const dict: SiteDict = {
     copiedProfile: "Profile copied",
     profileMarkdown: `# Vitor Perez
 
-Back-end software engineer · Manaus, Brazil · remote
-Python, Django, FastAPI and LLMs. 5+ years of experience. Fluent professional English.
+Software Engineer, Backend & AI · Manaus, Brazil · remote
+Python, Django, FastAPI, Flask and LLMs. 5+ years of experience. Fluent professional English.
 
 ## Now
 - Reino Capital (independent investment advisory firm, licensed by the CVM) · Software engineer · 2026 – present.
   Reino's financial app, an Open Finance hub for controlling finances and investments. I contribute to R.A.I., the app's AI agent, which recommends investments and answers questions.
 
 ## Experience
-- Allstacks (US, international project, remote) · Software engineer, AI team · Jun 2025 – Sep 2026
-  Natural-language querying of project and team metrics with Django and LangChain; Python/Django back end on PostgreSQL.
-- Estoca · Software engineer · Feb 2023 – Jun 2025 · São Paulo (remote)
-  Logistics platform for Latin America. Customer portal on microservices (FastAPI + React). Subdomain-based multi-tenancy in Django with dynamic routing to separate databases, for a high-scale customer. Three-developer task force to stabilize critical problems; after two months, critical incidents dropped significantly.
-- Cloudiabot · Software engineer (back end) · Sep 2021 – Jan 2023 · São Paulo
-  Chatbot platform: REST APIs, WhatsApp, Meta and healthcare integrations (automated appointment booking), AWS Lambda, ECS and RDS.
-- Wasion International · Full-stack intern · Jan 2021 – Aug 2021 · Manaus
+- Allstacks (US, international project, remote) · Software Engineer, Backend & AI · Jul 2025 – Sep 2026
+  Django and LangChain agent that creates and changes metrics from natural language. AI features used by 50 to 200 users (my estimate).
+- Estoca · Full Stack Developer · Feb 2023 – Jun 2025 · São Paulo (remote)
+  Took part in implementing subdomain-based multi-tenancy in Django. Async processing of 100 to 1,000 CSVs a day (my estimate).
+- Cloudiabot · Backend Developer · Sep 2021 – Jan 2023 · São Paulo
+  Official Meta and WhatsApp APIs, messaging on 3 channels and healthcare integrations. 10 to 50 companies served back then (my estimate).
+- Wasion International · Full Stack Developer Intern · Jan 2021 – Aug 2021 · Manaus
   Internal product-tracking web apps at a smart-meter factory (Flask, JS, MySQL).
 
 ## Featured project
@@ -896,7 +925,12 @@ Python, Django, FastAPI and LLMs. 5+ years of experience. Fluent professional En
 - 80% less database load on a report query by swapping .all() for values_list().
 
 ## Stack
-Python, Django, FastAPI, Flask, LangChain, LLMs, React, Vue.js, PostgreSQL, Redis, MongoDB, MySQL, AWS (ECS, RDS, Lambda), Docker, CI/CD, GitHub Actions, CircleCI, Datadog, Pytest, TDD.
+AI: LLM, LangChain, Agents, Tool calling, RAG, Prompt and context engineering, Structured outputs and validation, Process automation.
+Backend: Python, Django, FastAPI, Flask, REST, Microservices, Multi-tenant, Asynchronous processing, Pytest, TDD.
+Data: PostgreSQL, MySQL, MariaDB, MongoDB, SQLAlchemy, Redis.
+Cloud and DevOps: AWS, AWS Lambda, ECS, RDS, CloudWatch, Step Functions, Docker, CI/CD, GitHub Actions, CircleCI, Datadog.
+Front end: React, Vue.js, JavaScript, jQuery, Bootstrap.
+Integrations: WhatsApp API, Meta API, Webhooks, ERPs and carriers, n8n.
 
 ## Contact
 - Email: ${EMAIL}
@@ -907,8 +941,9 @@ Python, Django, FastAPI, Flask, LangChain, LLMs, React, Vue.js, PostgreSQL, Redi
     more: {
       "label": "More about me",
       "body": [
-        "I write Python with Django and FastAPI, and since 2025 I've been putting LLMs inside real products. My English is fluent and professional.",
-        "I've been the only developer responsible for an entire infrastructure, and I've worked in fast-moving startup teams. I like both."
+        "I've written Python for 5+ years: APIs, microservices, queues and third-party integrations. I take a feature from idea to production and look after it afterwards.",
+        "Since 2025 I've worked with LLMs in products: LangChain agents, tool calling and context retrieval, always with deterministic validation around the model's answer.",
+        "I like problems that ask for more than the task: understanding the business, finding the manual step that can go and leaving code the next developer can maintain. I've been the only developer for an entire infrastructure and I've worked in a fast-moving startup. My English is fluent and professional.",
       ]
     },
     links: [

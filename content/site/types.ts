@@ -110,16 +110,17 @@ export type HarnessBlock = {
   diagram: {
     title: string;                             // <title> do SVG
     desc: string;                              // <desc>: o diagrama inteiro em prosa
-    pilot: string;
-    lanes: string;                             // "esteiras em paralelo"
-    worker: string;
-    reviewer: string;
+    pilot: string;                             // id do papel, igual à lista ("pilot")
+    lanes: string;                             // "tarefas em paralelo" (não são as lanes do hh)
+    /** Uma por tarefa: [quem executa, quem revisa], com os ids dos papéis da lista. */
+    tracks: [string, string][];
     rejects: string;                           // legenda do retorno tracejado
     delivery: [string, string];                // 2 linhas: "entrega" / "com evidência"
   };
   rolesLabel: string;                          // nome acessível da lista de papéis
-  effortLabel: string;                         // legenda do medidor
-  efforts: Record<HarnessRole["effort"], string>;
+  /** Chave da lista: cabeçalho das colunas e os 3 níveis do medidor de esforço. */
+  key: { role: string; model: string; effort: string; levels: Record<HarnessRole["effort"], string> };
+  efforts: Record<HarnessRole["effort"], string>;  // texto do medidor para leitor de tela
   roles: HarnessRole[];
   /** Detalhes: o que cada papel e cada skill faz. */
   more: {

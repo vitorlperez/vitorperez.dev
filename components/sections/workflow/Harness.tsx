@@ -6,10 +6,12 @@ import { RuleHeading, fadeSiblings, row } from "./ledger";
 
 /**
  * V10 · Herdr e hh à vista (#fluxo-harness). Server component, 0 JS: frase curta, o diagrama do
- * harness (SVG inline, role=img + <title>/<desc>), os 8 papéis globais de `hh config` com modelo,
- * medidor de esforço e as skills como chips, e "Ver papéis e skills" (Disclosure) com o que cada um
- * faz. O diagrama tem duas composições: horizontal (sm+) e vertical (< 640px, legível em 390); a
- * outra fica display:none, então nem conta nem é lida. Nada anima: CLS 0 e RM de graça.
+ * harness (SVG inline, role=img + <title>/<desc>), os 8 papéis de `hh config` com modelo, medidor
+ * de esforço e as skills como chips, e "Ver papéis e skills" (Disclosure) com o que cada um faz.
+ * r2: os nós do diagrama usam os mesmos ids da lista (pilot, builder, reviewer…), em mono como na
+ * lista; a lista tem chave (papel · modelo · esforço baixo/médio/alto). Duas composições: horizontal
+ * só a partir de md (768, onde o viewBox 704 fica em 1:1 e o texto em 13–14px) e vertical abaixo,
+ * limitada a 22rem para não esticar; a outra fica display:none (nem conta nem é lida). Nada anima.
  */
 
 const LEVEL: Record<HarnessRole["effort"], number> = { low: 1, medium: 2, high: 3 };
@@ -34,9 +36,10 @@ function EffortMeter({ level, label }: { level: number; label?: string }) {
 type D = HarnessBlock["diagram"];
 
 /** Peças comuns às duas composições do SVG. */
-function Box({ x, y, w, h, label, tone = "lane", dim }: { x: number; y: number; w: number; h: number; label?: string; tone?: "lane" | "pilot"; dim?: boolean }) {
+/** Nó de papel: o rótulo é o id do papel, em mono como o <code> da lista. */
+function Box({ x, y, w, h, label, tone = "lane" }: { x: number; y: number; w: number; h: number; label: string; tone?: "lane" | "pilot" }) {
   return (
-    <g className={dim ? "opacity-55" : undefined}>
+    <g>
       <rect
         x={x}
         y={y}
@@ -46,11 +49,9 @@ function Box({ x, y, w, h, label, tone = "lane", dim }: { x: number; y: number; 
         className={tone === "pilot" ? "fill-marca-900 stroke-barro-400" : "fill-rio-800 stroke-controle-500"}
         strokeWidth={1.25}
       />
-      {label ? (
-        <text x={x + w / 2} y={y + h / 2 + 5} textAnchor="middle" fontSize={14} className="fill-papel-50 font-medium">
-          {label}
-        </text>
-      ) : null}
+      <text x={x + w / 2} y={y + h / 2 + 5} textAnchor="middle" fontSize={14} className="fill-papel-50 font-mono font-medium">
+        {label}
+      </text>
     </g>
   );
 }
@@ -82,11 +83,10 @@ function Legend({ x, y, label, id }: { x: number; y: number; label: string; id: 
   );
 }
 
-/** Horizontal (sm+): piloto à esquerda, 3 esteiras, entrega à direita. viewBox 704 = 44rem. */
+/** Horizontal (md+): pilot à esquerda, 3 tarefas, entrega à direita. viewBox 704 = 44rem = 1:1. */
 function DiagramWide({ d, id }: { d: D; id: string }) {
-  const lanes = [78, 158, 238];
   return (
-    <svg viewBox="0 0 704 280" role="img" aria-labelledby={`${id}-t ${id}-d`} className="hidden h-auto w-full font-sans sm:block">
+    <svg viewBox="0 0 704 280" role="img" aria-labelledby={`${id}-t ${id}-d`} className="hidden h-auto w-full font-sans md:block">
       <title id={`${id}-t`}>{d.title}</title>
       <desc id={`${id}-d`}>{d.desc}</desc>
       <Markers id={id} />
@@ -94,23 +94,26 @@ function DiagramWide({ d, id }: { d: D; id: string }) {
         {d.lanes}
       </text>
       <Legend x={350} y={22} label={d.rejects} id={id} />
-      {lanes.map((y, i) => (
-        <g key={y}>
-          <rect x={144} y={y - 30} width={312} height={60} rx={12} className="fill-rio-900" />
-          <path d={`M96 158 C128 158 128 ${y} 158 ${y}`} className={flow} strokeWidth={1.25} markerEnd={`url(#${id}-a)`} />
-          <Box x={160} y={y - 18} w={104} h={36} label={i === 0 ? d.worker : undefined} dim={i > 0} />
-          <path d={`M264 ${y} H334`} className={flow} strokeWidth={1.25} markerEnd={`url(#${id}-a)`} />
-          <path
-            d={`M388 ${y - 18} C388 ${y - 30} 212 ${y - 30} 212 ${y - 20}`}
-            className={back}
-            strokeWidth={1.5}
-            strokeDasharray="4 3"
-            markerEnd={`url(#${id}-r)`}
-          />
-          <Box x={336} y={y - 18} w={104} h={36} label={i === 0 ? d.reviewer : undefined} dim={i > 0} />
-          <path d={`M440 ${y} C530 ${y} 530 158 582 158`} className={flow} strokeWidth={1.25} markerEnd={`url(#${id}-a)`} />
-        </g>
-      ))}
+      {d.tracks.slice(0, 3).map(([doer, rev], i) => {
+        const y = 78 + i * 80;
+        return (
+          <g key={y}>
+            <rect x={144} y={y - 30} width={312} height={60} rx={12} className="fill-rio-900" />
+            <path d={`M96 158 C128 158 128 ${y} 158 ${y}`} className={flow} strokeWidth={1.25} markerEnd={`url(#${id}-a)`} />
+            <Box x={160} y={y - 18} w={104} h={36} label={doer} />
+            <path d={`M264 ${y} H334`} className={flow} strokeWidth={1.25} markerEnd={`url(#${id}-a)`} />
+            <path
+              d={`M388 ${y - 18} C388 ${y - 30} 212 ${y - 30} 212 ${y - 20}`}
+              className={back}
+              strokeWidth={1.5}
+              strokeDasharray="4 3"
+              markerEnd={`url(#${id}-r)`}
+            />
+            <Box x={336} y={y - 18} w={104} h={36} label={rev} />
+            <path d={`M440 ${y} C530 ${y} 530 158 582 158`} className={flow} strokeWidth={1.25} markerEnd={`url(#${id}-a)`} />
+          </g>
+        );
+      })}
       <Box x={0} y={140} w={96} h={36} label={d.pilot} tone="pilot" />
       <rect x={584} y={128} width={120} height={60} rx={7} className="fill-marca-900 stroke-barro-400" strokeWidth={1.25} />
       <text x={644} y={153} textAnchor="middle" fontSize={14} className="fill-papel-50 font-medium">
@@ -123,25 +126,27 @@ function DiagramWide({ d, id }: { d: D; id: string }) {
   );
 }
 
-/** Vertical (< 640px): piloto no topo, 3 colunas de esteira, entrega embaixo. ~1:1 em 390. */
+/** Vertical (< 768px): pilot no topo, 3 colunas de tarefa, entrega embaixo. ≤ 22rem, ~1:1 em 390. */
 function DiagramTall({ d, id }: { d: D; id: string }) {
-  const cols = [58, 170, 282];
   return (
-    <svg viewBox="0 0 340 424" role="img" aria-labelledby={`${id}-t ${id}-d`} className="h-auto w-full font-sans sm:hidden">
+    <svg viewBox="0 0 340 424" role="img" aria-labelledby={`${id}-t ${id}-d`} className="mx-auto h-auto w-full max-w-[22rem] font-sans md:hidden">
       <title id={`${id}-t`}>{d.title}</title>
       <desc id={`${id}-d`}>{d.desc}</desc>
       <Markers id={id} />
-      {cols.map((c, i) => (
-        <g key={c}>
-          <rect x={c - 52} y={96} width={104} height={164} rx={12} className="fill-rio-900" />
-          <path d={`M${c} 56 V108`} className={flow} strokeWidth={1.25} markerEnd={`url(#${id}-a)`} />
-          <Box x={c - 46} y={110} w={92} h={36} label={i === 0 ? d.worker : undefined} dim={i > 0} />
-          <path d={`M${c - 10} 146 V204`} className={flow} strokeWidth={1.25} markerEnd={`url(#${id}-a)`} />
-          <path d={`M${c + 10} 206 V148`} className={back} strokeWidth={1.5} strokeDasharray="4 3" markerEnd={`url(#${id}-r)`} />
-          <Box x={c - 46} y={206} w={92} h={36} label={i === 0 ? d.reviewer : undefined} dim={i > 0} />
-          <path d={`M${c} 242 C${c} 296 170 284 170 318`} className={flow} strokeWidth={1.25} markerEnd={`url(#${id}-a)`} />
-        </g>
-      ))}
+      {d.tracks.slice(0, 3).map(([doer, rev], i) => {
+        const c = 58 + i * 112;
+        return (
+          <g key={c}>
+            <rect x={c - 52} y={96} width={104} height={164} rx={12} className="fill-rio-900" />
+            <path d={`M${c} 56 V108`} className={flow} strokeWidth={1.25} markerEnd={`url(#${id}-a)`} />
+            <Box x={c - 46} y={110} w={92} h={36} label={doer} />
+            <path d={`M${c - 10} 146 V204`} className={flow} strokeWidth={1.25} markerEnd={`url(#${id}-a)`} />
+            <path d={`M${c + 10} 206 V148`} className={back} strokeWidth={1.5} strokeDasharray="4 3" markerEnd={`url(#${id}-r)`} />
+            <Box x={c - 46} y={206} w={92} h={36} label={rev} />
+            <path d={`M${c} 242 C${c} 296 170 284 170 318`} className={flow} strokeWidth={1.25} markerEnd={`url(#${id}-a)`} />
+          </g>
+        );
+      })}
       <path d={`M170 36 V56 M58 56 H282`} className={flow} strokeWidth={1.25} />
       {/* O rótulo das esteiras pousa no barramento, com fundo da página por baixo. */}
       <rect x={96} y={45} width={148} height={22} rx={4} className="fill-rio-950" />
@@ -172,10 +177,24 @@ export function WorkflowHarness({ harness: h }: { harness: HarnessBlock }) {
         <DiagramTall d={h.diagram} id="fluxo-diagrama-v" />
       </figure>
 
-      {/* Os 8 papéis de `hh config`: nome · modelo · esforço (medidor) e as skills que carrega. */}
-      <div className="mt-8 flex items-center justify-end gap-2 text-sm text-papel-400">
-        <EffortMeter level={2} />
-        <span>{h.effortLabel}</span>
+      {/* Os 8 papéis de `hh config`: nome · modelo · esforço (medidor) e as skills que carrega.
+          Chave à vista: o cabeçalho das colunas à esquerda e a escala do medidor à direita. */}
+      <div className="mt-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-sm text-papel-400">
+        <span className="flex gap-3">
+          <span className="font-mono">{h.key.role}</span>
+          <span>{h.key.model}</span>
+        </span>
+        <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span>{h.key.effort}:</span>
+          {(["low", "medium", "high"] as const).map((e) => (
+            <span key={e} className="inline-flex items-baseline gap-1.5">
+              <span className="self-center">
+                <EffortMeter level={LEVEL[e]} />
+              </span>
+              {h.key.levels[e]}
+            </span>
+          ))}
+        </span>
       </div>
       <ul
         aria-label={h.rolesLabel}
@@ -203,15 +222,15 @@ export function WorkflowHarness({ harness: h }: { harness: HarnessBlock }) {
         ))}
       </ul>
 
-      <Disclosure summary={h.more.label} className="mt-4">
+      <Disclosure summary={h.more.label} className="mt-4" summaryClassName="-mx-2 px-2">
         <div className="measure space-y-6 text-base">
           <div>
             <h4 className="font-semibold text-papel-50">{h.more.rolesTitle}</h4>
-            <dl className="mt-2 space-y-2">
+            <dl className="mt-3 space-y-3">
               {h.roles.map((r) => (
                 <div key={r.id}>
-                  <dt className="inline font-mono text-sm text-papel-50">{r.id}</dt>{" "}
-                  <dd className="inline text-papel-300">{r.does}</dd>
+                  <dt className="font-mono text-sm text-papel-50">{r.id}</dt>
+                  <dd className="text-papel-300">{r.does}</dd>
                 </div>
               ))}
             </dl>
@@ -219,11 +238,11 @@ export function WorkflowHarness({ harness: h }: { harness: HarnessBlock }) {
           <div>
             <h4 className="font-semibold text-papel-50">{h.more.skillsTitle}</h4>
             <p className="mt-1 text-papel-400">{h.more.skillsNote}</p>
-            <dl className="mt-2 space-y-2">
+            <dl className="mt-3 space-y-3">
               {h.more.skills.map((s) => (
                 <div key={s.name}>
-                  <dt className="inline font-mono text-sm text-papel-50">{s.name}</dt>{" "}
-                  <dd className="inline text-papel-300">{s.description}</dd>
+                  <dt className="font-mono text-sm text-papel-50">{s.name}</dt>
+                  <dd className="text-papel-300">{s.description}</dd>
                 </div>
               ))}
             </dl>

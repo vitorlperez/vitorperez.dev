@@ -517,6 +517,47 @@ const dict: SiteDict = {
   workflow: {
     title: "Fluxo com IA",
     lead: "Agentes de IA como equipe: um piloto delega e só aceita o que vem com evidência.",
+    harness: {
+      title: "Herdr e hh",
+      lead: "O Herdr, de terceiros, roda os agentes. O hh, add-on do Vitor, define os papéis:",
+      diagram: {
+        title: "Como o hh distribui o trabalho",
+        desc: "O piloto delega a esteiras em paralelo. Em cada esteira, um worker do papel certo faz a tarefa e um revisor separado avalia; se reprova, a tarefa volta ao worker. O que é aprovado vira uma entrega com evidência, e só então o piloto aceita.",
+        pilot: "piloto",
+        lanes: "esteiras em paralelo",
+        worker: "worker",
+        reviewer: "revisor",
+        rejects: "reprova",
+        delivery: ["entrega", "com evidência"],
+      },
+      rolesLabel: "Papéis globais do hh, com modelo, esforço e skills",
+      effortLabel: "esforço",
+      efforts: { low: "esforço baixo", medium: "esforço médio", high: "esforço alto" },
+      roles: [
+        { id: "pilot", model: "opus", effort: "medium", skills: [], does: "Planeja, delega e verifica. Não executa." },
+        { id: "scout", model: "haiku", effort: "low", skills: [], does: "Pesquisa e mapeia, só leitura." },
+        { id: "builder", model: "sonnet", effort: "medium", skills: ["oc-blackbox", "oc-stamp"], does: "Implementa, testa e faz commit com pathspec." },
+        { id: "reviewer", model: "sonnet", effort: "high", skills: ["advanced-evaluation", "pr-review-toolkit"], does: "Revisa o diff de forma adversarial. Não edita." },
+        { id: "runner", model: "haiku", effort: "low", skills: [], does: "Tarefas mecânicas: build, testes e logs." },
+        { id: "writer", model: "sonnet", effort: "low", skills: [], does: "Escreve docs e textos a partir do que já foi levantado." },
+        { id: "architect", model: "opus", effort: "high", skills: ["agent-harness-construction"], does: "Só por escalonamento: decisão difícil ou bug travado." },
+        { id: "harness-smith", model: "opus", effort: "high", skills: ["oc-route", "agent-harness-construction", "advanced-evaluation"], does: "Ajusta papéis, skills e checklists do Space." },
+      ],
+      more: {
+        label: "Ver papéis e skills",
+        rolesTitle: "Papéis",
+        skillsTitle: "Skills",
+        skillsNote: "Skills de terceiros: o hh só as carrega por papel.",
+        skills: [
+          { name: "oc-blackbox", description: "Acha a causa-raiz antes de corrigir: reproduz, uma hipótese por vez, teste antes do fix." },
+          { name: "oc-stamp", description: "Evidência antes de dizer pronto: roda o comando que prova e lê o exit code." },
+          { name: "advanced-evaluation", description: "Avaliação com modelo como juiz: rubricas e comparação de entregas dos workers." },
+          { name: "pr-review-toolkit", description: "Revisão de diff sem editar: falhas silenciosas, lacunas de teste, achados path:linha." },
+          { name: "agent-harness-construction", description: "Desenho das ferramentas e ações dos agentes, incluindo papéis, briefings e o hh done." },
+          { name: "oc-route", description: "Plano de implementação a partir de uma spec, executável por um worker sem contexto." },
+        ],
+      },
+    },
     herdr: {
       title: "Herdr",
       body: [

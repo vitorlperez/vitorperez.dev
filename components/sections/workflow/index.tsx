@@ -8,6 +8,7 @@ import { Disclosure } from "@/components/ui/Disclosure";
 import type { SectionProps } from "@/content/site/types";
 import { getUiStrings } from "@/lib/i18n/ui";
 import { LinkP2 } from "../curiosities/LinkP2";
+import { WorkflowHarness } from "./Harness";
 import { HerdrCase } from "./HerdrCase";
 import { RuleHeading, fadeSiblings, row } from "./ledger";
 import { OpenOnHash } from "./OpenOnHash";
@@ -81,6 +82,9 @@ export default async function WorkflowSection({ dict, lang }: SectionProps) {
           {workflow.title}
         </h2>
         <p className="mt-4 text-md text-papel-50 sm:text-lg">{workflow.lead}</p>
+
+        {/* V10: o que é o Herdr + hh, o diagrama do harness, os papéis e as skills, à vista. */}
+        {workflow.harness ? <WorkflowHarness harness={workflow.harness} /> : null}
 
         {/* Sem o modal no dicionário, o texto do Herdr fica à vista (nada some). */}
         {dialogs?.herdr ? null : (

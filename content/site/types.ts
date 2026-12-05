@@ -95,6 +95,42 @@ export type MoreBlock = {
   body?: string[];
 };
 
+/** V10 (#fluxo): papel global do hh, como `hh config` o lista. */
+export type HarnessRole = {
+  id: string;                                  // nome do papel no hh (pilot, scout…)
+  model: "haiku" | "sonnet" | "opus";
+  effort: "low" | "medium" | "high";
+  skills: string[];
+  does: string;                                // a descrição do papel, encurtada (só no Disclosure)
+};
+
+export type HarnessBlock = {
+  title: string;                               // "Herdr e hh"
+  lead: string;                                // ≤ 16 palavras, à vista
+  diagram: {
+    title: string;                             // <title> do SVG
+    desc: string;                              // <desc>: o diagrama inteiro em prosa
+    pilot: string;
+    lanes: string;                             // "esteiras em paralelo"
+    worker: string;
+    reviewer: string;
+    rejects: string;                           // legenda do retorno tracejado
+    delivery: [string, string];                // 2 linhas: "entrega" / "com evidência"
+  };
+  rolesLabel: string;                          // nome acessível da lista de papéis
+  effortLabel: string;                         // legenda do medidor
+  efforts: Record<HarnessRole["effort"], string>;
+  roles: HarnessRole[];
+  /** Detalhes: o que cada papel e cada skill faz. */
+  more: {
+    label: string;
+    rolesTitle: string;
+    skillsTitle: string;
+    skillsNote: string;
+    skills: { name: string; description: string }[];
+  };
+};
+
 /**
  * Rótulos de um modal (direcao-v2 §3.3). O conteúdo vem dos campos que já existem na seção (ex.:
  * workflow.herdr, workflow.setup); aqui só o que é do próprio modal.
@@ -222,6 +258,11 @@ export type SiteDict = {
   workflow: {
     title: string;                 // "Fluxo com IA" / "AI workflow"
     lead: string;                  // 1 frase
+    /**
+     * V10: o Herdr + hh à vista. Papéis globais e skills = saída de `hh config`; descrição de cada
+     * skill = frontmatter do SKILL.md dela. O esforço é um medidor (texto só para leitor de tela).
+     */
+    harness?: HarnessBlock;
     herdr: {
       title: string;               // "Herdr"
       body: string[];              // 2–3 frases (A1, A2)

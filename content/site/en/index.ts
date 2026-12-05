@@ -518,6 +518,47 @@ const dict: SiteDict = {
   workflow: {
     title: "AI workflow",
     lead: "AI agents as a team: a pilot delegates and accepts only what comes with evidence.",
+    harness: {
+      title: "Herdr and hh",
+      lead: "Herdr, a third-party project, runs the agents. hh, Vitor's add-on, defines the roles:",
+      diagram: {
+        title: "How hh splits the work",
+        desc: "The pilot delegates to parallel lanes. In each lane, a worker with the right role does the task and a separate reviewer checks it; if it fails, the task goes back to the worker. What passes becomes a delivery with evidence, and only then does the pilot accept it.",
+        pilot: "pilot",
+        lanes: "parallel lanes",
+        worker: "worker",
+        reviewer: "reviewer",
+        rejects: "rejects",
+        delivery: ["delivery", "with evidence"],
+      },
+      rolesLabel: "hh global roles, with model, effort and skills",
+      effortLabel: "effort",
+      efforts: { low: "low effort", medium: "medium effort", high: "high effort" },
+      roles: [
+        { id: "pilot", model: "opus", effort: "medium", skills: [], does: "Plans, delegates and verifies. Never executes." },
+        { id: "scout", model: "haiku", effort: "low", skills: [], does: "Researches and maps, read-only." },
+        { id: "builder", model: "sonnet", effort: "medium", skills: ["oc-blackbox", "oc-stamp"], does: "Implements, tests and commits with a pathspec." },
+        { id: "reviewer", model: "sonnet", effort: "high", skills: ["advanced-evaluation", "pr-review-toolkit"], does: "Reviews the diff adversarially. Never edits." },
+        { id: "runner", model: "haiku", effort: "low", skills: [], does: "Mechanical tasks: builds, tests and logs." },
+        { id: "writer", model: "sonnet", effort: "low", skills: [], does: "Writes docs and copy from material already gathered." },
+        { id: "architect", model: "opus", effort: "high", skills: ["agent-harness-construction"], does: "Escalation only: a hard decision or a stuck bug." },
+        { id: "harness-smith", model: "opus", effort: "high", skills: ["oc-route", "agent-harness-construction", "advanced-evaluation"], does: "Tunes the Space's roles, skills and checklists." },
+      ],
+      more: {
+        label: "See roles and skills",
+        rolesTitle: "Roles",
+        skillsTitle: "Skills",
+        skillsNote: "Third-party skills: hh only loads them per role.",
+        skills: [
+          { name: "oc-blackbox", description: "Finds the root cause before any fix: reproduce, one hypothesis at a time, failing test first." },
+          { name: "oc-stamp", description: "Evidence before saying done: run the command that proves it and read the exit code." },
+          { name: "advanced-evaluation", description: "Model-as-judge evaluation: rubrics and comparing workers' deliverables." },
+          { name: "pr-review-toolkit", description: "Diff review without editing: silent failures, test gaps, path:line findings." },
+          { name: "agent-harness-construction", description: "Designs agents' tools and actions, including roles, briefings and hh done." },
+          { name: "oc-route", description: "An implementation plan from a spec that a worker with no context can execute." },
+        ],
+      },
+    },
     herdr: {
       title: "Herdr",
       body: [

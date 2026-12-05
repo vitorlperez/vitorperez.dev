@@ -161,7 +161,7 @@ const dict: SiteDict = {
       id: "quem",
       question: "Who are you?",
       keywords: [
-        "who", "who is he", "vitor", "perez", "about", "intro", "introduction", "summary",
+        "who", "who is he", "who is vitor", "about him", "about you", "vitor", "perez", "about", "intro", "introduction", "summary",
         "profile", "bio", "profession",
       ],
       answer:
@@ -407,9 +407,9 @@ const dict: SiteDict = {
         role: "Software engineer",
         period: "2026 – present",
         summary:
-          "An independent investment advisory firm, licensed by the CVM. On the financial app, an Open Finance hub (banks and brokers in one place), I contribute to R.A.I., the AI agent.",
+          "An independent investment advisory firm, authorised by Brazil's securities regulator (CVM). On the financial app, an Open Finance hub (banks and brokers in one place), I contribute to R.A.I., the AI agent.",
         highlights: [
-          "I work on a project of Reino's financial app, an Open Finance hub: the Central Bank-regulated system that brings banks and brokers together in one place.",
+          "I work on a project of Reino's financial app, an Open Finance hub: the system regulated by Brazil's Central Bank that brings banks and brokers together in one place.",
           "I contribute to R.A.I., the app's AI agent, which recommends investments and answers questions about investing.",
         ],
         stack: [],
@@ -550,10 +550,10 @@ const dict: SiteDict = {
   },
   workflow: {
     title: "AI workflow",
-    lead: "I use AI agents as a team: a pilot delegates and accepts only with evidence.",
+    lead: "I use AI agents as a team, with a pilot that delegates.",
     harness: {
       title: "Herdr and hh",
-      lead: "Herdr is a third-party, open source program where AI agents run in the terminal. hh is the layer I built on top of it: a harness, the rules and roles that organize the agents (who plans, implements and reviews). Skills: ready-made instructions that teach an agent a task.",
+      lead: "Herdr is a third-party, open source program where AI agents run in the terminal. hh, which I built on top of it, is a harness: rules and roles that organize the agents (who plans, implements and reviews). Skills are ready-made instructions for one task.",
       diagram: {
         title: "How hh splits the work",
         desc: "An example with three parallel tasks, read left to right. The pilot splits the mission and hands each task to the role that does it: builder, writer or builder. In each task, a separate reviewer checks the work; if it fails, the task goes back to whoever did it. What passes becomes a delivery with evidence, and only then does the pilot accept it.",
@@ -563,18 +563,18 @@ const dict: SiteDict = {
         rejects: "back if rejected",
         delivery: ["delivery", "with evidence"],
       },
-      rolesLabel: "My hh roles, with model, effort and optional skills",
+      rolesLabel: "My hh roles, with model and effort",
       key: { role: "role", model: "AI model", effort: "effort", levels: { low: "low", medium: "medium", high: "high" } },
       efforts: { low: "low effort", medium: "medium effort", high: "high effort" },
       roles: [
         { id: "pilot", model: "opus", effort: "medium", skills: [], does: "Plans, delegates and verifies. Never executes." },
         { id: "scout", model: "haiku", effort: "low", skills: [], does: "Researches and maps, read-only." },
-        { id: "builder", model: "sonnet", effort: "medium", skills: ["oc-blackbox", "oc-stamp"], does: "Implements, tests and commits with a pathspec." },
-        { id: "reviewer", model: "sonnet", effort: "high", skills: ["advanced-evaluation", "pr-review-toolkit"], does: "Reviews the diff adversarially. Never edits." },
-        { id: "runner", model: "haiku", effort: "low", skills: [], does: "Mechanical tasks: builds, tests and logs." },
-        { id: "writer", model: "sonnet", effort: "low", skills: [], does: "Writes docs and copy from material already gathered." },
+        { id: "builder", model: "sonnet", effort: "medium", skills: ["oc-blackbox", "oc-stamp"], does: "Implements, tests and commits." },
+        { id: "reviewer", model: "sonnet", effort: "high", skills: ["advanced-evaluation", "pr-review-toolkit"], does: "Reviews the diff, never edits." },
+        { id: "runner", model: "haiku", effort: "low", skills: [], does: "Builds, tests and logs." },
+        { id: "writer", model: "sonnet", effort: "low", skills: [], does: "Writes docs and copy." },
         { id: "architect", model: "opus", effort: "high", skills: ["agent-harness-construction"], does: "Escalation only: a hard decision or a stuck bug." },
-        { id: "harness-smith", model: "opus", effort: "high", skills: ["oc-route", "agent-harness-construction", "advanced-evaluation"], does: "Tunes the Space's roles, skills and checklists." },
+        { id: "harness-smith", model: "opus", effort: "high", skills: ["oc-route", "agent-harness-construction", "advanced-evaluation"], does: "Tunes roles and skills." },
       ],
       more: {
         label: "See roles and skills",
@@ -607,9 +607,9 @@ const dict: SiteDict = {
       ],
       principlesTitle: "How hh decides",
       principles: [
-        { term: "The pilot doesn't execute", detail: "The pilot plans and delegates. It accepts only with evidence: a separate reviewer's verdict." },
+        { term: "The pilot doesn't execute", detail: "The pilot plans and delegates; it accepts only evidence from a separate reviewer." },
         { term: "Cheapest that works", detail: "Each role uses the smallest model that works." },
-        { term: "Reviewer is not the author", detail: "Whoever reviews never wrote it. Round N: only the diff and open findings." },
+        { term: "Reviewer is not the author", detail: "Whoever reviews never wrote it." },
         { term: "Human gate", detail: "Nothing gets implemented until I approve the plan." },
       ],
     },
@@ -632,7 +632,7 @@ const dict: SiteDict = {
     },
     method: {
       title: "On a Reino Capital project",
-      lead: "I use hh in a Herdr Space of its own.",
+      lead: "I use hh in a Herdr workspace of its own.",
       facts: [
         {
           value: "12",
@@ -640,7 +640,7 @@ const dict: SiteDict = {
         },
         {
           value: "9",
-          label: "lanes with mission, state and rounds",
+          label: "lanes (parallel tasks) with mission, state and rounds",
         },
         { value: "139", label: "deliveries logged" },
       ],
@@ -914,7 +914,7 @@ const dict: SiteDict = {
   contact: {
     title: "Contact",
     about: [
-        "I'm Vitor, a back-end software engineer in Manaus, Brazil, working remotely with teams abroad.",
+        "I'm Vitor, a back-end engineer in Manaus, Brazil. I've worked remotely for Allstacks (US) and Estoca.",
       ],
     closing: "If the problem has data, queues or an LLM in the middle, I want to hear about it.",
     email: EMAIL,

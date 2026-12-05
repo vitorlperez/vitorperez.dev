@@ -38,7 +38,7 @@ const dict: SiteDict = {
   hero: {
     name: "Vitor Perez",
     role: "Engenheiro de software back-end",
-    tagline: "Faço back-end em Python (Django, FastAPI) há mais de 5 anos e hoje trabalho com LLMs, os modelos por trás dos chats de IA.",
+    tagline: "Faço back-end em Python (Django, FastAPI) há 5+ anos e hoje trabalho com LLMs, os modelos dos chats de IA.",
     current: "Hoje, na Reino Capital. Antes, Allstacks, Estoca, Cloudiabot e Wasion.",
     avatarAlt: "Retrato de Vitor Perez",
     companies: [
@@ -160,7 +160,7 @@ const dict: SiteDict = {
       id: "quem",
       question: "Quem é você?",
       keywords: [
-        "quem", "quem e", "quem e ele", "vitor", "perez", "sobre", "apresentacao", "resumo",
+        "quem", "quem e", "quem e ele", "quem e o vitor", "sobre ele", "sobre voce", "vitor", "perez", "sobre", "apresentacao", "resumo",
         "perfil", "bio", "profissao",
       ],
       answer:
@@ -389,7 +389,7 @@ const dict: SiteDict = {
   },
   experience: {
     title: "Experiência",
-    lead: "Cinco empresas, da mais recente.",
+    lead: "Cinco empresas.",
     filter: { label: "Filtrar por tecnologia", all: "Todas" },
     showDemo: "Ver na prática",
     hideDemo: "Fechar demo",
@@ -549,10 +549,10 @@ const dict: SiteDict = {
   },
   workflow: {
     title: "Fluxo com IA",
-    lead: "Uso agentes de IA como equipe: um piloto delega e só aceita com evidência.",
+    lead: "Uso agentes de IA como uma equipe, com um piloto que delega.",
     harness: {
       title: "Herdr e hh",
-      lead: "O Herdr é um programa open source de terceiros onde agentes de IA rodam no terminal. O hh é a camada que criei sobre ele: um harness, as regras e os papéis que organizam os agentes (quem planeja, implementa e revisa). Skills: instruções prontas que ensinam uma tarefa ao agente.",
+      lead: "O Herdr é um programa open source de terceiros onde agentes de IA rodam no terminal. O hh, que criei sobre ele, é um harness: regras e papéis que organizam os agentes (quem planeja, implementa e revisa). Skills são instruções prontas para uma tarefa.",
       diagram: {
         title: "Como o hh distribui o trabalho",
         desc: "Exemplo com três tarefas em paralelo, lido da esquerda para a direita. O pilot divide a missão e entrega cada tarefa ao papel que executa: builder, writer ou builder. Em cada tarefa, um reviewer separado avalia; se reprova, a tarefa volta a quem executou. O que é aprovado vira uma entrega com evidência, e só então o pilot aceita.",
@@ -562,18 +562,18 @@ const dict: SiteDict = {
         rejects: "volta quando reprova",
         delivery: ["entrega", "com evidência"],
       },
-      rolesLabel: "Meus papéis no hh, com modelo, esforço e skills opcionais",
+      rolesLabel: "Meus papéis no hh, com modelo e esforço",
       key: { role: "papel", model: "modelo de IA", effort: "esforço", levels: { low: "baixo", medium: "médio", high: "alto" } },
       efforts: { low: "esforço baixo", medium: "esforço médio", high: "esforço alto" },
       roles: [
         { id: "pilot", model: "opus", effort: "medium", skills: [], does: "Planeja, delega e verifica. Não executa." },
         { id: "scout", model: "haiku", effort: "low", skills: [], does: "Pesquisa e mapeia, só leitura." },
-        { id: "builder", model: "sonnet", effort: "medium", skills: ["oc-blackbox", "oc-stamp"], does: "Implementa, testa e faz commit com pathspec." },
-        { id: "reviewer", model: "sonnet", effort: "high", skills: ["advanced-evaluation", "pr-review-toolkit"], does: "Revisa o diff de forma adversarial. Não edita." },
-        { id: "runner", model: "haiku", effort: "low", skills: [], does: "Tarefas mecânicas: build, testes e logs." },
-        { id: "writer", model: "sonnet", effort: "low", skills: [], does: "Escreve docs e textos a partir do que já foi levantado." },
+        { id: "builder", model: "sonnet", effort: "medium", skills: ["oc-blackbox", "oc-stamp"], does: "Implementa, testa e faz commit." },
+        { id: "reviewer", model: "sonnet", effort: "high", skills: ["advanced-evaluation", "pr-review-toolkit"], does: "Revisa o diff, sem editar." },
+        { id: "runner", model: "haiku", effort: "low", skills: [], does: "Build, testes e logs." },
+        { id: "writer", model: "sonnet", effort: "low", skills: [], does: "Escreve docs e textos." },
         { id: "architect", model: "opus", effort: "high", skills: ["agent-harness-construction"], does: "Só por escalonamento: decisão difícil ou bug travado." },
-        { id: "harness-smith", model: "opus", effort: "high", skills: ["oc-route", "agent-harness-construction", "advanced-evaluation"], does: "Ajusta papéis, skills e checklists do Space." },
+        { id: "harness-smith", model: "opus", effort: "high", skills: ["oc-route", "agent-harness-construction", "advanced-evaluation"], does: "Ajusta papéis e skills." },
       ],
       more: {
         label: "Ver papéis e skills",
@@ -606,9 +606,9 @@ const dict: SiteDict = {
       ],
       principlesTitle: "Como o hh decide",
       principles: [
-        { term: "O piloto não executa", detail: "O piloto planeja e delega. Só aceita com evidência: veredito de revisor separado." },
-        { term: "O mais barato que resolve", detail: "Cada papel usa o menor modelo que dá conta." },
-        { term: "Revisor diferente do autor", detail: "Quem revisa nunca é quem fez. Rodada N: só o diff e achados abertos." },
+        { term: "O piloto não executa", detail: "O piloto planeja e delega; só aceita com evidência de um revisor separado." },
+        { term: "O mais barato que resolve", detail: "Cada papel usa o menor modelo possível." },
+        { term: "Revisor diferente do autor", detail: "Quem revisa nunca é quem fez." },
         { term: "Gate humano", detail: "Sem um plano que eu aprove, nada é implementado." },
       ],
     },
@@ -631,7 +631,7 @@ const dict: SiteDict = {
     },
     method: {
       title: "Num projeto da Reino Capital",
-      lead: "Uso o hh num Space próprio do Herdr.",
+      lead: "Uso o hh num espaço próprio do Herdr.",
       facts: [
         {
           value: "12",
@@ -639,7 +639,7 @@ const dict: SiteDict = {
         },
         {
           value: "9",
-          label: "esteiras com missão, estado e rodadas",
+          label: "esteiras (tarefas em paralelo) com missão, estado e rodadas",
         },
         { value: "139", label: "entregas registradas" },
       ],
@@ -877,7 +877,7 @@ const dict: SiteDict = {
       title: "O que os dados ensinaram",
       items: [
         { value: "3 → 89", label: "inscritos em ~2 semanas", asOf: "20/11 → ~03/12/2026" },
-        { value: "~90%", label: "das views vêm dos Shorts (vídeos curtos)" },
+        { value: "~90%", label: "das views vêm dos Shorts" },
         { value: "0,91% → 3,3%", label: "de CTR (cliques por exibição) após trocar a embalagem" },
         { value: "3 + ~10", label: "episódios e Shorts por semana" },
       ],
@@ -913,7 +913,7 @@ const dict: SiteDict = {
   contact: {
     title: "Contato",
     about: [
-        "Sou o Vitor, engenheiro de software back-end em Manaus, e trabalho remoto para times de fora.",
+        "Sou o Vitor, engenheiro back-end em Manaus. Já trabalhei remoto para a Allstacks (EUA) e a Estoca.",
       ],
     closing: "Se o problema tem dados, filas ou um LLM no meio, eu quero ouvir.",
     email: EMAIL,

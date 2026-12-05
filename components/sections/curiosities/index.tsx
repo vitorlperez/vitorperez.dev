@@ -3,12 +3,14 @@ import { cx } from "@/components/ui/cx";
 import { Disclosure } from "@/components/ui/Disclosure";
 import type { CuriosityStepId, SectionProps } from "@/content/site/types";
 import { getUiStrings } from "@/lib/i18n/ui";
+import { ChannelVideos } from "./ChannelVideos";
 import { LinkP2 } from "./LinkP2";
 
 /**
  * Curiosidades (direcao-ia-curiosidades.md §4, esteira E10c). Server component, 0 KB de JS:
  * pipeline do canal (sequência real, por isso numerado), nota de custo em <table>, o que os dados
- * ensinaram em ledger e o link do canal. Sem embed, thumbnail ou mídia do YouTube.
+ * ensinaram em ledger e o link do canal. V9: logotipo e cards do canal (ChannelVideos); o embed do
+ * YouTube só carrega no clique, e o único JS da seção é essa fachada.
  * V5 (direcao-v2 §3.2): à vista, os 6 nomes de etapa, a linha do custo e os 4 números; o detalhe
  * de cada etapa, a tabela com a nota e o contexto dos números ficam em Disclosures (abrem sem JS).
  * Sem o `more` no dicionário, o bloco correspondente fica à vista como antes.
@@ -209,8 +211,12 @@ export default async function CuriositiesSection({ dict, lang }: SectionProps) {
             </div>
           </Disclosure>
         ) : null}
+      </div>
 
-        <p className="measure mt-10 text-base text-papel-300">{channel.closing}</p>
+      {/* V9: logotipo do canal + cards de episódios e Shorts (fachada; o embed só entra no clique). */}
+      <div className="mt-14 max-w-demo">
+        <ChannelVideos lang={lang} newTabLabel={ui.opensNewTab} />
+        <p className="measure mt-8 text-base text-papel-300">{channel.closing}</p>
         {/* P2 (não é CTA ocre: o único CTA ocre grande fica no Contato). */}
         <p className="mt-4">
           <LinkP2 href={channel.href} extra={channel.handle} newTabLabel={ui.opensNewTab}>

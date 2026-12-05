@@ -38,10 +38,14 @@ const dict: SiteDict = {
   hero: {
     name: "Vitor Perez",
     role: "Engenheiro de software back-end",
-    tagline: "Faço back-end em Python (Django, FastAPI) há mais de 5 anos e hoje trabalho com LLMs, os modelos de linguagem por trás dos chats de IA.",
-    current: "Hoje no time de IA da Allstacks. Antes, Estoca, Cloudiabot e Wasion.",
+    tagline: "Faço back-end em Python (Django, FastAPI) há mais de 5 anos e hoje trabalho com LLMs, os modelos por trás dos chats de IA.",
+    current: "Hoje, na Reino Capital. Antes, Allstacks, Estoca, Cloudiabot e Wasion.",
     avatarAlt: "Retrato de Vitor Perez",
     companies: [
+      {
+        name: "Reino Capital",
+        href: "#experiencia-reino",
+      },
       {
         name: "Allstacks",
         href: "#experiencia-allstacks",
@@ -82,11 +86,25 @@ const dict: SiteDict = {
       question: "O que você faz hoje?",
       keywords: [
         "hoje", "agora", "atual", "atualmente", "trabalha", "emprego", "empresa", "cargo",
-        "allstacks", "onde trabalha",
+        "allstacks", "onde trabalha", "reino",
       ],
       answer:
-        "Desde jun/2025 estou no time de IA da Allstacks, empresa dos EUA. Trabalho remoto, em back-end Django e consultas de métricas em linguagem natural.",
-      citations: [{ label: "Allstacks", href: "#experiencia-allstacks" }],
+        "Sou engenheiro de software na Reino Capital desde 2026, no app financeiro da empresa. Antes, de jun/2025 a set/2026, trabalhei no time de IA da Allstacks, empresa dos EUA.",
+      citations: [
+        { label: "Reino Capital", href: "#experiencia-reino" },
+        { label: "Allstacks", href: "#experiencia-allstacks" },
+      ],
+    },
+    {
+      id: "reino",
+      question: "O que você faz na Reino Capital?",
+      keywords: [
+        "reino", "reino capital", "r.a.i", "rai", "open finance", "app financeiro", "investimentos",
+        "cvm", "hub", "consultoria", "financas",
+      ],
+      answer:
+        "Sou engenheiro de software no app financeiro da Reino, um hub com Open Finance para controlar finanças e investimentos. Contribuo para o R.A.I., agente de IA do app.",
+      citations: [{ label: "Reino Capital", href: "#experiencia-reino" }],
     },
     {
       id: "multi-tenant",
@@ -115,11 +133,12 @@ const dict: SiteDict = {
       question: "Em quais empresas você trabalhou?",
       keywords: [
         "empresas", "empregos", "trabalhou", "onde trabalhou", "historico", "trajetoria",
-        "passou", "curriculo", "estoca", "allstacks", "cloudiabot", "cloudia", "wasion",
+        "passou", "curriculo", "reino", "estoca", "allstacks", "cloudiabot", "cloudia", "wasion",
       ],
       answer:
-        "Passei por quatro: Allstacks (desde jun/2025, IA), Estoca (fev/2023–jun/2025, logística), Cloudiabot (set/2021–jan/2023, chatbots) e Wasion (estágio em 2021, medidores de energia).",
+        "Passei por cinco: Reino Capital (desde 2026, IA), Allstacks (jun/2025–set/2026, IA), Estoca (fev/2023–jun/2025, logística), Cloudiabot (set/2021–jan/2023, chatbots) e Wasion (estágio em 2021, medidores de energia).",
       citations: [
+        { label: "Reino Capital", href: "#experiencia-reino" },
         { label: "Allstacks", href: "#experiencia-allstacks" },
         { label: "Estoca", href: "#experiencia-estoca" },
         { label: "Cloudiabot", href: "#experiencia-cloudiabot" },
@@ -145,7 +164,7 @@ const dict: SiteDict = {
         "perfil", "bio", "profissao",
       ],
       answer:
-        "Sou Vitor Perez, engenheiro de software back-end em Manaus, com mais de 5 anos em Python, Django e FastAPI. Hoje trabalho com LLMs na Allstacks; antes, logística, chatbots e manufatura.",
+        "Sou Vitor Perez, engenheiro back-end em Manaus, com mais de 5 anos em Python, Django e FastAPI. Hoje trabalho com IA na Reino Capital; antes, Allstacks, logística, chatbots e manufatura.",
       citations: [
         { label: "Experiência", href: "#experiencia" },
         { label: "Contato", href: "#contato" },
@@ -180,8 +199,9 @@ const dict: SiteDict = {
         "rag", "openai", "gpt", "chatbot", "modelo",
       ],
       answer:
-        "É meu foco recente. Na Allstacks uso LangChain e Django para consultar métricas em linguagem natural; no Arquivio, meu projeto pessoal, combino busca semântica e perguntas com IA.",
+        "É meu foco recente: na Reino contribuo para o R.A.I., agente de IA; na Allstacks usei LangChain e Django para consultar métricas em linguagem natural; no Arquivio, busca semântica.",
       citations: [
+        { label: "Reino Capital", href: "#experiencia-reino" },
         { label: "Allstacks", href: "#experiencia-allstacks" },
         { label: "Arquivio", href: "#arquivio" },
       ],
@@ -227,7 +247,7 @@ const dict: SiteDict = {
       question: "Você trabalha remoto?",
       keywords: ["remoto", "remote", "fuso", "internacional", "eua", "home office", "allstacks"],
       answer:
-        "Trabalho remoto para a Allstacks, empresa dos EUA, em projeto internacional. Também trabalhei remoto na Estoca.",
+        "Trabalhei remoto para a Allstacks, empresa dos EUA, em projeto internacional, e também na Estoca. Moro em Manaus.",
       citations: [
         { label: "Allstacks", href: "#experiencia-allstacks" },
         { label: "Estoca", href: "#experiencia-estoca" },
@@ -332,9 +352,9 @@ const dict: SiteDict = {
   ],
   arquivio: {
     title: "Arquivio",
-    lead: "Meu projeto pessoal: uma plataforma de inteligência documental, que reúne os documentos de uma empresa e responde perguntas sobre eles.",
+    lead: "Plataforma de inteligência documental. Meu projeto pessoal.",
     body: [
-        "Conecta Drive, OneDrive, Notion e ClickUp e deixa a equipe achar o que precisa, por busca textual ou semântica (pela ideia, não só pela palavra exata).",
+        "Conecta Drive, OneDrive, Notion e ClickUp e deixa a equipe achar o que precisa, por busca textual ou semântica (pela ideia).",
       ],
     stack: [
         "Python",
@@ -369,7 +389,7 @@ const dict: SiteDict = {
   },
   experience: {
     title: "Experiência",
-    lead: "Quatro empresas, da mais recente para a mais antiga.",
+    lead: "Cinco empresas, da mais recente.",
     filter: { label: "Filtrar por tecnologia", all: "Todas" },
     showDemo: "Ver na prática",
     hideDemo: "Fechar demo",
@@ -381,19 +401,32 @@ const dict: SiteDict = {
     },
     entries: [
       {
+        id: "reino",
+        company: "Reino Capital",
+        role: "Engenheiro de software",
+        period: "2026 – presente",
+        summary:
+          "Consultoria de investimentos independente, credenciada pela CVM. No app financeiro, um hub com Open Finance (bancos e corretoras num só lugar), contribuo para o R.A.I., agente de IA.",
+        highlights: [
+          "Atuo num projeto do app financeiro da Reino, um hub com Open Finance: o sistema regulado pelo Banco Central que reúne bancos e corretoras num só lugar.",
+          "Contribuo para o R.A.I., o agente de IA do app, que recomenda investimentos e tira dúvidas sobre investimentos.",
+        ],
+        stack: [],
+      },
+      {
         id: "allstacks",
         company: "Allstacks",
         role: "Engenheiro de software",
-        period: "jun/2025 – presente",
+        period: "jun/2025 – set/2026",
         location: "Projeto internacional (EUA) · remoto",
         summary:
-          "Inteligência de engenharia. No time de IA, construo para as equipes consultarem os próprios números em linguagem natural.",
+          "Inteligência de engenharia. No time de IA, construí para as equipes consultarem os próprios números em linguagem natural.",
         highlights: [
         "A Allstacks transforma dados do ciclo de desenvolvimento em métricas e insights.",
-        "Construo a consulta de métricas de projetos e equipes em linguagem natural, com Django e LangChain.",
-        "Desenvolvo novas features de IA com LLMs e IA generativa sobre o back-end existente.",
-        "Implemento APIs, mantenho e melhoro o back-end da plataforma Allstacks Analytics, em Python/Django com PostgreSQL.",
-        "Assumo tarefas pontuais de front-end em Vue.js.",
+        "Construí a consulta de métricas de projetos e equipes em linguagem natural, com Django e LangChain.",
+        "Desenvolvi novas features de IA com LLMs e IA generativa sobre o back-end existente.",
+        "Implementei APIs, mantive e melhorei o back-end da plataforma Allstacks Analytics, em Python/Django com PostgreSQL.",
+        "Assumi tarefas pontuais de front-end em Vue.js.",
       ],
         stack: ["Python", "Django", "LLM", "IA generativa", "LangChain", "PostgreSQL", "SQLAlchemy", "Vue.js"],
         demo: "allstacks",
@@ -516,10 +549,10 @@ const dict: SiteDict = {
   },
   workflow: {
     title: "Fluxo com IA",
-    lead: "Uso agentes de IA como uma equipe: um piloto delega o trabalho e só aceita o que vem com evidência.",
+    lead: "Uso agentes de IA como equipe: um piloto delega e só aceita com evidência.",
     harness: {
       title: "Herdr e hh",
-      lead: "O Herdr é um programa de terceiros, open source, onde agentes de IA rodam no terminal. O hh é a camada que eu criei sobre ele: um harness, ou seja, as regras e os papéis que organizam os agentes (quem planeja, quem implementa, quem revisa). Cada papel tem seu modelo de IA e seu esforço. Skills são instruções prontas que ensinam o agente a fazer um tipo de trabalho.",
+      lead: "O Herdr é um programa open source de terceiros onde agentes de IA rodam no terminal. O hh é a camada que criei sobre ele: um harness, as regras e os papéis que organizam os agentes (quem planeja, implementa e revisa). Skills: instruções prontas que ensinam uma tarefa ao agente.",
       diagram: {
         title: "Como o hh distribui o trabalho",
         desc: "Exemplo com três tarefas em paralelo, lido da esquerda para a direita. O pilot divide a missão e entrega cada tarefa ao papel que executa: builder, writer ou builder. Em cada tarefa, um reviewer separado avalia; se reprova, a tarefa volta a quem executou. O que é aprovado vira uma entrega com evidência, e só então o pilot aceita.",
@@ -573,15 +606,15 @@ const dict: SiteDict = {
       ],
       principlesTitle: "Como o hh decide",
       principles: [
-        { term: "O piloto não executa", detail: "O piloto é o agente que planeja e delega. Ele só aceita o trabalho com evidência: o veredito de um revisor separado." },
-        { term: "O mais barato que resolve", detail: "Cada papel usa o menor modelo de IA que dá conta do trabalho." },
-        { term: "Revisor diferente do autor", detail: "Quem revisa nunca é quem fez. Na rodada N, o revisor recebe só o diff (as linhas alteradas) e os achados abertos." },
+        { term: "O piloto não executa", detail: "O piloto planeja e delega. Só aceita com evidência: veredito de revisor separado." },
+        { term: "O mais barato que resolve", detail: "Cada papel usa o menor modelo que dá conta." },
+        { term: "Revisor diferente do autor", detail: "Quem revisa nunca é quem fez. Rodada N: só o diff e achados abertos." },
         { term: "Gate humano", detail: "Sem um plano que eu aprove, nada é implementado." },
       ],
     },
     setup: {
       title: "Reproduzir meu setup",
-      lead: "O Herdr é de terceiros e fica como está. O que eu criei, por cima dele, é o harness hh, um add-on e não um fork: papéis, piloto, esteiras com a trava do plano e tarefas ligadas ao Linear e ao Jira. Instale o Herdr oficial e depois a minha camada, ou cole o prompt abaixo no Claude Code e deixe-o fazer isso passo a passo. Requisitos: macOS, Python 3.9+, git, Claude Code logado por você, herdr-app (para hh pilot, hh lane e hh shot) e ~/.local/bin no PATH. Leia o README do repo antes: alguns comandos do hh consultam o uso das suas contas do Claude Code.",
+      lead: "O Herdr é de terceiros e fica como está. O que eu criei, por cima dele, é o harness hh, uma camada e não um fork: papéis, piloto, esteiras com a trava do plano e tarefas ligadas ao Linear e ao Jira. Instale o Herdr oficial e depois a minha camada, ou cole o prompt abaixo no Claude Code e deixe-o fazer isso passo a passo. Requisitos: macOS, Python 3.9+, git, Claude Code logado por você, herdr-app (para hh pilot, hh lane e hh shot) e ~/.local/bin no PATH. Leia o README do repo antes: alguns comandos do hh consultam o uso das suas contas do Claude Code.",
       steps: [
         { label: "1. Instale o herdr-core (hc), oficial", code: "curl -fsSL https://releases.herdr.dev/core/install.sh | sh" },
         { label: "2. Instale o app Herdr (herdr-app), oficial", code: "curl -fsSL https://releases.herdr.dev/app/install.sh | sh" },
@@ -598,7 +631,7 @@ const dict: SiteDict = {
     },
     method: {
       title: "Num projeto da Reino Capital",
-      lead: "Uso o hh num Space próprio do Herdr, o espaço de trabalho do projeto.",
+      lead: "Uso o hh num Space próprio do Herdr.",
       facts: [
         {
           value: "12",
@@ -844,7 +877,7 @@ const dict: SiteDict = {
       title: "O que os dados ensinaram",
       items: [
         { value: "3 → 89", label: "inscritos em ~2 semanas", asOf: "20/11 → ~03/12/2026" },
-        { value: "~90%", label: "das views vêm dos Shorts, os vídeos curtos verticais" },
+        { value: "~90%", label: "das views vêm dos Shorts (vídeos curtos)" },
         { value: "0,91% → 3,3%", label: "de CTR (cliques por exibição) após trocar a embalagem" },
         { value: "3 + ~10", label: "episódios e Shorts por semana" },
       ],
@@ -895,10 +928,12 @@ Engenheiro de software back-end · Manaus, AM, Brasil · remoto
 Python, Django, FastAPI e LLMs. Mais de 5 anos de experiência. Inglês profissional completo.
 
 ## Hoje
-- Allstacks (EUA, projeto internacional, remoto) · Engenheiro de software, time de IA · jun/2025 – presente.
-  Consulta de métricas de projetos e equipes em linguagem natural com Django e LangChain; back-end Python/Django com PostgreSQL.
+- Reino Capital (consultoria de investimentos independente, credenciada pela CVM) · Engenheiro de software · 2026 – presente.
+  App financeiro da Reino, um hub com Open Finance para controlar finanças e investimentos. Contribuo para o R.A.I., o agente de IA do app, que recomenda investimentos e tira dúvidas.
 
 ## Experiência
+- Allstacks (EUA, projeto internacional, remoto) · Engenheiro de software, time de IA · jun/2025 – set/2026
+  Consulta de métricas de projetos e equipes em linguagem natural com Django e LangChain; back-end Python/Django com PostgreSQL.
 - Estoca · Engenheiro de software · fev/2023 – jun/2025 · São Paulo (remoto)
   Plataforma de logística para a América Latina. Portal do cliente em microsserviços (FastAPI + React). Multi-tenant por subdomínio no Django, com roteamento dinâmico para bancos distintos, para um cliente de alta escala. Força-tarefa de 3 devs para estabilizar problemas críticos; após 2 meses, os incidentes críticos caíram de forma significativa.
 - Cloudiabot · Engenheiro de software (back-end) · set/2021 – jan/2023 · São Paulo

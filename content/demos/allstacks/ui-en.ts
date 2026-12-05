@@ -5,7 +5,7 @@ import type { AllstacksUi } from "./types";
 export const ui: AllstacksUi = {
   title: "Engineering metrics in natural language",
   caption:
-    "A teaching rebuild of the idea Vitor works on in the Allstacks AI team, with Django and LangChain: the question becomes a database query, and the result comes back as a sentence and a chart. There is no language model here: the question is read locally and answers about 3 made-up teams over 6 sprints.",
+    "A teaching rebuild of the idea I worked on in the Allstacks AI team, with Django and LangChain: the question becomes a database query, and the result comes back as a sentence and a chart. There is no language model here: the question is read locally and answers about 3 made-up teams over 6 sprints.",
   disclaimer: "Made-up teams, sprints and numbers. They don't represent Allstacks customers or data.",
   askLabel: "Ask about the teams",
   placeholder: "E.g. which team shipped the most in September?",

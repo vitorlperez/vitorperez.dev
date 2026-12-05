@@ -41,8 +41,8 @@ export default async function WorkflowSection({ dict, lang }: SectionProps) {
         </h2>
         <p className="mt-4 text-md text-papel-50 sm:text-lg">{workflow.lead}</p>
 
-        {flow ? <FlowFilm flow={flow} ws={ws} /> : null}
-        {how ? <HowItWorks how={how} newTabLabel={ui.opensNewTab} /> : null}
+        <FlowFilm flow={flow} ws={ws} />
+        <HowItWorks how={how} newTabLabel={ui.opensNewTab} />
 
         {/* O método num produto real: valor + rótulo em ledger, sem contador animado. */}
         <div className="mt-14">
@@ -65,9 +65,9 @@ export default async function WorkflowSection({ dict, lang }: SectionProps) {
           </ul>
         </div>
 
-        {workflow.setup ? <WorkflowSetup setup={workflow.setup} ui={ui} /> : null}
+        <WorkflowSetup setup={workflow.setup} ui={ui} />
 
-        {workflow.herdrCase ? <HerdrCase text={workflow.herdrCase} lang={lang} newTabLabel={ui.opensNewTab} /> : null}
+        <HerdrCase text={workflow.herdrCase} lang={lang} newTabLabel={ui.opensNewTab} />
 
         <div className="mt-14">
           <RuleHeading id="fluxo-bastidores">{bts.title}</RuleHeading>

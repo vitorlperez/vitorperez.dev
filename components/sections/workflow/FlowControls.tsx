@@ -7,7 +7,8 @@ import { buttonClasses } from "@/components/ui/Button";
  * Pausar/Continuar e Repetir do diagrama tipo vídeo (direcao-v3-herdr.md §1.3). Ilha mínima: o
  * relógio é CSS (flow-film.css); aqui só se alternam atributos na <figure>. Antes do mount, com
  * reduced-motion ou sem data-motion (failsafe do runtime) renderiza null: o diagrama fica estático
- * e sem botões. A altura da linha já vem reservada pelo CSS (CLS 0).
+ * e sem botões. A altura da linha já vem reservada pelo CSS (CLS 0). O Pausar troca rótulo e ícone
+ * ("Pausar" ↔ "Continuar") e por isso NÃO usa aria-pressed (o leitor diria "Continuar, pressionado").
  */
 export function FlowControls({ target, pause, resume, replay }: { target: string; pause: string; resume: string; replay: string }) {
   const [on, setOn] = useState(false);
@@ -32,7 +33,6 @@ export function FlowControls({ target, pause, resume, replay }: { target: string
     <>
       <button
         type="button"
-        aria-pressed={paused}
         className={cls}
         onClick={() => {
           fig()?.toggleAttribute("data-paused", !paused);

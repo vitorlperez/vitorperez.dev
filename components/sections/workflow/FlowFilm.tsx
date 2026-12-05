@@ -17,14 +17,17 @@ import "./flow-film.css";
  * esmaecendo nos últimos 400 ms até o t = 0.
  */
 
-type Flow = NonNullable<SiteDict["workflow"]["flow"]>;
+type Flow = SiteDict["workflow"]["flow"];
+/** Índice de um dos 7 capítulos (flow.steps e CHAPTERS são tuplas de 7). */
+type Step = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+type Seven<T> = readonly [T, T, T, T, T, T, T];
 
 /** Variáveis do relógio por peça: --s (início, s), --d (duração), --k (índice do agente). */
 const t = (vars: Record<string, number>) =>
   Object.fromEntries(Object.entries(vars).map(([k, v]) => [`--${k}`, v])) as CSSProperties;
 
 /** Início e fim (s) de cada capítulo; o 7º inclui a pausa. */
-const CHAPTERS: [number, number][] = [
+const CHAPTERS: Seven<[number, number]> = [
   [-1, 2],
   [2, 4],
   [4, 6],
@@ -34,7 +37,7 @@ const CHAPTERS: [number, number][] = [
   [12, 99],
 ];
 /** Segmentos da barra de tempo: o 7º enche até 15,6 s (antes do esmaecer). */
-const SEGMENTS: [number, number][] = [[0, 2], [2, 4], [4, 6], [6, 7.5], [7.5, 10.5], [10.5, 12], [12, 15.6]];
+const SEGMENTS: Seven<[number, number]> = [[0, 2], [2, 4], [4, 6], [6, 7.5], [7.5, 10.5], [10.5, 12], [12, 15.6]];
 
 const AGENT_START = 4.6;
 
@@ -94,25 +97,34 @@ const TIP: Record<Dir, (x: number, y: number) => string> = {
 };
 
 /** Traço que se desenha (pathLength 1) + ponta de seta que aparece no fim. */
-function Wire({ d, s, dur, tip, back = false, ok = false }: { d: string; s: number; dur: number; tip?: [number, number, Dir]; back?: boolean; ok?: boolean }) {
-  const tone = back ? "ff-wire--back" : ok ? "ff-wire--ok" : undefined;
+function Wire({ d, s, dur, tip, ok = false }: { d: string; s: number; dur: number; tip?: [number, number, Dir]; ok?: boolean }) {
+  const tone = ok ? "ff-wire--ok" : undefined;
   return (
     <>
-      <path d={d} pathLength={1} strokeWidth={back ? 1.5 : 1.25} className={cx("ff-wire ff-draw", tone)} style={t({ s, d: dur })} />
+      <path d={d} pathLength={1} strokeWidth={1.25} className={cx("ff-wire ff-draw", tone)} style={t({ s, d: dur })} />
       {tip ? <path d={TIP[tip[2]](tip[0], tip[1])} className={cx("ff-tip ff-show", tone)} style={t({ s: s + dur * 0.85 })} /> : null}
     </>
   );
 }
 
-/** O arco de volta é tracejado: o traço visível usa uma máscara que se desenha. */
-function BackArc({ id, d, s, dur, tip }: { id: string; d: string; s: number; dur: number; tip: [number, number, Dir] }) {
+/**
+ * O arco de volta é tracejado: o traço visível usa uma máscara que se desenha. Ele termina no
+ * contorno do grupo dos 3 agentes (`group`, tracejado, aparece com a ponta): a tarefa volta para
+ * todos, não só para o agente mais perto. `box` = viewBox do SVG, para a máscara cobrir tudo.
+ */
+function BackArc({ id, d, s, dur, tip, group, box }: {
+  id: string; d: string; s: number; dur: number; tip: [number, number, Dir];
+  group: { x: number; y: number; w: number; h: number }; box: [number, number, number, number];
+}) {
+  const shown = s + dur * 0.85;
   return (
     <>
-      <mask id={id} maskUnits="userSpaceOnUse" x={0} y={0} width="100%" height="100%">
+      <rect x={group.x} y={group.y} width={group.w} height={group.h} rx={10} strokeWidth={1} strokeDasharray="4 3" className="ff-group ff-show" style={t({ s: shown })} />
+      <mask id={id} maskUnits="userSpaceOnUse" x={box[0]} y={box[1]} width={box[2]} height={box[3]}>
         <path d={d} pathLength={1} strokeWidth={6} className="ff-mask ff-draw" style={t({ s, d: dur })} />
       </mask>
       <path d={d} strokeWidth={1.5} strokeDasharray="4 3" className="ff-wire ff-wire--back" mask={`url(#${id})`} />
-      <path d={TIP[tip[2]](tip[0], tip[1])} className="ff-tip ff-wire--back ff-show" style={t({ s: s + dur * 0.85 })} />
+      <path d={TIP[tip[2]](tip[0], tip[1])} className="ff-tip ff-wire--back ff-show" style={t({ s: shown })} />
     </>
   );
 }
@@ -141,7 +153,15 @@ function Wide({ n }: { n: Flow["nodes"] }) {
         );
       })}
       <path d={TIP.r(430, 104)} className="ff-tip ff-show" style={t({ s: 6.45 })} />
-      <BackArc id="ff-w-arc" d="M484 124C484 210 332 210 332 167" s={7.5} dur={0.9} tip={[332, 162, "u"]} />
+      <BackArc
+        id="ff-w-arc"
+        d="M484 124C484 214 332 214 332 174"
+        s={7.5}
+        dur={0.9}
+        tip={[332, 168, "u"]}
+        group={{ x: 268, y: 42, w: 128, h: 126 }}
+        box={[0, 40, 704, 196]}
+      />
       <Verdict x={408} y={226} label={n.rejected} s={7} tone="back" />
       <Wire d="M536 104H597" s={11} dur={0.5} tip={[598, 104, "r"]} ok />
       <Verdict x={567} y={66} label={n.approved} s={10.6} tone="ok" />
@@ -157,7 +177,7 @@ function Wide({ n }: { n: Flow["nodes"] }) {
   );
 }
 
-/** < 768: vertical, viewBox 340, até 22rem; o laço de volta pela direita. */
+/** < 768: vertical, viewBox 340, até 22rem (em telas < 22rem avança sobre a margem: rótulo ≥ 12 px em 320); o laço de volta pela direita. */
 function Tall({ n }: { n: Flow["nodes"] }) {
   const xs = [22, 102, 182];
   return (
@@ -173,7 +193,15 @@ function Tall({ n }: { n: Flow["nodes"] }) {
         );
       })}
       <path d={TIP.d(140, 232)} className="ff-tip ff-show" style={t({ s: 6.45 })} />
-      <BackArc id="ff-t-arc" d="M200 254C300 254 300 167 263 167" s={7.5} dur={0.9} tip={[259, 167, "l"]} />
+      <BackArc
+        id="ff-t-arc"
+        d="M200 254C306 254 306 167 270 167"
+        s={7.5}
+        dur={0.9}
+        tip={[265, 167, "l"]}
+        group={{ x: 16, y: 143, w: 248, h: 48 }}
+        box={[0, 0, 340, 390]}
+      />
       <Verdict x={272} y={224} label={n.rejected} s={7} anchor="end" tone="back" />
       <Wire d="M140 274V327" s={11} dur={0.5} tip={[140, 328, "d"]} ok />
       <Verdict x={152} y={305} label={n.approved} s={10.6} anchor="start" tone="ok" />
@@ -209,10 +237,11 @@ export function FlowFilm({ flow, ws }: { flow: Flow; ws: WorkflowStrings }) {
       </div>
 
       {/* Os 7 capítulos: o texto alternativo do diagrama. Estático = lista numerada; com movimento,
-          em md+ os termos viram a régua e só a frase do passo atual aparece, como legenda. */}
+          só o passo atual aparece, como legenda logo abaixo da barra (< md: termo + frase; md+: os
+          termos viram a régua). Os botões vêm logo depois, colados ao diagrama. */}
       <ol className="ff-steps">
         {flow.steps.map((st, i) => {
-          const [s, e] = CHAPTERS[i] ?? [99, 99];
+          const [s, e] = CHAPTERS[i as Step];
           return (
             <li key={st.term} className="ff-step" style={t({ s, e })}>
               <span className="ff-term">

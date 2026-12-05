@@ -4,7 +4,7 @@ import type { SiteDict } from "@/content/site/types";
 import { LinkP2 } from "../curiosities/LinkP2";
 import { RuleHeading } from "./ledger";
 
-type How = NonNullable<SiteDict["workflow"]["how"]>;
+type How = SiteDict["workflow"]["how"];
 
 /**
  * "O que há por trás" (#fluxo-como, direcao-v3-herdr.md §2.3). Server component, 0 JS: 2 parágrafos

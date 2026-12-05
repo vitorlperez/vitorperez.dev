@@ -29,7 +29,9 @@
 /* Duas composições; a outra fica display:none (nem pinta nem é lida: o SVG é aria-hidden). */
 .ff-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .ff-svg--wide { display: none; }
-.ff-svg--tall { max-width: 22rem; margin-inline: auto; }
+/* < 22rem de coluna (telas < 384 px) o vertical avança até 1rem sobre a margem lateral (o gutter da
+   shell): em 320 a escala vai de 0,85 para 0,94 e os rótulos de 13 px ficam ≥ 12 px. */
+.ff-svg--tall { width: min(22rem, 100% + 2rem); max-width: none; margin-inline: max(-1rem, (100% - 22rem) / 2); }
 @media (min-width: 48rem) {
   .ff-svg--wide { display: block; }
   .ff-svg--tall { display: none; }
@@ -89,6 +91,8 @@
 .ff-wire--ok { --tone: var(--color-varzea-300); }
 .ff-wire { fill: none; stroke: var(--tone); }
 .ff-tip { fill: var(--tone); stroke: none; }
+/* Contorno do grupo dos 3 agentes: aparece com a ponta do arco de volta (a tarefa volta para todos). */
+.ff-group { fill: none; stroke: var(--color-alerta-300); }
 .ff-mask { fill: none; stroke: white; } /* luminância da máscara, não é cor de interface */
 
 /* Traço que se desenha (pathLength = 1), com ease suave (smoothstep). */
@@ -168,6 +172,14 @@
   html[data-motion="on"] .ff-term { color: color-mix(in oklab, var(--color-papel-50) calc(var(--cur) * 100%), var(--color-papel-400)); }
   html[data-motion="on"] .ff-text { color: color-mix(in oklab, var(--color-papel-300) calc(var(--cur) * 100%), var(--color-papel-400)); }
 
+  /* < md: legenda colada à barra. Os 7 itens ocupam a mesma célula (a altura é a do mais longo:
+     CLS 0) e só o atual aparece; os outros ficam no DOM (opacity 0, lidos na ordem). Os botões vêm
+     logo abaixo, então legenda + Pausar cabem na tela junto com o diagrama. */
+  @media (max-width: 47.99rem) {
+    html[data-motion="on"] .ff-steps { display: grid; border-bottom: 0; }
+    html[data-motion="on"] .ff-step { grid-area: 1 / 1; border-top: 0; padding-block: 0; opacity: var(--cur); }
+  }
+
   /* md+: os termos viram a régua sob a barra; a frase do passo atual vira a legenda. As outras
      ficam no DOM (opacity 0, lidas pelo leitor de tela na ordem), nunca display:none. */
   @media (min-width: 48rem) {
@@ -192,5 +204,10 @@
       color: var(--color-papel-50);
       opacity: var(--cur);
     }
+  }
+  /* 1024–1119: com a barra lateral a coluna cai para ~624 px e "6 Aprovação" quase encosta em
+     "7 Entrega"; aqui a régua desce um degrau (o vão volta a ≥ 14 px). */
+  @media (min-width: 64rem) and (max-width: 69.99rem) {
+    html[data-motion="on"] .ff-term { gap: 0.25rem; font-size: var(--text-xs); }
   }
 }

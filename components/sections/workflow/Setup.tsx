@@ -17,7 +17,7 @@ const PREVIEW_LINES = 4;
  * ilha de JS é o CopyButton (o mesmo chunk do Contato, +0 B). O id #setup fica no título, então
  * links antigos para #setup caem aqui.
  */
-export function WorkflowSetup({ setup, ui }: { setup: NonNullable<Workflow["setup"]>; ui: ReturnType<typeof getUiStrings> }) {
+export function WorkflowSetup({ setup, ui }: { setup: Workflow["setup"]; ui: ReturnType<typeof getUiStrings> }) {
   const { prompt } = setup;
   const preview = prompt.text.split("\n").slice(0, PREVIEW_LINES).join("\n");
   const links = setup.links;

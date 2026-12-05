@@ -95,6 +95,9 @@ export type MoreBlock = {
   body?: string[];
 };
 
+/** Um capítulo do diagrama tipo vídeo (#fluxo-diagrama): termo curto (régua) + frase (legenda). */
+export type FlowStep = { term: string; text: string };
+
 /** Legenda + texto alternativo de um print do caso do Herdr (V8). */
 /** `name`: nome curto (sr-only) que distingue os links "Ver em tamanho real" dos dois prints. */
 export type CaseShotText = { caption: string; alt: string; name: string };
@@ -102,7 +105,7 @@ export type CaseShotText = { caption: string; alt: string; name: string };
 /**
  * V8 · Caso real do Herdr: a rodada v2 deste site. Fontes: direcao-v2.md §(e) (fluxo e esteiras),
  * .herdr/runs/revisar-*-v1..v7 (reprovações), .herdr/runs/revisar-visual-v7*.md e v7-estado.md
- * (revisão), os 2 prints do Herdr (horários, agentes, US$). Fica fechado no modal (não soma texto à vista).
+ * (revisão), os 2 prints do Herdr (horários, agentes, US$). À vista na seção, em #fluxo-caso (sem modal desde a v3).
  */
 export type HerdrCase = {
   title: string;
@@ -204,7 +207,8 @@ export type SiteDict = {
         request: string; pilot: string; agents: [string, string, string]; review: string;
         delivery: [string, string]; rejected: string; approved: string;
       };
-      steps: { term: string; text: string }[]; // exatamente 7
+      /** Os 7 capítulos do diagrama, na ordem da linha do tempo (o tipo exige exatamente 7). */
+      steps: [FlowStep, FlowStep, FlowStep, FlowStep, FlowStep, FlowStep, FlowStep];
     };
     /** "O que há por trás". */
     how: {
@@ -221,7 +225,7 @@ export type SiteDict = {
       lead: string;                // 1 frase
       facts: FactLine[];           // exatamente 3 (A9–A11)
     };
-    /** "Reproduza o meu setup": guia de instalação + prompt literal do repo herdr-harness. */
+    /** "Copie o meu setup" (#setup): só o prompt literal do repo herdr-harness, para copiar e colar. */
     setup: {
       title: string;
       lead: string;
@@ -237,7 +241,7 @@ export type SiteDict = {
       /** Os parágrafos de depois da demo. */
       more?: MoreBlock;
     };
-    /** V8: caso real do Herdr (esta rodada v2 do site). Mora no modal "Como funciona o hh". */
+    /** V8: caso real do Herdr (a rodada v2 deste site), à vista em #fluxo-caso. */
     herdrCase: HerdrCase;
   };
   projects: {

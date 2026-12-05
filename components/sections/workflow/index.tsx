@@ -8,6 +8,7 @@ import { Disclosure } from "@/components/ui/Disclosure";
 import type { SectionProps } from "@/content/site/types";
 import { getUiStrings } from "@/lib/i18n/ui";
 import { LinkP2 } from "../curiosities/LinkP2";
+import { HerdrCase } from "./HerdrCase";
 import { RuleHeading, fadeSiblings, row } from "./ledger";
 import { OpenOnHash } from "./OpenOnHash";
 import { WorkflowSetup } from "./Setup";
@@ -139,6 +140,10 @@ export default async function WorkflowSection({ dict, lang }: SectionProps) {
                 closeLabel={dialogs.herdr.close}
               >
                 <div className="measure">{herdrBody}</div>
+                {/* V8: o caso real (esta rodada v2) fica só no modal: fechado, não soma texto à vista. */}
+                {workflow.herdrCase ? (
+                  <HerdrCase text={workflow.herdrCase} lang={lang} newTabLabel={ui.opensNewTab} />
+                ) : null}
               </Dialog>
             ) : null}
             {dialogs?.setup && workflow.setup ? (

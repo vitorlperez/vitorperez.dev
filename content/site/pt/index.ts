@@ -586,6 +586,64 @@ const dict: SiteDict = {
         ]
       },
     },
+    herdrCase: {
+      title: "Um caso real: esta versão do site",
+      lead: "A versão 2 deste site saiu do fluxo abaixo, com revisão em cada etapa.",
+      flow: {
+        title: "O fluxo",
+        steps: [
+          "O Vitor dá o feedback",
+          "O diretor criativo escreve a direção",
+          "O Vitor aprova",
+          "7 esteiras, no máximo 2 builders ao mesmo tempo",
+          "Cada esteira passa por reviewer e revisor visual",
+        ],
+        lanesTitle: "Rodadas de cada esteira até aprovar",
+        roundsLabel: "{n} rodadas",
+        lanes: [
+          { id: "V1", name: "Fundação", rounds: 2 },
+          { id: "V2", name: "Mídia", rounds: 2 },
+          { id: "V3", name: "Texto", rounds: 2 },
+          { id: "V4", name: "Hero", rounds: 3 },
+          { id: "V5", name: "Seções", rounds: 4 },
+          { id: "V6", name: "Demos", rounds: 2 },
+          { id: "V7", name: "Arquivio", rounds: 3 },
+        ],
+      },
+      shots: {
+        pilot: {
+          caption: "15h16: o Vitor pede este caso ao piloto. À direita, 3 agentes trabalhando e 1 pronto (US$ 12 até ali).",
+          alt: "Print do Herdr: à esquerda, a conversa do Vitor com o piloto no Claude Code; à direita, a missão e a tripulação com piloto, verificar-deploy-vercel, v1-fundacao-cor-ui e dirigir-v2-cor-foto-texto.",
+        },
+        crew: {
+          caption: "20h16: perto do fim, 2 agentes trabalhando (US$ 17).",
+          alt: "Painel da tripulação do Herdr às 20h16: piloto e v2c-trocar-foto-blazer trabalhando; tripulação com 46M tokens e US$ 17.",
+        },
+        openFull: "Ver em tamanho real",
+      },
+      review: {
+        title: "Uma revisão que reprovou",
+        lead: "A demo do Arquivio (V7) passou por 3 rodadas do revisor visual.",
+        rounds: [
+          { label: "Rodada 1", approved: false, verdict: "Reprovada", text: "O cabeçalho da demo se sobrepunha entre 768 e 1024 px de largura." },
+          { label: "Rodada 2", approved: false, verdict: "Reprovada", text: "Com container query melhorou, mas ainda sobrepunha entre 770 e 850 px." },
+          { label: "Rodada 3", approved: true, verdict: "Aprovada", text: "O cabeçalho passou a encaixar pelo conteúdo medido: 272 medições de 320 a 1400 px, nenhuma sobreposição." },
+        ],
+      },
+      beforeAfter: {
+        title: "Antes e depois",
+        before: "Antes",
+        after: "Depois",
+        desktop: {
+          before: "Primeira tela do site antes da versão 2, em 1440 px: foto de rosto num círculo e os nomes das empresas em texto.",
+          after: "Primeira tela do site depois da versão 2, em 1440 px: retrato de terno de corpo inteiro e os logos das empresas em cor.",
+        },
+        mobile: {
+          before: "Primeira tela do site antes da versão 2, no celular (390 px): foto de rosto num círculo acima do nome.",
+          after: "Primeira tela do site depois da versão 2, no celular (390 px): retrato de terno até a cintura, ao lado do nome.",
+        },
+      },
+    },
     dialogs: {
       "herdr": {
         "trigger": "Como funciona o hh",

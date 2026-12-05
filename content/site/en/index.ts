@@ -587,6 +587,64 @@ const dict: SiteDict = {
         ]
       },
     },
+    herdrCase: {
+      title: "A real case: this version of the site",
+      lead: "Version 2 of this site came out of the flow below, with review at every step.",
+      flow: {
+        title: "The flow",
+        steps: [
+          "Vitor gives feedback",
+          "The creative director writes the direction",
+          "Vitor approves",
+          "7 lanes, at most 2 builders at a time",
+          "Each lane goes through a code reviewer and a visual reviewer",
+        ],
+        lanesTitle: "Rounds per lane until approval",
+        roundsLabel: "{n} rounds",
+        lanes: [
+          { id: "V1", name: "Foundation", rounds: 2 },
+          { id: "V2", name: "Media", rounds: 2 },
+          { id: "V3", name: "Copy", rounds: 2 },
+          { id: "V4", name: "Hero", rounds: 3 },
+          { id: "V5", name: "Sections", rounds: 4 },
+          { id: "V6", name: "Demos", rounds: 2 },
+          { id: "V7", name: "Arquivio", rounds: 3 },
+        ],
+      },
+      shots: {
+        pilot: {
+          caption: "3:16 pm: Vitor asks the pilot for this case. On the right, 3 agents working and 1 done (US$ 12 so far).",
+          alt: "Herdr screenshot, in Portuguese: on the left, Vitor's conversation with the pilot in Claude Code; on the right, the mission and the crew with piloto, verificar-deploy-vercel, v1-fundacao-cor-ui and dirigir-v2-cor-foto-texto.",
+        },
+        crew: {
+          caption: "8:16 pm: near the end, 2 agents working (US$ 17).",
+          alt: "Herdr crew panel at 8:16 pm, in Portuguese: piloto and v2c-trocar-foto-blazer working; crew at 46M tokens and US$ 17.",
+        },
+        openFull: "View full size",
+      },
+      review: {
+        title: "A review that failed",
+        lead: "The Arquivio demo (V7) went through 3 rounds of the visual reviewer.",
+        rounds: [
+          { label: "Round 1", approved: false, verdict: "Failed", text: "The demo header overlapped between 768 and 1024 px wide." },
+          { label: "Round 2", approved: false, verdict: "Failed", text: "A container query helped, but it still overlapped between 770 and 850 px." },
+          { label: "Round 3", approved: true, verdict: "Approved", text: "The header now fits by measured content: 272 measurements from 320 to 1400 px, no overlap." },
+        ],
+      },
+      beforeAfter: {
+        title: "Before and after",
+        before: "Before",
+        after: "After",
+        desktop: {
+          before: "First screen of the site before version 2, at 1440 px: a headshot in a circle and the company names as text.",
+          after: "First screen of the site after version 2, at 1440 px: a full-length portrait in a suit and the company logos in color.",
+        },
+        mobile: {
+          before: "First screen of the site before version 2, on a phone (390 px): a headshot in a circle above the name.",
+          after: "First screen of the site after version 2, on a phone (390 px): a waist-up portrait in a suit, next to the name.",
+        },
+      },
+    },
     dialogs: {
       "herdr": {
         "trigger": "How hh works",

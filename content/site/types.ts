@@ -108,6 +108,48 @@ export type DialogText = {
   close: string;
 };
 
+/** Legenda + texto alternativo de um print do caso do Herdr (V8). */
+export type CaseShotText = { caption: string; alt: string };
+
+/**
+ * V8 · Caso real do Herdr: a rodada v2 deste site. Fontes: direcao-v2.md §(e) (fluxo e esteiras),
+ * docs/pesquisa/qa/v1..v7-estado.md (rodadas), .herdr/runs/revisar-visual-v7*.md e v7-estado.md
+ * (revisão), os 2 prints do Herdr (horários, agentes, US$). Fica fechado no modal (não soma texto à vista).
+ */
+export type HerdrCase = {
+  title: string;
+  lead: string;
+  flow: {
+    title: string;
+    /** Sequência real (feedback → direção → aprovação → esteiras → revisão). */
+    steps: string[];
+    lanesTitle: string;
+    /** "{n} rodadas"; {n} vem de `rounds`. */
+    roundsLabel: string;
+    /** V1–V7: nome curto + rodadas até a aprovação (cabeçalhos "Rodada N" dos estados). */
+    lanes: { id: string; name: string; rounds: number }[];
+  };
+  shots: {
+    /** Print 01 (piloto + tripulação) e painel da tripulação do print 02. */
+    pilot: CaseShotText;
+    crew: CaseShotText;
+    /** Rótulo do link para a imagem em tamanho real. */
+    openFull: string;
+  };
+  review: {
+    title: string;
+    lead: string;
+    rounds: { label: string; approved: boolean; verdict: string; text: string }[];
+  };
+  beforeAfter: {
+    title: string;
+    before: string;
+    after: string;
+    desktop: { before: string; after: string };   // alts 1440
+    mobile: { before: string; after: string };    // alts 390
+  };
+};
+
 /** Linha de ledger de definição (termo à esquerda, detalhe à direita). Sem numeração. */
 export type DefinitionItem = { term: string; detail: string };
 /** Número com rótulo e data opcional ("~03/12/2026"); sempre com fonte no arquivo de conteúdo. */
@@ -207,6 +249,8 @@ export type SiteDict = {
       /** Os parágrafos de depois da demo. */
       more?: MoreBlock;
     };
+    /** V8: caso real do Herdr (esta rodada v2 do site). Mora no modal "Como funciona o hh". */
+    herdrCase?: HerdrCase;
     /** Teto de 2 modais no site (§3.3): "Como funciona o hh" (herdr) e "Reproduzir meu setup" (setup). */
     dialogs?: {
       herdr?: DialogText;

@@ -1,10 +1,10 @@
 import { ChevronDown } from "lucide-react";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { cx } from "@/components/ui/cx";
-import type { LinkItem, SiteDict } from "@/content/site/types";
+import type { SiteDict } from "@/content/site/types";
 import type { getUiStrings } from "@/lib/i18n/ui";
 import { LinkP2 } from "../curiosities/LinkP2";
-import { RuleHeading, fadeSiblings, row } from "./ledger";
+import { RuleHeading } from "./ledger";
 
 type Workflow = SiteDict["workflow"];
 
@@ -12,80 +12,20 @@ type Workflow = SiteDict["workflow"];
 const PREVIEW_LINES = 4;
 
 /**
- * Bloco de código de shell: mono, superfície rio-900 (afundada sob o rio-950 da página). Sem quebra:
- * `curl -fsSL` + URL quebrados pareceriam dois comandos. A linha longa rola dentro do próprio <pre>
- * (focável e nomeado pelo rótulo do passo), nunca a página.
+ * "Copie o meu setup" (#setup, direcao-v3-herdr.md §4). Server Component, à vista (sem modal):
+ * título, texto curto, o cartão do prompt (<details> com pré-visualização) e os 2 links. A única
+ * ilha de JS é o CopyButton (o mesmo chunk do Contato, +0 B). O id #setup fica no título, então
+ * links antigos para #setup caem aqui.
  */
-const codeBlock =
-  "min-w-0 overflow-x-auto rounded-control border border-linha-700 bg-rio-900 px-4 py-3 font-mono text-sm leading-relaxed whitespace-pre";
-
-/**
- * "Reproduza o meu setup" (E10f). Server Component: passos e skills em ledger, prompt literal num
- * <details> com pré-visualização. A única ilha de JS é o CopyButton (o mesmo chunk do Contato, +0 B).
- * V5: mora no modal "Reproduzir meu setup" (`inDialog`): o título é o do <dialog> e as linhas não
- * têm o reveal X1 (o modal já tem a própria entrada).
- */
-export function WorkflowSetup({
-  setup,
-  skills,
-  herdrLinks,
-  ui,
-  inDialog = false,
-}: {
-  setup: NonNullable<Workflow["setup"]>;
-  skills?: Workflow["skills"];
-  herdrLinks: LinkItem[];
-  ui: ReturnType<typeof getUiStrings>;
-  inDialog?: boolean;
-}) {
+export function WorkflowSetup({ setup, ui }: { setup: NonNullable<Workflow["setup"]>; ui: ReturnType<typeof getUiStrings> }) {
   const { prompt } = setup;
-  const lines = prompt.text.split("\n");
-  const preview = lines.slice(0, PREVIEW_LINES).join("\n");
-  // Repo do harness + o Herdr oficial (herdr.dev), sem repetir o mesmo href.
-  const links = [setup.repo, ...herdrLinks.filter((l) => l.href !== setup.repo.href)];
-  const reveal = (i: number) => (inDialog ? {} : row(i));
+  const preview = prompt.text.split("\n").slice(0, PREVIEW_LINES).join("\n");
+  const links = setup.links ?? [setup.repo];
 
   return (
-    <div className={inDialog ? undefined : "mt-14"}>
-      {inDialog ? null : <RuleHeading id="fluxo-setup">{setup.title}</RuleHeading>}
-      <p className={cx("measure text-base text-papel-300", !inDialog && "mt-4")}>{setup.lead}</p>
-
-      {/* Sequência real (instalar → clonar → conferir → usar): o número vem do próprio rótulo. */}
-      <ol className="mt-6 border-b border-linha-700">
-        {setup.steps.map((s, i) => (
-          <li key={s.label} {...reveal(i)} className="min-w-0 border-t border-linha-700 py-4">
-            <p id={`fluxo-setup-passo-${i + 1}`} className="font-medium text-papel-50">
-              {s.label}
-            </p>
-            {/* Rótulo + código empilhados: a coluna inteira (44rem) cabe as linhas de comando. */}
-            {/* role=group: <pre> tem role genérico, que não pode ter nome (ARIA 1.2). group e não region: 5 landmarks seriam ruído. */}
-            <pre
-              tabIndex={0}
-              role="group"
-              aria-labelledby={`fluxo-setup-passo-${i + 1}`}
-              className={cx(codeBlock, "mt-3 text-papel-50")}
-            >
-              <code>{s.code}</code>
-            </pre>
-          </li>
-        ))}
-      </ol>
-
-      {skills?.length ? (
-        <dl className={cx("mt-6 border-b border-linha-700", fadeSiblings)}>
-          {skills.map((sk, i) => (
-            <div
-              key={sk.name}
-              {...reveal(i)}
-              className="border-t border-linha-700 py-4 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-x-8"
-            >
-              {/* Nome de skill é identificador de máquina: mono permitido (§2.2). */}
-              <dt className="font-mono text-sm leading-7 text-papel-50">{sk.name}</dt>
-              <dd className="mt-1 text-papel-300 lg:mt-0">{sk.description}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
+    <div className="mt-14">
+      <RuleHeading id="setup">{setup.title}</RuleHeading>
+      <p className="measure mt-4 text-base text-papel-300">{setup.lead}</p>
 
       {/*
         Prompt longo: recolhido, com as primeiras linhas visíveis; copiar não exige abrir.
@@ -93,7 +33,7 @@ export function WorkflowSetup({
         toda, então o anel deles vai para dentro (offset negativo; `!` porque o :focus-visible global
         de globals.css fica fora de layer e venceria a utilidade) e acompanha o raio do cartão.
       */}
-      <div className="group/prompt mt-8 min-w-0 rounded-window border border-linha-700 bg-rio-900">
+      <div className="group/prompt mt-6 min-w-0 rounded-window border border-linha-700 bg-rio-900">
         <details className="group/details">
           <summary
             className={cx(

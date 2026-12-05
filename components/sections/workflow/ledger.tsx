@@ -26,8 +26,9 @@ export function RuleHeading({ id, as: Tag = "h3", children }: { id?: string; as?
         id && "scroll-mt-6 lg:scroll-mt-20",
       )}
     >
-      <span className="shrink-0">{children}</span>
-      <span aria-hidden="true" className="h-px min-w-8 flex-1 bg-linha-700" />
+      {/* min-w-0: o título quebra em vez de empurrar o fio para fora da tela (320 px, v3b). */}
+      <span className="min-w-0">{children}</span>
+      <span aria-hidden="true" className="h-px min-w-6 flex-1 bg-linha-700" />
     </Tag>
   );
 }

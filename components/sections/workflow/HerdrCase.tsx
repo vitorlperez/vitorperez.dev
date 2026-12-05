@@ -4,11 +4,12 @@ import type { HerdrCase as HerdrCaseText } from "@/content/site/types";
 import type { Lang } from "@/lib/i18n/config";
 import { mediaUrl } from "@/lib/media";
 import { herdr } from "@/lib/media-hashes";
+import { RuleHeading } from "./ledger";
 
 /**
- * V8 · Caso real do Herdr (Server Component, 0 JS). Mora DENTRO do modal "Como funciona o hh": o
- * <dialog> fechado não tem caixa, então nenhum texto à vista cresce e nenhuma imagem baixa antes de
- * abrir (loading="lazy" + display:none). Imagens com width/height (CLS 0), AVIF → WebP, geradas por
+ * Caso real do Herdr (#fluxo-caso, direcao-v3-herdr.md §3). Server Component, 0 JS, à vista (saiu do
+ * modal): os prints baixam com loading="lazy" quando chegam perto da tela. Imagens com width/height
+ * (CLS 0), AVIF → WebP, geradas por
  * scripts/media/herdr-prints.mjs (prints redigidos e "antes") e herdr-depois.mjs ("depois").
  */
 
@@ -51,7 +52,7 @@ function Shot({ media, alt, sizes, className }: { media: Media; alt: string; siz
   );
 }
 
-/** Link para o print em tamanho real (o texto do terminal fica pequeno na largura do modal). */
+/** Link para o print em tamanho real (o texto do terminal fica pequeno na largura da coluna). */
 function FullSize({ media, label, context }: { media: Media; label: string; context: string }) {
   return (
     <a
@@ -66,51 +67,20 @@ function FullSize({ media, label, context }: { media: Media; label: string; cont
   );
 }
 
-export function HerdrCase({ text, lang, newTabLabel }: { text: HerdrCaseText; lang: Lang; newTabLabel: string }) {
-  const { flow, shots: shotText, review, beforeAfter: ba } = text;
+/** v3: sem o bloco "O fluxo" (virou o diagrama do topo da seção); só lê os campos que ficam. */
+type CaseText = Pick<HerdrCaseText, "title" | "lead" | "shots" | "review" | "beforeAfter">;
+
+export function HerdrCase({ text, lang, newTabLabel }: { text: CaseText; lang: Lang; newTabLabel: string }) {
+  const { shots: shotText, review, beforeAfter: ba } = text;
   const m = shots(lang);
-  // Coluna do modal: min(92vw, 44rem) menos o padding (41rem no desktop); o print 01 ocupa a coluna.
-  const pilotSizes = "(min-width: 768px) 41rem, 92vw";
-  const rejected = (n: number) =>
-    (n === 0 ? flow.rejectedLabel.zero : n === 1 ? flow.rejectedLabel.one : flow.rejectedLabel.other).replace("{n}", String(n));
-  const halfSizes = "(min-width: 640px) 20rem, 92vw";
+  // Coluna da página (44rem); o print 01 ocupa a coluna inteira, os "antes/depois" metade.
+  const pilotSizes = "(min-width: 768px) 44rem, 92vw";
+  const halfSizes = "(min-width: 640px) 22rem, 92vw";
 
   return (
-    <section aria-labelledby="fluxo-caso-titulo" className="mt-12">
-      {/* Como o RuleHeading, mas o título quebra e o fio encolhe (em 320 o fio passava da borda do modal). */}
-      <h4
-        id="fluxo-caso-titulo"
-        className="flex items-center gap-4 text-md font-semibold tracking-tight text-papel-50 [font-stretch:92%]"
-      >
-        <span className="min-w-0">{text.title}</span>
-        <span aria-hidden="true" className="h-px min-w-6 flex-1 bg-linha-700" />
-      </h4>
-      <p className="measure mt-3 text-base text-papel-300">{text.lead}</p>
-
-      {/* 1. O fluxo: sequência real, por isso numerada (ol). */}
-      <h5 className="mt-8 font-semibold text-papel-50">{flow.title}</h5>
-      <ol className="mt-3 border-l border-linha-700">
-        {flow.steps.map((s, i) => (
-          <li key={s} className="relative flex gap-3 py-1.5 pl-5 text-papel-300">
-            <span aria-hidden="true" className="absolute top-3.5 -left-[3px] size-1.5 rounded-full bg-barro-400" />
-            <span className="w-4 shrink-0 text-papel-400 tabular-nums">{i + 1}</span>
-            <span>{s}</span>
-          </li>
-        ))}
-      </ol>
-
-      <p className="mt-6 text-sm text-papel-300">{flow.lanesTitle}</p>
-      {/* Bordas internas por -mt/-ml 1px: a célula vazia do fim (7 em 2 ou 4 colunas) não vira bloco. */}
-      <ul className="mt-2 grid grid-cols-2 overflow-hidden rounded-control border border-linha-700 bg-rio-900 sm:grid-cols-4">
-        {flow.lanes.map((l) => (
-          <li key={l.id} className="-mt-px -ml-px border-t border-l border-linha-700 px-3 py-2">
-            <p className="text-papel-50">
-              <span className="text-papel-400">{l.id}</span> {l.name}
-            </p>
-            <p className="text-sm text-papel-300 tabular-nums">{rejected(l.rejected)}</p>
-          </li>
-        ))}
-      </ul>
+    <section aria-labelledby="fluxo-caso" className="mt-14">
+      <RuleHeading id="fluxo-caso">{text.title}</RuleHeading>
+      <p className="measure mt-4 text-base text-papel-300">{text.lead}</p>
 
       {/* Print 01 na coluna inteira; a tripulação (estreita e alta) ao lado da própria legenda. */}
       <figure className="mt-6 min-w-0">
@@ -126,8 +96,8 @@ export function HerdrCase({ text, lang, newTabLabel }: { text: HerdrCaseText; la
         </figcaption>
       </figure>
 
-      {/* 2. A revisão que reprovou: 3 rodadas em ordem. */}
-      <h5 className="mt-10 font-semibold text-papel-50">{review.title}</h5>
+      {/* A revisão que reprovou: 3 rodadas em ordem. */}
+      <h4 className="mt-10 font-semibold text-papel-50">{review.title}</h4>
       <p className="measure mt-2 text-papel-300">{review.lead}</p>
       <ol className="mt-3 border-b border-linha-700">
         {review.rounds.map((r) => (
@@ -148,8 +118,8 @@ export function HerdrCase({ text, lang, newTabLabel }: { text: HerdrCaseText; la
         ))}
       </ol>
 
-      {/* 3. Antes e depois: 1440 lado a lado (sm+), 390 sempre lado a lado. */}
-      <h5 className="mt-10 font-semibold text-papel-50">{ba.title}</h5>
+      {/* Antes e depois: 1440 lado a lado (sm+), 390 sempre lado a lado. */}
+      <h4 className="mt-10 font-semibold text-papel-50">{ba.title}</h4>
       <div className="mt-3 grid gap-4 sm:grid-cols-2">
         <figure className="min-w-0">
           <Shot media={m.before} alt={ba.desktop.before} sizes={halfSizes} />

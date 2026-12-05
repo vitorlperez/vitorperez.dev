@@ -2,94 +2,32 @@ import HarnessDemo from "@/components/demos/harness";
 import { HarnessCaption, HarnessReplica } from "@/components/demos/harness/HarnessReplica";
 import { rejectedCount } from "@/components/demos/harness/engine";
 import { cx } from "@/components/ui/cx";
-import { Chip } from "@/components/ui/Chip";
-import { Dialog } from "@/components/ui/Dialog";
 import { Disclosure } from "@/components/ui/Disclosure";
 import type { SectionProps } from "@/content/site/types";
 import { getUiStrings } from "@/lib/i18n/ui";
-import { LinkP2 } from "../curiosities/LinkP2";
-import { WorkflowHarness } from "./Harness";
+import { FlowFilm } from "./FlowFilm";
 import { HerdrCase } from "./HerdrCase";
+import { HowItWorks } from "./HowItWorks";
 import { RuleHeading, fadeSiblings, row } from "./ledger";
 import { OpenOnHash } from "./OpenOnHash";
 import { WorkflowSetup } from "./Setup";
 import { getWorkflowStrings } from "./strings";
 
 /**
- * Fluxo com IA (direcao-ia-curiosidades.md §2, E10c; direcao-v2 §3.2–3.3, V5). Server component:
- * à vista ficam os 4 princípios do hh, os 3 números do projeto da Reino Capital e 2 botões. Os 2 únicos modais do
- * site moram aqui: "Como funciona o hh" (o texto do Herdr/hh, a stack e os links) e "Reproduzir meu
- * setup" (requisitos, passos, skills, prompt e links; `#setup` abre na carga). O conteúdo dos dois
- * é HTML do servidor dentro do <dialog>; a ilha é só o Dialog (≤ 1 KB gz) e o CopyButton.
- * A demo dos bastidores (#fluxo-bastidores, E10d) segue como ilha, mas começa FECHADA dentro de
- * "Ver os bastidores" (Disclosure, decisão do usuário na V5 r3): sem JS abre e mostra a réplica
- * estática; com JS, o LazyDemo só monta a demo quando o painel aberto entra na tela. A legenda
- * virou "Ver como ler o registro", aninhada depois da demo.
+ * Fluxo com IA (direcao-v3-herdr.md §0). Server component, sem modais, de cima para baixo:
+ * título + linha-guia → o diagrama tipo vídeo (#fluxo-diagrama, FlowFilm: relógio CSS, a única ilha
+ * é Pausar/Repetir) → "O que há por trás" (#fluxo-como) → os 3 números do projeto da Reino Capital →
+ * "Copie o meu setup" (#setup, só o prompt) → o caso real deste site com os prints (#fluxo-caso) →
+ * Bastidores (#fluxo-bastidores). A demo dos bastidores segue como ilha, FECHADA dentro de "Ver os
+ * bastidores" (Disclosure, decisão do usuário na V5 r3): o LazyDemo só monta a demo quando o painel
+ * aberto entra na tela.
  */
-
-/**
- * Comando do hh com flag ("hh lane set --source") vira <code> sem quebra: sem isso a linha quebrava
- * entre os dois hífens ("hh lane set -" / "-source"), que lê como outro flag (revisão visual v12, A1).
- * O texto continua vindo de content/; aqui só se marca o trecho. ~20 caracteres em mono cabem a 360px.
- */
-const HH_FLAG = /(\bhh(?: [a-z][a-z-]*)+ --[a-z][a-z-]*)/g;
-function withCommands(text: string) {
-  const parts = text.split(HH_FLAG);
-  if (parts.length === 1) return text;
-  return parts.map((part, i) =>
-    i % 2 ? (
-      <code key={i} className="font-mono text-[0.875em] whitespace-nowrap text-papel-50">
-        {part}
-      </code>
-    ) : (
-      part
-    ),
-  );
-}
-
 export default async function WorkflowSection({ dict, lang }: SectionProps) {
   const { workflow } = dict;
-  const { herdr, method, behindTheScenes: bts, dialogs } = workflow;
+  const { flow, how, method, behindTheScenes: bts } = workflow;
   const ui = getUiStrings(lang);
   const ws = getWorkflowStrings(lang);
   const lead = bts.lead.replace("{rejected}", String(rejectedCount()));
-
-  /** Corpo do modal "Como funciona o hh" (ou do bloco à vista, se o dicionário não tiver o modal). */
-  const herdrBody = (
-    <>
-      <div className="space-y-4 text-base text-papel-300">
-        {herdr.body.map((p) => (
-          <p key={p}>{withCommands(p)}</p>
-        ))}
-      </div>
-      {herdr.stack.length ? (
-        <ul className="mt-6 flex flex-wrap gap-2">
-          {herdr.stack.map((s) => (
-            <li key={s}>
-              <Chip>{s}</Chip>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {herdr.links.length ? (
-        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
-          {herdr.links.map((l) => (
-            <li key={l.href}>
-              {/* P2, sem aria-label: o nome acessível é o rótulo + aviso de nova aba. */}
-              <LinkP2 href={l.href} newTabLabel={ui.opensNewTab}>
-                {l.label}
-              </LinkP2>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </>
-  );
-
-  const setupBody = (inDialog: boolean) =>
-    workflow.setup ? (
-      <WorkflowSetup setup={workflow.setup} skills={workflow.skills} herdrLinks={herdr.links} ui={ui} inDialog={inDialog} />
-    ) : null;
 
   return (
     <section id="fluxo" aria-labelledby="fluxo-titulo" className="section-y">
@@ -103,33 +41,8 @@ export default async function WorkflowSection({ dict, lang }: SectionProps) {
         </h2>
         <p className="mt-4 text-md text-papel-50 sm:text-lg">{workflow.lead}</p>
 
-        {/* V10: o que é o Herdr + hh, o diagrama do harness, os papéis e as skills, à vista. */}
-        {workflow.harness ? <WorkflowHarness harness={workflow.harness} /> : null}
-
-        {/* Sem o modal no dicionário, o texto do Herdr fica à vista (nada some). */}
-        {dialogs?.herdr ? null : (
-          <div className="mt-12">
-            <RuleHeading>{herdr.title}</RuleHeading>
-            <div className="measure mt-4">{herdrBody}</div>
-          </div>
-        )}
-
-        {/* Princípios: título + 1 linha, em ledger (sem numeração, sem tiles). */}
-        <div className="mt-12">
-          <RuleHeading>{herdr.principlesTitle}</RuleHeading>
-          <dl className={cx("mt-4 border-b border-linha-700", fadeSiblings)}>
-            {herdr.principles.map((p, i) => (
-              <div
-                key={p.term}
-                {...row(i)}
-                className="border-t border-linha-700 py-4 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-x-8"
-              >
-                <dt className="font-medium text-papel-50">{p.term}</dt>
-                <dd className="mt-1 text-papel-300 lg:mt-0">{p.detail}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        {flow ? <FlowFilm flow={flow} ws={ws} /> : null}
+        {how ? <HowItWorks how={how} newTabLabel={ui.opensNewTab} /> : null}
 
         {/* O método num produto real: valor + rótulo em ledger, sem contador animado. */}
         <div className="mt-14">
@@ -152,42 +65,9 @@ export default async function WorkflowSection({ dict, lang }: SectionProps) {
           </ul>
         </div>
 
-        {/* Os 2 modais (teto do §3.3). Gatilhos lado a lado: os dois são desvios opcionais. */}
-        {dialogs?.herdr || (dialogs?.setup && workflow.setup) ? (
-          <div className="mt-8 flex flex-wrap gap-3">
-            {dialogs?.herdr ? (
-              <Dialog
-                id="fluxo-hh"
-                headingLevel={3}
-                title={dialogs.herdr.title}
-                triggerLabel={dialogs.herdr.trigger}
-                closeLabel={dialogs.herdr.close}
-              >
-                <div className="measure">{herdrBody}</div>
-                {/* V8: o caso real (esta rodada v2) fica só no modal: fechado, não soma texto à vista. */}
-                {workflow.herdrCase ? (
-                  <HerdrCase text={workflow.herdrCase} lang={lang} newTabLabel={ui.opensNewTab} />
-                ) : null}
-              </Dialog>
-            ) : null}
-            {dialogs?.setup && workflow.setup ? (
-              // #setup abre na carga e no hashchange: uma resposta da caixa de pergunta pode citar.
-              <Dialog
-                id="setup"
-                openOnHash
-                headingLevel={3}
-                title={dialogs.setup.title}
-                triggerLabel={dialogs.setup.trigger}
-                closeLabel={dialogs.setup.close}
-              >
-                {setupBody(true)}
-              </Dialog>
-            ) : null}
-          </div>
-        ) : null}
+        {workflow.setup ? <WorkflowSetup setup={workflow.setup} ui={ui} /> : null}
 
-        {/* Sem o modal no dicionário, o setup fica à vista. */}
-        {dialogs?.setup ? null : setupBody(false)}
+        {workflow.herdrCase ? <HerdrCase text={workflow.herdrCase} lang={lang} newTabLabel={ui.opensNewTab} /> : null}
 
         <div className="mt-14">
           <RuleHeading id="fluxo-bastidores">{bts.title}</RuleHeading>

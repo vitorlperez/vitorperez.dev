@@ -14,7 +14,7 @@ declare module "react" {
 }
 
 export type DialogProps = {
-  /** id do <dialog>. Com `openOnHash`, `#<id>` na URL abre o modal (na carga e no hashchange). */
+  /** id do <dialog>. */
   id: string;
   /** Título do modal (nomeia o diálogo via aria-labelledby e recebe o foco ao abrir). */
   title: ReactNode;
@@ -26,8 +26,6 @@ export type DialogProps = {
   children: ReactNode;
   /** Nível do título no outline do documento. Padrão: 2. */
   headingLevel?: 2 | 3;
-  /** Abre quando a URL tiver `#<id>` (ex.: a caixa de pergunta citando "#setup"). */
-  openOnHash?: boolean;
   /** Classes do botão que abre (padrão: buttonClasses("secondary", "sm")). */
   triggerClassName?: string;
   /** Classes extras da área de conteúdo (rola dentro do modal). */
@@ -40,8 +38,7 @@ export type DialogProps = {
  *   Baseline: sem JS, só abre onde há Invoker Commands; sem eles o conteúdo fica no HTML (busca,
  *   indexação), mas o gatilho espera a hidratação. O site já depende de JS, então é aceitável.
  * - Foco no título: logo depois do showModal() (fallback) ou no evento toggle (command).
- * - #id: abre no hashchange/carga; Voltar fecha; fechar sai do hash sem entrada repetida.
- * - Foco inicial no título (tabindex -1); ao fechar, volta para quem abriu (botão ou link citado).
+ * - Foco inicial no título (tabindex -1); ao fechar, volta para quem abriu.
  * - Fecha com Esc (nativo), com o X (<form method="dialog">, funciona sem JS) e com clique no fundo
  *   (closedby="any"; fallback por coordenada onde não houver suporte).
  * - Motion e trava de rolagem no globals.css (.ui-dialog); RM: só opacidade.
@@ -53,7 +50,6 @@ export function Dialog({
   closeLabel,
   children,
   headingLevel = 2,
-  openOnHash = false,
   triggerClassName,
   bodyClassName,
 }: DialogProps) {
@@ -63,10 +59,6 @@ export function Dialog({
   const openerRef = useRef<HTMLElement | null>(null);
   const titleId = `${id}-titulo`;
   const Heading = headingLevel === 3 ? "h3" : "h2";
-
-  // Aberto pelo hash? true = hashchange na sessão (fechar volta no histórico), false = carga com
-  // #id (fechar só limpa o hash), null = pelo gatilho.
-  const viaHashRef = useRef<boolean | null>(null);
 
   const open = (opener: Element | null, viaCommand = false) => {
     const d = dialogRef.current;
@@ -88,52 +80,21 @@ export function Dialog({
     const onClose = () => {
       (openerRef.current ?? triggerRef.current)?.focus();
       openerRef.current = null;
-      const via = viaHashRef.current;
-      viaHashRef.current = null;
-      // Ainda com #id na URL (fechou por Esc/X/fundo): sai do hash sem deixar entrada repetida.
-      // Sem openOnHash o hash não é deste modal: não mexe na URL.
-      if (!openOnHash || location.hash !== `#${id}`) return;
-      if (via) history.back();
-      else history.replaceState(history.state, "", location.href.split("#")[0]);
     };
     // Fallback de closedby="any": o <dialog> não tem padding e o painel o preenche, então um clique
     // cujo alvo é o próprio <dialog> veio do fundo (::backdrop).
     const onClick = (e: MouseEvent) => {
       if (e.target === d && !("closedBy" in HTMLDialogElement.prototype)) d.close();
     };
-    // No hashchange o navegador já tirou o foco do link: o link citado é guardado no click.
-    let cited: Element | null = null;
-    // Alvo pode não ser Element (click sintético em document/window): ?. evita o TypeError.
-    const onDocClick = (e: MouseEvent) => {
-      if (!openOnHash) return;
-      cited = (e.target as Element | null)?.closest?.(`a[href$="#${id}"]`) ?? null;
-    };
-    const onHash = (e?: Event) => {
-      if (!openOnHash) return;
-      if (location.hash === `#${id}`) {
-        if (!d.open) viaHashRef.current = !!e;
-        open(cited ?? document.activeElement);
-      } else if (d.open && viaHashRef.current != null) {
-        // Voltar (Back) tirou o #id: fecha o modal que o hash abriu.
-        d.close();
-      }
-      cited = null;
-    };
     d.addEventListener("toggle", onToggle);
     d.addEventListener("close", onClose);
     d.addEventListener("click", onClick);
-    window.addEventListener("hashchange", onHash);
-    document.addEventListener("click", onDocClick, true);
-    onHash();
     return () => {
       d.removeEventListener("toggle", onToggle);
       d.removeEventListener("close", onClose);
       d.removeEventListener("click", onClick);
-      window.removeEventListener("hashchange", onHash);
-      document.removeEventListener("click", onDocClick, true);
     };
-    // open só lê refs: não precisa reinscrever os listeners a cada render.
-  }, [id, openOnHash]);
+  }, []);
 
   return (
     <>

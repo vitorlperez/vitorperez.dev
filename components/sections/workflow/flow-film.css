@@ -1,0 +1,196 @@
+/*
+ * Diagrama tipo vídeo do #fluxo (direcao-v3-herdr.md §1). Um relógio só: --flow-t vai de 0 a 16
+ * (segundos) numa animação na <figure>; cada peça calcula o próprio estado com clamp()/calc() a
+ * partir dele e de --s (início), --d (duração), --k (índice do agente), postos inline pelo servidor.
+ * Pausar, Repetir e "fora da tela" mexem só nessa animação. Só animam stroke, fill, opacity,
+ * transform e stroke-dashoffset. Cores = tokens do tema (app/globals.css); nenhum token novo.
+ *
+ * Sem movimento (reduced-motion, sem JS, failsafe do runtime), --flow-t fica em 14: o quadro final,
+ * com tudo aceso e o laço visível; a barra de tempo, as barras de trabalho e os botões não existem.
+ */
+
+@property --flow-t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 14;
+}
+
+@keyframes flowfilm-clock {
+  from { --flow-t: 0; }
+  to { --flow-t: 16; }
+}
+
+.flowfilm {
+  --flow-t: 14;
+  /* Esmaece tudo nos últimos 400 ms do ciclo, até o estado do t = 0. */
+  --fade: clamp(0, (16 - var(--flow-t)) / 0.4, 1);
+}
+
+/* Duas composições; a outra fica display:none (nem pinta nem é lida: o SVG é aria-hidden). */
+.ff-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ff-svg--wide { display: none; }
+.ff-svg--tall { max-width: 22rem; margin-inline: auto; }
+@media (min-width: 48rem) {
+  .ff-svg--wide { display: block; }
+  .ff-svg--tall { display: none; }
+}
+
+/* Nós: aceso = repouso (controle-500 / barro-400 + papel-50); apagado = linha-700 + papel-400. */
+.ff-node {
+  --on: calc(clamp(0, (var(--flow-t) - var(--s)) * 5, 1) * var(--fade));
+  --lit: var(--color-controle-500);
+  --lit-fill: var(--color-rio-800);
+}
+.ff-node--pilot { --lit: var(--color-barro-400); --lit-fill: var(--color-marca-900); }
+.ff-node--agent {
+  --a: calc(var(--flow-t) - var(--k) * 0.07); /* stagger de 70 ms (--stagger-row) */
+  --on: calc(clamp(0, (var(--a) - var(--s)) * 5, 1) * var(--fade));
+  /* Trabalhando: na 1ª passada e de novo depois da volta. */
+  --act: calc(
+    clamp(0, (var(--a) - 4.6) * 5, 1) - clamp(0, (var(--a) - 6.2) * 5, 1) +
+    clamp(0, (var(--a) - 8.4) * 5, 1) - clamp(0, (var(--a) - 10.2) * 5, 1)
+  );
+}
+.ff-node--review {
+  /* Conferindo: antes do ✗ e de novo antes do ✓. */
+  --act: calc(
+    clamp(0, (var(--flow-t) - 6.4) * 5, 1) - clamp(0, (var(--flow-t) - 7.5) * 5, 1) +
+    clamp(0, (var(--flow-t) - 10.5) * 5, 1) - clamp(0, (var(--flow-t) - 12) * 5, 1)
+  );
+}
+.ff-box {
+  fill: color-mix(in oklab, var(--lit-fill) calc(var(--on) * 100%), var(--color-rio-900));
+  stroke: color-mix(
+    in oklab,
+    var(--color-barro-400) calc(var(--act, 0) * 100%),
+    color-mix(in oklab, var(--lit) calc(var(--on) * 100%), var(--color-linha-700))
+  );
+}
+.ff-label {
+  font-weight: 500;
+  fill: color-mix(in oklab, var(--color-papel-50) calc(var(--on) * 100%), var(--color-papel-400));
+}
+.ff-track, .ff-work { display: none; }
+.ff-track { fill: var(--color-linha-700); }
+.ff-work {
+  fill: var(--color-barro-400);
+  transform-box: fill-box;
+  transform-origin: left center;
+  --w1: clamp(0, (var(--a) - 4.8) / 1.2, 1);
+  --w2: clamp(0, (var(--a) - 8.6) / 1.4, 1);
+  --reset: clamp(0, (var(--flow-t) - 8.4) * 50, 1);
+  transform: scaleX(calc((var(--w1) * (1 - var(--reset)) + var(--w2)) * var(--fade)));
+}
+
+/* Fios: papel-400; volta = alerta-300 (tracejado); aprovou = varzea-300. Mesmo código de cor das
+   rodadas do caso real, mais abaixo. */
+.ff-wire, .ff-tip { --tone: var(--color-papel-400); }
+.ff-wire--back { --tone: var(--color-alerta-300); }
+.ff-wire--ok { --tone: var(--color-varzea-300); }
+.ff-wire { fill: none; stroke: var(--tone); }
+.ff-tip { fill: var(--tone); stroke: none; }
+.ff-mask { fill: none; stroke: white; } /* luminância da máscara, não é cor de interface */
+
+/* Traço que se desenha (pathLength = 1), com ease suave (smoothstep). */
+.ff-draw {
+  --p: clamp(0, (var(--flow-t) - var(--s)) / var(--d), 1);
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: calc(1 - var(--p) * var(--p) * (3 - 2 * var(--p)) * var(--fade));
+}
+/* Aparece em 240 ms (--duration-ui); o veredito nasce de escala .96, nunca de 0. */
+.ff-show { opacity: calc(clamp(0, (var(--flow-t) - var(--s)) / 0.24, 1) * var(--fade)); }
+.ff-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(calc(0.96 + 0.04 * clamp(0, (var(--flow-t) - var(--s)) / 0.24, 1)));
+}
+.ff-verdict { font-weight: 500; }
+.ff-verdict--back { fill: var(--color-alerta-300); }
+.ff-verdict--ok { fill: var(--color-varzea-300); }
+
+/* Barra de tempo: 7 segmentos, cada um enche no seu capítulo. */
+.ff-bar { display: none; }
+.ff-seg { display: block; height: 3px; overflow: hidden; border-radius: 2px; background: var(--color-linha-700); }
+.ff-seg > i {
+  display: block;
+  height: 100%;
+  background: var(--color-barro-400);
+  transform-origin: left center;
+  transform: scaleX(calc(clamp(0, (var(--flow-t) - var(--s)) / var(--d), 1) * var(--fade)));
+}
+
+/* Capítulos, estáticos: lista numerada com termo e frase, em ledger. */
+.ff-steps { margin-top: 1.5rem; border-bottom: 1px solid var(--color-linha-700); }
+.ff-step { border-top: 1px solid var(--color-linha-700); padding-block: 0.75rem; }
+.ff-term { display: flex; align-items: baseline; gap: 0.75rem; font-weight: 500; color: var(--color-papel-50); }
+.ff-num { width: 1rem; flex-shrink: 0; color: var(--color-papel-400); font-variant-numeric: tabular-nums; }
+.ff-text { display: block; margin-top: 0.125rem; padding-left: 1.75rem; color: var(--color-papel-300); }
+@media (min-width: 40rem) {
+  .ff-step { display: grid; grid-template-columns: 9rem minmax(0, 1fr); column-gap: 1.5rem; }
+  .ff-text { margin-top: 0; padding-left: 0; }
+}
+.ff-controls { display: none; }
+
+/*
+ * Com movimento: html[data-motion="on"] vem do script do <head> (antes da 1ª pintura, só sem
+ * reduced-motion), então o layout de "vídeo" já nasce certo (CLS 0); o relógio só corre depois de
+ * data-motion-ready. data-offscreen vem do observer de [data-loop] do runtime (0 B de JS aqui).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="on"][data-motion-ready] .flowfilm[data-run] { animation: flowfilm-clock 16s linear infinite; }
+  /* Mesma especificidade + depois: o shorthand `animation` acima reseta animation-play-state. */
+  html[data-motion="on"][data-motion-ready] .flowfilm[data-run]:is([data-paused], [data-offscreen], [data-tab-hidden]) {
+    animation-play-state: paused;
+  }
+
+  html[data-motion="on"] .ff-track,
+  html[data-motion="on"] .ff-work { display: inline; }
+  html[data-motion="on"] .ff-bar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 1.25rem;
+  }
+  html[data-motion="on"] .ff-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    margin-top: 0.75rem;
+    margin-inline-start: -0.75rem; /* o texto do botão ghost alinha com a borda da coluna */
+  }
+
+  /* Passo atual aceso; os outros em papel-400 (AA sobre rio-950). */
+  html[data-motion="on"] .ff-steps { margin-top: 0.75rem; }
+  html[data-motion="on"] .ff-step {
+    --cur: calc(clamp(0, (var(--flow-t) - var(--s)) * 20, 1) - clamp(0, (var(--flow-t) - var(--e)) * 20, 1));
+  }
+  html[data-motion="on"] .ff-term { color: color-mix(in oklab, var(--color-papel-50) calc(var(--cur) * 100%), var(--color-papel-400)); }
+  html[data-motion="on"] .ff-text { color: color-mix(in oklab, var(--color-papel-300) calc(var(--cur) * 100%), var(--color-papel-400)); }
+
+  /* md+: os termos viram a régua sob a barra; a frase do passo atual vira a legenda. As outras
+     ficam no DOM (opacity 0, lidas pelo leitor de tela na ordem), nunca display:none. */
+  @media (min-width: 48rem) {
+    html[data-motion="on"] .ff-steps {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      column-gap: 4px;
+      margin-top: 0.5rem;
+      padding-bottom: 3.75rem;
+      border-bottom: 0;
+    }
+    html[data-motion="on"] .ff-step { display: block; padding: 0; border-top: 0; }
+    html[data-motion="on"] .ff-term { gap: 0.375rem; font-size: var(--text-sm); }
+    html[data-motion="on"] .ff-num { width: auto; }
+    html[data-motion="on"] .ff-text {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      height: 3.3rem;
+      padding: 0;
+      color: var(--color-papel-50);
+      opacity: var(--cur);
+    }
+  }
+}

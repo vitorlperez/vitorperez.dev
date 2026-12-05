@@ -27,6 +27,26 @@ import { getWorkflowStrings } from "./strings";
  * virou "Ver como ler o registro", aninhada depois da demo.
  */
 
+/**
+ * Comando do hh com flag ("hh lane set --source") vira <code> sem quebra: sem isso a linha quebrava
+ * entre os dois hífens ("hh lane set -" / "-source"), que lê como outro flag (revisão visual v12, A1).
+ * O texto continua vindo de content/; aqui só se marca o trecho. ~20 caracteres em mono cabem a 360px.
+ */
+const HH_FLAG = /(\bhh(?: [a-z][a-z-]*)+ --[a-z][a-z-]*)/g;
+function withCommands(text: string) {
+  const parts = text.split(HH_FLAG);
+  if (parts.length === 1) return text;
+  return parts.map((part, i) =>
+    i % 2 ? (
+      <code key={i} className="font-mono text-[0.875em] whitespace-nowrap text-papel-50">
+        {part}
+      </code>
+    ) : (
+      part
+    ),
+  );
+}
+
 export default async function WorkflowSection({ dict, lang }: SectionProps) {
   const { workflow } = dict;
   const { herdr, method, behindTheScenes: bts, dialogs } = workflow;
@@ -39,7 +59,7 @@ export default async function WorkflowSection({ dict, lang }: SectionProps) {
     <>
       <div className="space-y-4 text-base text-papel-300">
         {herdr.body.map((p) => (
-          <p key={p}>{p}</p>
+          <p key={p}>{withCommands(p)}</p>
         ))}
       </div>
       {herdr.stack.length ? (

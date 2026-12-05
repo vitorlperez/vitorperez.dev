@@ -170,7 +170,8 @@ export function WorkflowHarness({ harness: h }: { harness: HarnessBlock }) {
   return (
     <div className="mt-12">
       <RuleHeading id="fluxo-harness">{h.title}</RuleHeading>
-      <p className="measure mt-4 text-base text-papel-300">{h.lead}</p>
+      {/* balance (com !: o `p { text-wrap: pretty }` global fica fora de layer): sem "ao agente." sozinho (v12, A3). */}
+      <p className="measure mt-4 text-base text-balance! text-papel-300">{h.lead}</p>
 
       <figure className="mt-6">
         <DiagramWide d={h.diagram} id="fluxo-diagrama-h" />

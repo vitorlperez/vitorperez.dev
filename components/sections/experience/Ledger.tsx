@@ -502,7 +502,8 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                 </h3>
                 {dim ? <p className="sr-only">{s.notUsed(tech!)}</p> : null}
 
-                <p data-ink="" className={cx("measure mt-3 text-base transition-colors duration-(--duration-ui)", tone(dim, "text-papel-300"))}>
+                {/* Resumo em balance (! vence o `p { pretty }` global, fora de layer): sem "de IA." sozinho na última linha (v12, A3). */}
+                <p data-ink="" className={cx("measure mt-3 text-base text-balance! transition-colors duration-(--duration-ui)", tone(dim, "text-papel-300"))}>
                   {r.summary}
                 </p>
 

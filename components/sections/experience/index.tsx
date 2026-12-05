@@ -112,7 +112,9 @@ function Details({
             {entry.highlights.map((h) => (
               <li key={h} className="flex gap-3">
                 <span aria-hidden="true" className="mt-[0.7em] h-px w-3 shrink-0 bg-controle-500" />
-                <span>{h}</span>
+                {/* pretty vem da base (li); no celular, balance: o pretty do Chrome deixava palavra longa
+                    sozinha ("significativamente.", revisão visual v12, A2). */}
+                <span className="max-sm:text-balance">{h}</span>
               </li>
             ))}
           </ul>

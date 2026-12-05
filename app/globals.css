@@ -122,6 +122,13 @@ body::before {
 
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
+/* Destaques fora de <p> (li > span, dd, summary…) também sem palavra órfã (revisão visual v12, A2).
+   Longhand `text-wrap-style` e em @layer base: não reseta o modo de quebra, então `whitespace-nowrap`,
+   `truncate` e `text-balance` das utilities seguem valendo nesses elementos. */
+@layer base {
+  h4, h5, h6, dt, legend, caption { text-wrap-style: balance; }
+  li, dd, summary, figcaption, blockquote, td { text-wrap-style: pretty; }
+}
 
 @utility section-y {
   padding-block: var(--space-section);

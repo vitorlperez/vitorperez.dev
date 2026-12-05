@@ -72,7 +72,7 @@ test("cabeçalho: registro real até 09c1dea; sem URL do repo, hashes sem link",
 });
 
 /*
- * Fontes externas (.git e docs/, que ainda não está commitado). Sem elas o teste NÃO fica verde em
+ * Fonte externa (.git). Sem ela o teste NÃO fica verde em
  * silêncio: vira um SKIP com o motivo no relatório do node --test, e com HARNESS_STRICT=1 (ou CI)
  * vira falha.
  */
@@ -113,19 +113,27 @@ function verdictOf(line) {
   return null;
 }
 
-const qaOpts = needs("docs/pesquisa/qa", "as 24 fontes arquivo:linha e os vereditos");
-test("cada fonte existe em docs/pesquisa/qa e o veredito da linha é o do evento (13 aprovados, 2 ressalvas, 2 achados, 7 reprovados)", qaOpts, guard(qaOpts, () => {
+/*
+ * Trechos das fontes de pesquisa (docs/, fora do git) congelados em engine.fixture.json: a linha citada
+ * por cada evento de revisão e as linhas E1–E10 da tabela §3. Assim o teste roda num clone limpo.
+ */
+const FIXTURE = JSON.parse(readFileSync(new URL("./engine.fixture.json", import.meta.url), "utf8"));
+
+test("cada fonte arquivo:linha está na fixture e o veredito da linha é o do evento (13 aprovados, 2 ressalvas, 2 achados, 7 reprovados)", () => {
   const tally = { aprovado: 0, "aprovado-ressalvas": 0, achados: 0, reprovado: 0 };
+  const sources = [];
   for (const e of events) {
     if (e.kind !== "review") continue;
-    const [file, line] = e.source.split(":");
-    const text = readFileSync(new URL(`docs/pesquisa/qa/${file}`, ROOT), "utf8").split("\n")[Number(line) - 1] ?? "";
+    sources.push(e.source);
+    const text = FIXTURE.qaLines[e.source];
+    assert.equal(typeof text, "string", `${e.source} ausente da fixture`);
     const v = verdictOf(text);
     assert.equal(v, e.verdict, `${e.source}: "${text.slice(0, 80)}"`);
     tally[v]++;
   }
+  assert.deepEqual(Object.keys(FIXTURE.qaLines).sort(), sources.sort(), "fixture sem fonte a mais");
   assert.deepEqual(tally, { aprovado: 13, "aprovado-ressalvas": 2, achados: 2, reprovado: 7 });
-}));
+});
 
 test("classificador de veredito distingue as 4 classes", () => {
   assert.equal(verdictOf("# Revisão visual — E7 (7942e3f): APROVADO (com ressalvas)"), "aprovado-ressalvas");
@@ -150,14 +158,12 @@ const REASONS_PT = {
   "e9-visual.md:10": "o 'pop' do horário não aparecia",
 };
 
-test("pt.ts: motivos idênticos ao snapshot da tabela §3 (roda sempre, mesmo sem docs/)", () => {
+test("pt.ts: motivos idênticos ao snapshot da tabela §3", () => {
   assert.deepEqual(pt.reasons, REASONS_PT);
 });
 
-const tableOpts = needs("docs/pesquisa/direcao-ia-curiosidades.md", "o snapshot dos motivos contra a tabela §3");
-test("snapshot dos motivos = coluna de motivos da tabela §3, na ordem das revisões não aprovadas de cada esteira", tableOpts, guard(tableOpts, () => {
-  const md = readFileSync(new URL("docs/pesquisa/direcao-ia-curiosidades.md", ROOT), "utf8");
-  const rows = md.split("\n").filter((l) => /^\| \*\*E\d+ /.test(l));
+test("snapshot dos motivos = coluna de motivos da tabela §3, na ordem das revisões não aprovadas de cada esteira", () => {
+  const rows = FIXTURE.table3Rows;
   assert.equal(rows.length, 10);
   const fromTable = {};
   for (const row of rows) {
@@ -168,7 +174,7 @@ test("snapshot dos motivos = coluna de motivos da tabela §3, na ordem das revis
     sources.forEach((s, i) => (fromTable[s] = quotes[i]));
   }
   assert.deepEqual(fromTable, REASONS_PT);
-}));
+});
 
 test("en.ts: um motivo traduzido para cada motivo PT, sem chave a mais", () => {
   assert.deepEqual(Object.keys(en.reasons).sort(), Object.keys(REASONS_PT).sort());

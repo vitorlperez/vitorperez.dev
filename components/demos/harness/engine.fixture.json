@@ -1,0 +1,41 @@
+{
+  "$comment": "Trechos copiados das fontes de pesquisa locais (docs/, fora do git): a linha citada por cada evento de revisão (docs/pesquisa/qa/<arquivo>:<linha>) e as linhas E1–E10 da tabela §3 de docs/pesquisa/direcao-ia-curiosidades.md. Snapshot de 2026-12-04; o teste lê daqui para rodar num clone limpo.",
+  "qaLines": {
+    "e1-codigo.md:5": "# Revisão adversarial E1 (commit 7385244) — veredito: REPROVADO (condicional)",
+    "e1-codigo-r2.md:5": "# Revisão E1 — rodada 2 (commit ce4c343) — veredito: APROVADO",
+    "e1-visual.md:5": "# Veredito: APROVADO (E1 scaffold)",
+    "e2-fatos-r1.md:5": "# Veredito: REPROVADO (corrigíveis em poucas linhas; refazer a checagem após o ajuste)",
+    "e2-fatos-r2.md:5": "# Rodada 2: APROVADO",
+    "e3-codigo-r1.md:7": "**Veredito: APROVADO** (0 críticos, 4 avisos). O que mudaria minha opinião: um teste em navegador real mostrando que o Framer baixa no mount, ou que o atalho `/` dispara dentro de um campo de texto. Ambos estão corretos pela análise estática.",
+    "e3-visual-r1.md:5": "# REVISÃO VISUAL E3 (shell e navegação) — APROVADO",
+    "e4-codigo-r1.md:7": "**Veredito: REPROVADO** (corrigir os avisos 1 e 2 e reenviar; os demais podem seguir junto). **0 críticos, 5 avisos.**",
+    "e4-visual-r1.md:7": "**Veredito: REPROVADO.** A base é boa. Os itens abaixo são de correção pequena e localizada.",
+    "e4-hero-r2.md:7": "**Veredito: APROVADO.** Todos os achados da r1 estão fechados, em `npm run dev` (StrictMode, :3106) e no build de produção (`serve out`, :3107). Nada que passou na r1 regrediu. Há 2 achados novos, ambos de conteúdo (E2) e não bloqueantes.",
+    "e5-visual-r1.md:5": "# REVISÃO VISUAL E5 (Arquivio, commit 828111c): REPROVADO",
+    "e5-codigo-r1.md:7": "**VEREDITO: APROVADO COM RESSALVAS** (0 críticos, 5 avisos). Nenhum bloqueador de correção/a11y. Um item de orçamento (A1) precisa de decisão do piloto/diretor: se o \"≤ 40 KB gz\" do §6.1 for lido como payload total da demo (com Framer), está estourado; se for o código próprio, passa.",
+    "e5-r3-conferencia.md:5": "# Conferência E5 r3 (commit 8561408) — APROVADO",
+    "e6-visual-r1.md:5": "# REVISOR-VISUAL · E6 Experiência (commit 009e105) — REPROVADO",
+    "e6-codigo-r1.md:5": "# REVIEWER · E6 Experiência (009e105 + 0dbb452): APROVADO",
+    "e7-revisao-r1.md:5": "# Revisão visual — E7 Demo Estoca (7942e3f): APROVADO (com ressalvas)",
+    "e8-revisao-r1.md:5": "# E8 Allstacks (fa40b5f), revisão visual: REPROVADO",
+    "e8-r2-conferencia.md:5": "# E8 Allstacks r2 (60ad2c7), conferência no navegador: APROVADO",
+    "e9-codigo.md:8": "- IMPORTANTE CloudiabotView.tsx:90 (faixa morta 37px, `@2xl` consultava o /chat) — CORRIGIDO: `@container/demo` + `@2xl/demo:`; log com `h-0 grow` em 2 colunas. Medido em 900/1280/1440 (pt e en, com e sem RM): chatH = rightH = 479,4 e faixa abaixo das respostas = 1px (só a borda; era 37). Coluna única em 360/390/1024 intacta.",
+    "e9-visual.md:10": "- **F1 (média), pop do horário morto: CORRIGIDO.** O balão \"08:30\" nasce com escala 0,900, tem máximo de 1,0098 e assenta em 1, com easing `cubic-bezier(.34,1.56,.64,1)`. São 118 amostras por rAF, em 1440 PT. Antes: 0,98 → 1,00 com ease-out. O check continua desenhando por stroke-dashoffset 16 → 0 em ≈630 ms (150 ms de delay + 480 ms). Com reduced-motion o pop não passa de 1 (a transição global zera, e nenhum balão anima).",
+    "e9-codigo.md:5": "APROVADO (r2, commit 8a8fc72, worktree /tmp novo, build próprio, removido no fim)",
+    "e9-visual.md:5": "APROVADO — E9 r2 (8a8fc72). Todos os achados da r1 resolvidos ou mantidos de propósito; nenhuma regressão. Só 1 nota informativa (foco depois de reiniciar pelo cabeçalho).",
+    "e10-codigo-r1.md:5": "APROVADO",
+    "e10-visual-r1.md:5": "APROVADO — E10 base (Projetos + Sobre/Contato, 09c1dea). Não há achado bloqueante. Há 2 menores (baixa) e 3 observações, listados abaixo."
+  },
+  "table3Rows": [
+    "| **E1 Scaffold** | feat `7385244` · código r1 **REPROVADO** (`e1-codigo.md:5`) · fix `ce4c343` · código r2 **APROVADO** (`e1-codigo-r2.md:5`) · visual **APROVADO** (`e1-visual.md:5`) | r1: \"Framer no caminho inicial e fonte latin-ext a mais; First Load de 151,6 KB gz\" (`e1-codigo.md:3`) |",
+    "| **E2 Conteúdo** | feat `9e5f2cf` · fatos r1 **REPROVADO** (`e2-fatos-r1.md:5`) · fix `dafc474` · fix `2f69eec` · fatos r2 **APROVADO** (`e2-fatos-r2.md:5`) · fix `5785037` · fix `943ce56` · feat `fa52b42` | r1: \"5 erros de fato, como 'LLMs há 5+ anos' e 'primeiro emprego'\" (`e2-fatos-r1.md:3`) |",
+    "| **E3 Shell** | feat `0bb2537` · código r1 **APROVADO** (`e3-codigo-r1.md:7`) · visual r1 **APROVADO** (`e3-visual-r1.md:5`) · fix `0527dfd` | — |",
+    "| **E4 Hero** | feat `d0f2201` · código r1 **REPROVADO** (`e4-codigo-r1.md:7`) · visual r1 **REPROVADO** (`e4-visual-r1.md:7`) · fix `9246ef7` · r2 **APROVADO** (`e4-hero-r2.md:7`) | código: \"sublinhado da citação preso após 2 cliques; intro trava no StrictMode\" (`e4-codigo-r1.md:3`) · visual: \"resposta errada confiante e anel de foco gigante\" (`e4-visual-r1.md:3`) |",
+    "| **E5 Arquivio** | feat `828111c` · visual r1 **REPROVADO** (`e5-visual-r1.md:5`) · fix `8f84e96` · código r1 **APROVADO COM RESSALVAS** (`e5-codigo-r1.md:7`) · fix `8561408` · conferência r3 **APROVADO** (`e5-r3-conferencia.md:5`) | visual: \"foco perdido ao fechar documento; fallback de 1 linha; contraste 4,00:1\" (`e5-visual-r1.md:3`) · ressalva: \"demo baixava 63,7 KB gz contra a meta de 40\" (`e5-codigo-r1.md:3`) |",
+    "| **E6 Experiência** | feat `009e105` · visual r1 **REPROVADO** (`e6-visual-r1.md:5`) · fix `0dbb452` · código r1 **APROVADO** (`e6-codigo-r1.md:5`) · fix `6f29f0f` · fix `d84d119` | visual: \"citação do hero aterrissa errado na rolagem suave\" (`e6-visual-r1.md:3`) |",
+    "| **E7 Estoca** | feat `7942e3f` · visual r1 **APROVADO COM RESSALVAS** (`e7-revisao-r1.md:5`) · fix `eeb7b02` | ressalva: \"réplica no First Load: +4,6 KiB para todo visitante\" (`e7-revisao-r1.md:3`) |",
+    "| **E8 Allstacks** | feat `fa40b5f` · visual r1 **REPROVADO** (`e8-revisao-r1.md:5`) · fix `60ad2c7` · conferência r2 **APROVADO** (`e8-r2-conferencia.md:5`) | visual: \"a janela salta 29–80 px entre perguntas\" (`e8-revisao-r1.md:3`) |",
+    "| **E9 Cloudiabot** | feat `30734aa` · código r1 **ACHADOS** (`e9-codigo.md:8`) · visual r1 **ACHADOS** (`e9-visual.md:10`) · fix `8a8fc72` · código r2 **APROVADO** (`e9-codigo.md:5`) · visual r2 **APROVADO** (`e9-visual.md:5`) | código: \"faixa vazia de 37 px; JSON com 2 px de rolagem\" (`e9-codigo.md:8-9`) · visual: \"o 'pop' do horário não aparecia\" (`e9-visual.md:10`). O veredito da r1 não consta em `qa/`, então **não** chamar de REPROVADO. |",
+    "| **E10 Projetos + Contato** | feat `09c1dea` · código r1 **APROVADO** (`e10-codigo-r1.md:5`) · visual r1 **APROVADO** (`e10-visual-r1.md:5`) | — |"
+  ]
+}

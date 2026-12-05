@@ -39,7 +39,7 @@ const dict: SiteDict = {
   hero: {
     name: "Vitor Perez",
     role: "Engenheiro de software, back-end e IA",
-    tagline: "Python há 5+ anos: Django, FastAPI e Flask. Desde 2025, LLMs e agentes em produtos reais.",
+    tagline: "Python há 5+ anos: Django, FastAPI e Flask. LLMs e agentes desde 2025.",
     current: "Hoje, na Reino Capital. Antes, Allstacks, Estoca, Cloudiabot e Wasion.",
     avatarAlt: "Retrato de Vitor Perez",
     companies: [
@@ -195,7 +195,7 @@ const dict: SiteDict = {
         "estoca", "logistica", "trabalhou estoca", "erp", "erps", "transportadora", "transportadoras", "microsservicos", "csv", "arquivos csv", "assincrono", "processamento assincrono", "portal do cliente", "america latina",
       ],
       answer:
-        "Fui full stack com foco em back-end: microsserviços integrando ERPs e transportadoras, multi-tenant em Django e processamento assíncrono de CSVs com capacidade para uns 100 a 1.000 arquivos por dia.",
+        "Fui full stack: microsserviços integrando ERPs e transportadoras, multi-tenant em Django e CSVs assíncronos, com capacidade para 100 a 1.000 arquivos por dia (estimativa).",
       citations: [{ label: "Estoca", href: "#experiencia-estoca" }],
     },
     {

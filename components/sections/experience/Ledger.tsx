@@ -356,7 +356,7 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
    * objeto novo a cada evento tratado: re-renderiza mesmo quando o filtro já era aquele, e o efeito
    * abaixo depende só dele, então um chip da própria seção nunca herda um pedido velho.
    */
-  const [rowsRequest, setRowsRequest] = useState<{ tech: string } | null>(null);
+  const [rowsRequest, setRowsRequest] = useState<{ tech: string; focusStatus: boolean } | null>(null);
 
   // X5 · faixa de stack do hero (S1): o runtime despacha pa:filter com o nome exato da tecnologia
   // e já rola até #experiencia. Aplica (não alterna) e anuncia; nome fora da lista é ignorado. Um
@@ -365,7 +365,11 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
     const onFilter = (e: Event) => {
       const t = (e as CustomEvent<unknown>).detail;
       if (typeof t !== "string" || !techs.includes(t)) return;
-      setRowsRequest({ tech: t });
+      // B4: filtro pedido pelo teclado num item de especialidades (o evento sai síncrono do clique,
+      // então o link ainda é o foco). O foco vai para o status, senão o próximo Tab volta ao bloco.
+      const src = document.activeElement;
+      const focusStatus = !!src?.closest("#experiencia-especialidades") && src.matches(":focus-visible");
+      setRowsRequest({ tech: t, focusStatus });
       applyTech(t);
     };
     window.addEventListener(FILTER_EVENT, onFilter);
@@ -384,6 +388,7 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
     const row = first ? rowRefs.current.get(first.id) : undefined;
     const status = document.getElementById("experiencia-status");
     if (!row || !status) return;
+    if (rowsRequest.focusStatus) status.focus({ preventScroll: true });
     const statusTop = status.getBoundingClientRect().top;
     const gap = row.getBoundingClientRect().top - statusTop;
     const section = document.getElementById("experiencia");
@@ -437,7 +442,12 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
         </ul>
         {skills}
         {/* Visível quando há filtro (é a resposta "LangChain: usado na Allstacks"); ao limpar, só anuncia. */}
-        <p id="experiencia-status" role="status" className={cx("mt-4 min-h-6 scroll-mt-6 text-base text-papel-50", tech === null && "sr-only")}>
+        <p
+          id="experiencia-status"
+          role="status"
+          tabIndex={-1}
+          className={cx("mt-4 min-h-6 scroll-mt-6 text-base text-papel-50", tech === null && "sr-only")}
+        >
           {status}
         </p>
       </div>

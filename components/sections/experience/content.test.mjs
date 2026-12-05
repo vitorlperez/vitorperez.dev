@@ -61,3 +61,12 @@ test("PT e EN: mesmas faixas (min/max) e mesmas especialidades por área", () =>
   };
   assert.deepEqual(linked(pt), linked(en));
 });
+
+test("Incidentes da Estoca: sempre o par 25%–50%, nunca só um extremo (PT e EN)", () => {
+  for (const [dict, pair] of [[pt, "25% a 50%"], [en, "25% to 50%"]]) {
+    const all = texts(dict).filter((t) => /\b(25|50)%/.test(t));
+    const withPair = all.filter((t) => t.includes(pair));
+    assert.ok(withPair.length >= 2, `"${pair}" deveria aparecer na linha e no ask`);
+    for (const t of all) assert.doesNotMatch(t.split(pair).join(""), /\b(25|50)%/, t);
+  }
+});

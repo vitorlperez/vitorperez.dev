@@ -12,7 +12,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const CD = process.env.CD_ROOT;
 if (!CD) {
   console.error(
-    'youtube-thumbs: defina CD_ROOT com a pasta pasta-fonte (a que contém canal-terror-regras/).\n' +
+    'youtube-thumbs: defina CD_ROOT com a pasta-fonte (a que contém canal-terror-regras/).\n' +
       '  Ex.: CD_ROOT="/caminho/para/pasta-fonte" node scripts/media/youtube-thumbs.mjs',
   );
   process.exit(1);

@@ -260,6 +260,25 @@ export type SiteDict = {
   workflow: {
     title: string;                 // "Fluxo com IA" / "AI workflow"
     lead: string;                  // 1 frase
+    /** v3: diagrama "tipo vídeo" do pedido de ponta a ponta (opcional até a A2). */
+    flow?: {
+      title: string;
+      nodes: {
+        request: string; pilot: string; agents: [string, string, string]; review: string;
+        delivery: [string, string]; rejected: string; approved: string;
+      };
+      steps: { term: string; text: string }[]; // exatamente 7
+    };
+    /** v3: "O que há por trás", no lugar de `herdr` e `harness` (opcional até a A2). */
+    how?: {
+      title: string;
+      body: string[];
+      roles: {
+        label: string; note: string;
+        list: { id: string; model: string; does: string; skills: string[] }[];
+      };
+      links: LinkItem[];
+    };
     /**
      * V10: o Herdr + hh à vista. Papéis globais e skills = saída de `hh config`; descrição de cada
      * skill = frontmatter do SKILL.md dela. O esforço é um medidor (texto só para leitor de tela).
@@ -285,6 +304,8 @@ export type SiteDict = {
       steps: { label: string; code: string }[];        // passos do README do repo
       prompt: { title: string; text: string; copyLabel: string }; // texto literal de PROMPT.md
       repo: LinkItem;                                  // repo público do harness
+      /** v3: os 2 links (hh no GitHub e herdr.dev); substitui `repo` (opcional até a A2). */
+      links?: LinkItem[];
     };
     /** Skills próprias do Vitor (só as dele). */
     skills?: { name: string; description: string }[];

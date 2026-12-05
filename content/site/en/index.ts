@@ -322,7 +322,7 @@ const dict: SiteDict = {
         "claude", "workflow", "automation", "behind the scenes", "pilot",
       ],
       answer:
-        "I built hh, a layer on top of Herdr (third-party): a pilot delegates and accepts only with a separate reviewer's evidence. I use it at Reino Capital and here.",
+        "I work with AI agents as a team: one coordinates, others do the work and another reviews; I accept only with proof. I use it at Reino Capital and used it here.",
       citations: [
         { label: "Herdr", href: "#fluxo" },
         { label: "Behind the scenes", href: "#fluxo-bastidores" },
@@ -336,7 +336,7 @@ const dict: SiteDict = {
         "haiku", "sonnet", "opus", "reviewer", "plan",
       ],
       answer:
-        "Herdr is a third-party open source program (herdr.dev) where AI agents run in the terminal. hh, which I wrote in Python, is a layer on it, not a fork.",
+        "Herdr is a third-party open source program (herdr.dev) for running AI agents in the terminal. hh, which I wrote in Python, organizes those agents on top of it.",
       citations: [{ label: "Herdr", href: "#fluxo" }],
     },
     {
@@ -549,7 +549,53 @@ const dict: SiteDict = {
   },
   workflow: {
     title: "AI workflow",
-    lead: "I use AI agents as a team, with a pilot that delegates.",
+    lead: "I work with AI agents as a team: one coordinates, others do the work and another checks it.",
+    flow: {
+      title: "How a request of mine becomes a delivery",
+      nodes: {
+        request: "I ask",
+        pilot: "Pilot",
+        agents: ["code", "copy", "tests"],
+        review: "Reviewer",
+        delivery: ["Delivery", "with proof"],
+        rejected: "✗ rejected: back",
+        approved: "✓ approved",
+      },
+      steps: [
+        { term: "Request", text: "I describe what I want." },
+        { term: "Pilot", text: "One agent splits the request into tasks and writes no code. On big ones, I approve the plan." },
+        { term: "Agents", text: "Each task goes to an agent with its own role and model." },
+        { term: "Review", text: "Another agent, not the one who did the task, checks the result." },
+        { term: "Back", text: "If it rejects, the task returns with the problems listed." },
+        { term: "Approval", text: "It passes only with proof: a test run, a screenshot or a command with its result." },
+        { term: "Delivery", text: "The pilot gathers the proofs and hands it to me." },
+      ],
+    },
+    how: {
+      title: "What's underneath",
+      body: [
+        "The agents run on Herdr, a third-party open source program (herdr.dev) for using AI agents in the terminal. On top of it I wrote hh, a Python command-line tool of about 3,000 lines that gives each agent a role, its own instructions and the cheapest model that can do the job (Haiku, Sonnet or Opus).",
+        "Each big task gets an isolated copy of the repository, so I work on several at once, coming from Linear or Jira. None is implemented without the plan I approved; if the plan changes, it comes back to me.",
+      ],
+      roles: {
+        label: "See the 8 roles",
+        note: "Each role carries skills, ready-made instructions for one type of work. The ones I use are third-party.",
+        list: [
+          { id: "pilot", model: "opus", does: "Plans, delegates and verifies. Never executes.", skills: [] },
+          { id: "scout", model: "haiku", does: "Researches and maps, read-only.", skills: [] },
+          { id: "builder", model: "sonnet", does: "Implements, tests and commits.", skills: ["oc-blackbox", "oc-stamp"] },
+          { id: "reviewer", model: "sonnet", does: "Reviews the changes, never edits.", skills: ["advanced-evaluation", "pr-review-toolkit"] },
+          { id: "runner", model: "haiku", does: "Builds, tests and logs.", skills: [] },
+          { id: "writer", model: "sonnet", does: "Writes docs and copy.", skills: [] },
+          { id: "architect", model: "opus", does: "Escalation only: a hard decision or a stuck bug.", skills: ["agent-harness-construction"] },
+          { id: "harness-smith", model: "opus", does: "Tunes roles and skills.", skills: ["oc-route", "agent-harness-construction", "advanced-evaluation"] },
+        ],
+      },
+      links: [
+        { label: "hh repository on GitHub", href: "https://github.com/vitorlperez/herdr-harness" },
+        { label: "Official Herdr", href: "https://herdr.dev" },
+      ],
+    },
     harness: {
       title: "Herdr and hh",
       lead: "Herdr is a third-party, open source program where AI agents run in the terminal. hh, which I built on top of it, is a harness: rules and roles that organize the agents (who plans, implements and reviews). Skills are ready-made instructions for one task.",
@@ -613,8 +659,8 @@ const dict: SiteDict = {
       ],
     },
     setup: {
-      title: "Reproduce my setup",
-      lead: "Herdr is third-party and stays as it is. What I built on top of it is the hh harness, a layer and not a fork: roles, a pilot, lanes with a plan lock, and tasks linked to Linear and Jira. Install the official Herdr, then my layer, or paste the prompt below into Claude Code and let it do it step by step. Requirements: macOS, Python 3.9+, git, Claude Code logged in by you, herdr-app (for hh pilot, hh lane and hh shot) and ~/.local/bin on PATH. Read the repo README first: some hh commands check the usage of your Claude Code accounts.",
+      title: "Copy my setup",
+      lead: "Paste this prompt into Claude Code to build the same environment. It installs the official Herdr and hh, tells you before each step and stops when it needs you. It needs macOS, Python 3.9+ and git. Read the repository README first: some hh commands check the usage of your Claude Code accounts.",
       steps: [
         { label: "1. Install herdr-core (hc), official", code: "curl -fsSL https://releases.herdr.dev/core/install.sh | sh" },
         { label: "2. Install the Herdr app (herdr-app), official", code: "curl -fsSL https://releases.herdr.dev/app/install.sh | sh" },
@@ -628,18 +674,22 @@ const dict: SiteDict = {
         copyLabel: "Copy prompt",
       },
       repo: { label: "Harness repo on GitHub", href: "https://github.com/vitorlperez/herdr-harness" },
+      links: [
+        { label: "hh repository on GitHub", href: "https://github.com/vitorlperez/herdr-harness" },
+        { label: "Official Herdr", href: "https://herdr.dev" },
+      ],
     },
     method: {
       title: "On a Reino Capital project",
-      lead: "I use hh in a Herdr workspace of its own.",
+      lead: "I use the same method on a Reino Capital project.",
       facts: [
         {
           value: "12",
-          label: "product-team roles",
+          label: "roles of a product team",
         },
         {
           value: "9",
-          label: "lanes (parallel tasks) with mission, state and rounds",
+          label: "parallel tasks, each with a plan and reviews",
         },
         { value: "139", label: "deliveries logged" },
       ],
@@ -660,8 +710,8 @@ const dict: SiteDict = {
       },
     },
     herdrCase: {
-      title: "A real case: this version of the site",
-      lead: "Version 2 of this site came out of the flow below, with review at every step.",
+      title: "A real case: this site",
+      lead: "Version 2 of this site went through this flow. Across 7 workstreams, review rejected work 5 times before approving it.",
       flow: {
         title: "The flow",
         steps: [
@@ -686,19 +736,19 @@ const dict: SiteDict = {
       shots: {
         pilot: {
           name: "3:16 pm screenshot",
-          caption: "3:16 pm: I ask the pilot for this case. On the right, 3 agents working and 1 done (US$ 12 so far).",
+          caption: "3:16 pm: I ask the pilot for this case (left). On the right, 3 agents working and 1 done. Cost so far: US$ 12.",
           alt: "Herdr screenshot, in Portuguese: on the left, my conversation with the pilot in Claude Code; on the right, the mission and the crew with piloto, verificar-deploy-vercel, v1-fundacao-cor-ui and dirigir-v2-cor-foto-texto.",
         },
         crew: {
           name: "8:16 pm screenshot",
-          caption: "8:16 pm: build stages closed, 2 agents working (US$ 17).",
+          caption: "8:16 pm: build closed, 2 agents still working. Cost: US$ 17.",
           alt: "Herdr crew panel at 8:16 pm, in Portuguese: piloto and v2c-trocar-foto-blazer working; crew at 46M tokens and US$ 17.",
         },
         openFull: "View full size",
       },
       review: {
-        title: "A review that failed",
-        lead: "The Arquivio demo (V7) went through 3 rounds of the visual reviewer.",
+        title: "A close look at one rejection",
+        lead: "The Arquivio demo took 3 rounds of the visual reviewer.",
         rounds: [
           { label: "Round 1", approved: false, verdict: "Failed", text: "The demo header overlapped between 768 and 1024 px wide." },
           { label: "Round 2", approved: false, verdict: "Failed", text: "A container query helped, but it still overlapped between 770 and 850 px." },

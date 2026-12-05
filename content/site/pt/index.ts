@@ -877,7 +877,7 @@ const dict: SiteDict = {
       title: "O que os dados ensinaram",
       items: [
         { value: "3 → 89", label: "inscritos em ~2 semanas", asOf: "20/11 → ~03/12/2026" },
-        { value: "~90%", label: "das views vêm dos Shorts" },
+        { value: "~90%", label: "das views vêm dos Shorts (vídeos curtos)" },
         { value: "0,91% → 3,3%", label: "de CTR (cliques por exibição) após trocar a embalagem" },
         { value: "3 + ~10", label: "episódios e Shorts por semana" },
       ],

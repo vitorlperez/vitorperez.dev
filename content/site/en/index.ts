@@ -298,11 +298,11 @@ const dict: SiteDict = {
       id: "ia-trabalho",
       question: "How does he use AI at work?",
       keywords: [
-        "agent", "agents", "harness", "herdr", "hub financeiro",
+        "agent", "agents", "harness", "herdr",
         "claude", "workflow", "automation", "behind the scenes", "pilot",
       ],
       answer:
-        "He built hh, an add-on to third-party Herdr (not a fork): a pilot delegates and accepts only work with a separate reviewer's evidence. Used at hub financeiro and on this site.",
+        "He built hh, an add-on to third-party Herdr (not a fork): a pilot delegates and accepts only with a separate reviewer's evidence. Used at Reino Capital and on this site.",
       citations: [
         { label: "Herdr", href: "#fluxo" },
         { label: "Behind the scenes", href: "#fluxo-bastidores" },
@@ -566,7 +566,7 @@ const dict: SiteDict = {
         "The hh CLI, written in Python by Vitor (about 3,000 lines), handles roles, delegation, lanes and deliveries. Lanes let him work on several tasks at once, and hh links each one to Linear or Jira (hh lane set --source).",
         "Each role has its own model and effort, and the smallest one that gets it done wins: haiku, sonnet, opus, in that order of cost. The pilot accepts a delivery only with evidence: a separate reviewer's verdict, path:line, command and exit code. Round N of the reviewer receives only the diff and the open findings.",
         "In hh, each lane has its own git worktree. Implementation requires the approved, untouched plan (sha256), and a person approves it, never the agent.",
-        "At hub financeiro, hh runs in a Herdr Space of its own, with 12 product-team roles (planner, web/db/mobile dev, QA, code and security review, UX and pilot) and 9 lanes, each with a mission, state and rounds; on the larger ones, a plan or spec approved before implementing.",
+        "On a Reino Capital project, hh runs in a Herdr Space of its own, with 12 product-team roles (planner, web/db/mobile dev, QA, code and security review, UX and pilot) and 9 lanes, each with a mission, state and rounds; on the larger ones, a plan or spec approved before implementing.",
       ],
       stack: ["Python", "Claude Code", "git worktrees", "skills"],
       links: [
@@ -599,8 +599,8 @@ const dict: SiteDict = {
       repo: { label: "Harness repo on GitHub", href: "https://github.com/vitorlperez/herdr-harness" },
     },
     method: {
-      title: "At hub financeiro",
-      lead: "hub financeiro runs hh in a Herdr Space of its own.",
+      title: "On a Reino Capital project",
+      lead: "The project runs hh in a Herdr Space of its own.",
       facts: [
         {
           value: "12",
@@ -912,7 +912,7 @@ Python, Django, FastAPI and LLMs. 5+ years of experience. Fluent professional En
 - Arquivio (personal project): a document-intelligence platform. Connects Google Drive, OneDrive, Notion and ClickUp; text and semantic search; AI-assisted questions over indexed documents. FastAPI, Celery, Redis, PostgreSQL, React 19, Next.js. https://github.com/vitorlperez/Document-AI
 
 ## AI workflow
-- Built the hh harness, an add-on (not a fork) on top of Herdr (third-party open source), with its own Python CLI: a pilot delegates to workers and accepts only with evidence from a separate reviewer. Used at hub financeiro and to build this site.
+- Built the hh harness, an add-on (not a fork) on top of Herdr (third-party open source), with its own Python CLI: a pilot delegates to workers and accepts only with evidence from a separate reviewer. Used on a Reino Capital project and to build this site.
 
 ## Results (reported by Vitor)
 - 10x faster Django view by swapping .all() for prefetching.

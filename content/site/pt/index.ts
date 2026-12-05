@@ -297,11 +297,11 @@ const dict: SiteDict = {
       id: "ia-trabalho",
       question: "Como ele usa IA no trabalho?",
       keywords: [
-        "agente", "agentes", "harness", "herdr", "hub financeiro",
+        "agente", "agentes", "harness", "herdr",
         "claude", "fluxo", "automacao", "bastidores", "piloto", "workflow",
       ],
       answer:
-        "Criou o harness hh, add-on (não fork) do Herdr (de terceiros): um piloto delega a agentes e só aceita com evidência de revisor separado. Usa no hub financeiro e neste site.",
+        "Criou o harness hh, add-on (não fork) do Herdr (de terceiros): um piloto delega e só aceita com evidência de revisor separado. Usa na Reino Capital e neste site.",
       citations: [
         { label: "Herdr", href: "#fluxo" },
         { label: "Bastidores", href: "#fluxo-bastidores" },
@@ -565,7 +565,7 @@ const dict: SiteDict = {
         "A CLI hh, escrita em Python pelo Vitor (cerca de 3 mil linhas), cuida de papéis, delegação, esteiras e entregas. As esteiras permitem atuar em várias tasks ao mesmo tempo, e o hh liga cada uma ao Linear ou ao Jira (hh lane set --source).",
         "Cada papel tem modelo e esforço próprios, e vale o menor que dá conta: haiku, sonnet, opus, nessa ordem de custo. O piloto aceita uma entrega só com evidência: veredito de revisor separado, path:linha, comando e exit code. A rodada N do revisor recebe só o diff e os achados abertos.",
         "Nas esteiras (lanes) do hh, cada uma tem worktree git próprio. A implementação exige o plano aprovado e intacto (sha256), e quem aprova é a pessoa, nunca o agente.",
-        "No hub financeiro, o hh roda num Space próprio do Herdr, com 12 papéis de equipe de produto (planejador, dev web/db/mobile, QA, revisão de código e de segurança, UX e piloto) e 9 esteiras, cada uma com missão, estado e rodadas; nas maiores, plano ou spec aprovado antes de implementar.",
+        "Num projeto da Reino Capital, o hh roda num Space próprio do Herdr, com 12 papéis de equipe de produto (planejador, dev web/db/mobile, QA, revisão de código e de segurança, UX e piloto) e 9 esteiras, cada uma com missão, estado e rodadas; nas maiores, plano ou spec aprovado antes de implementar.",
       ],
       stack: ["Python", "Claude Code", "git worktrees", "skills"],
       links: [
@@ -598,8 +598,8 @@ const dict: SiteDict = {
       repo: { label: "Repo do harness no GitHub", href: "https://github.com/vitorlperez/herdr-harness" },
     },
     method: {
-      title: "No hub financeiro",
-      lead: "O hub financeiro roda o hh num Space próprio do Herdr.",
+      title: "Num projeto da Reino Capital",
+      lead: "O projeto roda o hh num Space próprio do Herdr.",
       facts: [
         {
           value: "12",
@@ -911,7 +911,7 @@ Python, Django, FastAPI e LLMs. Mais de 5 anos de experiência. Inglês profissi
 - Arquivio (projeto pessoal): plataforma de inteligência documental. Conecta Google Drive, OneDrive, Notion e ClickUp; busca textual e semântica; perguntas com IA sobre os documentos indexados. FastAPI, Celery, Redis, PostgreSQL, React 19, Next.js. https://github.com/vitorlperez/Document-AI
 
 ## Fluxo com IA
-- Criou o harness hh, um add-on (não um fork) sobre o Herdr (open source, de terceiros), com CLI própria em Python: um piloto delega a workers e só aceita com evidência de revisor separado. Usado no hub financeiro e na construção deste site.
+- Criou o harness hh, um add-on (não um fork) sobre o Herdr (open source, de terceiros), com CLI própria em Python: um piloto delega a workers e só aceita com evidência de revisor separado. Usado num projeto da Reino Capital e na construção deste site.
 
 ## Resultados (relatados pelo Vitor)
 - 10x de performance numa view Django ao trocar .all() por prefetch.

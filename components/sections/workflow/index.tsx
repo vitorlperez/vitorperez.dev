@@ -17,7 +17,7 @@ import { getWorkflowStrings } from "./strings";
 
 /**
  * Fluxo com IA (direcao-ia-curiosidades.md §2, E10c; direcao-v2 §3.2–3.3, V5). Server component:
- * à vista ficam os 4 princípios do hh, os 3 números do hub financeiro e 2 botões. Os 2 únicos modais do
+ * à vista ficam os 4 princípios do hh, os 3 números do projeto da Reino Capital e 2 botões. Os 2 únicos modais do
  * site moram aqui: "Como funciona o hh" (o texto do Herdr/hh, a stack e os links) e "Reproduzir meu
  * setup" (requisitos, passos, skills, prompt e links; `#setup` abre na carga). O conteúdo dos dois
  * é HTML do servidor dentro do <dialog>; a ilha é só o Dialog (≤ 1 KB gz) e o CopyButton.

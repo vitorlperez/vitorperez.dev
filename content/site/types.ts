@@ -272,7 +272,7 @@ export type SiteDict = {
       principles: DefinitionItem[];// exatamente 4 (A3/A4, A5, A6/A7)
     };
     method: {
-      title: string;               // "No hub financeiro"
+      title: string;               // "Num projeto da Reino Capital"
       lead: string;                // 1 frase
       facts: FactLine[];           // exatamente 3 (A9–A11)
     };

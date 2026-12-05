@@ -100,7 +100,7 @@ const dict: SiteDict = {
       id: "reino",
       question: "What do you do at Reino Capital?",
       keywords: [
-        "reino", "reino capital", "r.a.i", "rai", "open finance", "financial app", "investments",
+        "reino", "work reino", "works reino", "r.a.i", "rai", "open finance", "financial app", "investments",
         "investing", "cvm", "hub", "advisory",
       ],
       answer:

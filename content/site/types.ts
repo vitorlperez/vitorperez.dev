@@ -232,8 +232,7 @@ export type SiteDict = {
     };
     method: {
       title: string;               // "Num projeto da REINO®"
-      lead: string;                // 1 frase
-      facts: FactLine[];           // exatamente 3 (A9–A11)
+      lead: string;                // 1–2 frases, qualitativas (sem número)
     };
     /** "Copie o meu setup" (#setup): só o prompt literal do repo herdr-harness, para copiar e colar. */
     setup: {

@@ -1,14 +1,13 @@
 import HarnessDemo from "@/components/demos/harness";
 import { HarnessCaption, HarnessReplica } from "@/components/demos/harness/HarnessReplica";
 import { rejectedCount } from "@/components/demos/harness/engine";
-import { cx } from "@/components/ui/cx";
 import { Disclosure } from "@/components/ui/Disclosure";
 import type { SectionProps } from "@/content/site/types";
 import { getUiStrings } from "@/lib/i18n/ui";
 import { FlowFilm } from "./FlowFilm";
 import { HerdrCase } from "./HerdrCase";
 import { HowItWorks } from "./HowItWorks";
-import { RuleHeading, fadeSiblings, row } from "./ledger";
+import { RuleHeading } from "./ledger";
 import { OpenOnHash } from "./OpenOnHash";
 import { WorkflowSetup } from "./Setup";
 import { getWorkflowStrings } from "./strings";
@@ -48,21 +47,6 @@ export default async function WorkflowSection({ dict, lang }: SectionProps) {
         <div className="mt-14">
           <RuleHeading>{method.title}</RuleHeading>
           <p className="measure mt-4 text-base text-papel-300">{method.lead}</p>
-          <ul className={cx("mt-4 border-b border-linha-700", fadeSiblings)}>
-            {method.facts.map((f, i) => (
-              <li
-                key={f.label}
-                {...row(i)}
-                className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-baseline gap-x-4 border-t border-linha-700 py-4 sm:gap-x-6"
-              >
-                <span className="text-lg font-semibold text-papel-50 tabular-nums">{f.value}</span>
-                <p className="text-papel-300">
-                  {f.label}
-                  {f.asOf ? <span className="text-papel-400"> ({f.asOf})</span> : null}
-                </p>
-              </li>
-            ))}
-          </ul>
         </div>
 
         <WorkflowSetup setup={workflow.setup} ui={ui} />

@@ -415,7 +415,7 @@ const dict: SiteDict = {
     skills: {
       label: "See skills by area",
       groups: [
-        { area: "AI", items: ["LLM", "LangChain", "Agents", "Tool calling", "RAG", "Prompt and context engineering", "Structured outputs and validation", "Process automation"] },
+        { area: "AI", items: ["LLM", "LangChain", "Agents", "Tool calling", "RAG", "Prompt and context engineering", "Structured outputs and validation", "Process automation", "Hybrid search", "pgvector", "AI evals"] },
         { area: "Backend", items: ["Python", "Django", "FastAPI", "Flask", "REST", "Microservices", "Multi-tenant", "Asynchronous processing", "Pytest", "TDD"] },
         { area: "Data", items: ["PostgreSQL", "MySQL", "MariaDB", "MongoDB", "SQLAlchemy", "Redis"] },
         { area: "Cloud and DevOps", items: ["AWS", "AWS Lambda", "ECS", "RDS", "CloudWatch", "Step Functions", "Docker", "CI/CD", "GitHub Actions", "CircleCI", "Datadog"] },
@@ -439,7 +439,7 @@ const dict: SiteDict = {
           "I ship portal and app in parity: real processing steps (SSE), clarifying questions and push with the app closed.",
           "I maintain recall and quality evals, with a verifier that blocks numbers not grounded in the data.",
         ],
-        stack: ["TypeScript", "Next.js", "React Native", "Expo", "PostgreSQL", "pgvector", "LLM", "RAG", "SSE"],
+        stack: ["TypeScript", "Next.js", "React Native", "Expo", "PostgreSQL", "pgvector", "LLM", "RAG", "Hybrid search", "AI evals", "SSE"],
       },
       {
         id: "allstacks",
@@ -643,18 +643,7 @@ const dict: SiteDict = {
     },
     method: {
       title: "On a REINO® project",
-      lead: "I use the same method on a REINO® project.",
-      facts: [
-        {
-          value: "12",
-          label: "roles of a product team",
-        },
-        {
-          value: "9",
-          label: "parallel tasks, with a mission, a status and reviews",
-        },
-        { value: "139", label: "deliveries logged" },
-      ],
+      lead: "I use the same method on a REINO® project: one agent coordinates, others implement, and an independent review accepts only with proof.",
     },
     behindTheScenes: {
       title: "Behind the scenes of this site",

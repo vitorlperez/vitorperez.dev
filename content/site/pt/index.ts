@@ -414,7 +414,7 @@ const dict: SiteDict = {
     skills: {
       label: "Ver especialidades por área",
       groups: [
-        { area: "IA", items: ["LLM", "LangChain", "Agentes", "Tool calling", "RAG", "Prompt e context engineering", "Saídas estruturadas e validação", "Automação de processos"] },
+        { area: "IA", items: ["LLM", "LangChain", "Agentes", "Tool calling", "RAG", "Prompt e context engineering", "Saídas estruturadas e validação", "Automação de processos", "Busca híbrida", "pgvector", "Evals de IA"] },
         { area: "Back-end", items: ["Python", "Django", "FastAPI", "Flask", "REST", "Microsserviços", "Multi-tenant", "Processamento assíncrono", "Pytest", "TDD"] },
         { area: "Dados", items: ["PostgreSQL", "MySQL", "MariaDB", "MongoDB", "SQLAlchemy", "Redis"] },
         { area: "Cloud e DevOps", items: ["AWS", "AWS Lambda", "ECS", "RDS", "CloudWatch", "Step Functions", "Docker", "CI/CD", "GitHub Actions", "CircleCI", "Datadog"] },
@@ -438,7 +438,7 @@ const dict: SiteDict = {
           "Entrego portal e app em paridade: etapas reais do processamento (SSE), perguntas de esclarecimento e push com o app fechado.",
           "Mantenho evals de recall e de qualidade, com um verificador que barra números sem base nos dados.",
         ],
-        stack: ["TypeScript", "Next.js", "React Native", "Expo", "PostgreSQL", "pgvector", "LLM", "RAG", "SSE"],
+        stack: ["TypeScript", "Next.js", "React Native", "Expo", "PostgreSQL", "pgvector", "LLM", "RAG", "Busca híbrida", "Evals de IA", "SSE"],
       },
       {
         id: "allstacks",
@@ -642,18 +642,7 @@ const dict: SiteDict = {
     },
     method: {
       title: "Num projeto da REINO®",
-      lead: "Uso o mesmo método num projeto da REINO®.",
-      facts: [
-        {
-          value: "12",
-          label: "papéis de uma equipe de produto",
-        },
-        {
-          value: "9",
-          label: "tarefas em paralelo, com missão, estado e revisões",
-        },
-        { value: "139", label: "entregas registradas" },
-      ],
+      lead: "Uso o mesmo método num projeto da REINO®: um agente coordena, outros implementam e uma revisão independente só aceita com prova.",
     },
     behindTheScenes: {
       title: "Bastidores deste site",

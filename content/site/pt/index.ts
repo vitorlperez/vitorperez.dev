@@ -17,8 +17,8 @@ const dict: SiteDict = {
   meta: {
     title: "Vitor Perez · Engenheiro de software, back-end e IA",
     description:
-      "Engenheiro de software, back-end e IA, hoje na Reino Capital. Python há 5+ anos (Django, FastAPI e Flask) e, desde 2025, LLMs e agentes em produtos reais. Pergunte ao arquivo e veja meu trabalho funcionando.",
-    ogImageAlt: "Vitor Perez de terno, ao lado do nome: engenheiro de software, back-end e IA, hoje na Reino Capital.",
+      "Engenheiro de software, back-end e IA, hoje na REINO®. Python há 5+ anos (Django, FastAPI e Flask) e, desde 2025, LLMs e agentes em produtos reais. Pergunte ao arquivo e veja meu trabalho funcionando.",
+    ogImageAlt: "Vitor Perez de terno, ao lado do nome: engenheiro de software, back-end e IA, hoje na REINO®.",
   },
   nav: {
     skipToContent: "Pular para o conteúdo",
@@ -40,11 +40,11 @@ const dict: SiteDict = {
     name: "Vitor Perez",
     role: "Engenheiro de software, back-end e IA",
     tagline: "Python há 5+ anos: Django, FastAPI e Flask. LLMs e agentes desde 2025.",
-    current: "Hoje, na Reino Capital. Antes, Allstacks, Estoca, Cloudiabot e Wasion.",
+    current: "Hoje, na REINO®. Antes, Allstacks, Estoca, Cloudiabot e Wasion.",
     avatarAlt: "Retrato de Vitor Perez",
     companies: [
       {
-        name: "Reino Capital",
+        name: "REINO®",
         href: "#experiencia-reino",
       },
       {
@@ -89,22 +89,22 @@ const dict: SiteDict = {
         "hoje", "agora", "atual", "atualmente", "trabalha", "emprego", "empresa", "cargo", "onde trabalha", "reino",
       ],
       answer:
-        "Sou engenheiro de software na Reino Capital desde 2026, no app financeiro da empresa. Antes, de jul/2025 a set/2026, fiz back-end e IA na Allstacks, empresa dos EUA.",
+        "Sou engenheiro de software na REINO® desde 2026, numa plataforma de gestão de patrimônio. Antes, de jul/2025 a set/2026, fiz back-end e IA na Allstacks, empresa dos EUA.",
       citations: [
-        { label: "Reino Capital", href: "#experiencia-reino" },
+        { label: "REINO®", href: "#experiencia-reino" },
         { label: "Allstacks", href: "#experiencia-allstacks" },
       ],
     },
     {
       id: "reino",
-      question: "O que você faz na Reino Capital?",
+      question: "O que você faz na REINO®?",
       keywords: [
         "reino", "trabalha reino", "r.a.i", "rai", "open finance", "app financeiro", "investimentos",
-        "cvm", "hub", "consultoria", "financas",
+        "consultoria", "financas", "patrimonio", "pgvector", "busca hibrida",
       ],
       answer:
-        "Sou engenheiro de software no app financeiro da Reino, um hub com Open Finance para controlar finanças e investimentos. Contribuo para o R.A.I., agente de IA do app.",
-      citations: [{ label: "Reino Capital", href: "#experiencia-reino" }],
+        "Sou engenheiro de software numa plataforma de gestão de patrimônio. Faço o R.A.I., assistente de IA para clientes: busca híbrida, privacidade por design e paridade entre portal e app.",
+      citations: [{ label: "REINO®", href: "#experiencia-reino" }],
     },
     {
       id: "multi-tenant",
@@ -134,9 +134,9 @@ const dict: SiteDict = {
         "passou", "curriculo", "reino", "estoca", "allstacks", "cloudiabot", "cloudia", "wasion",
       ],
       answer:
-        "Passei por cinco: Reino Capital (desde 2026, IA), Allstacks (jul/2025–set/2026, IA), Estoca (fev/2023–jun/2025, logística), Cloudiabot (set/2021–jan/2023, atendimento automatizado) e Wasion (estágio em 2021).",
+        "Passei por cinco: REINO® (desde 2026, IA), Allstacks (jul/2025–set/2026, IA), Estoca (fev/2023–jun/2025, logística), Cloudiabot (set/2021–jan/2023, atendimento automatizado) e Wasion (estágio em 2021).",
       citations: [
-        { label: "Reino Capital", href: "#experiencia-reino" },
+        { label: "REINO®", href: "#experiencia-reino" },
         { label: "Allstacks", href: "#experiencia-allstacks" },
         { label: "Estoca", href: "#experiencia-estoca" },
         { label: "Cloudiabot", href: "#experiencia-cloudiabot" },
@@ -162,7 +162,7 @@ const dict: SiteDict = {
         "perfil", "bio", "profissao",
       ],
       answer:
-        "Sou Vitor Perez, engenheiro de software em Manaus, com mais de 5 anos em Python. Hoje trabalho com IA na Reino Capital; antes, Allstacks, Estoca, Cloudiabot e Wasion.",
+        "Sou Vitor Perez, engenheiro de software em Manaus, com mais de 5 anos em Python. Hoje trabalho com IA na REINO®; antes, Allstacks, Estoca, Cloudiabot e Wasion.",
       citations: [
         { label: "Experiência", href: "#experiencia" },
         { label: "Contato", href: "#contato" },
@@ -216,9 +216,9 @@ const dict: SiteDict = {
         "llm", "llms", "inteligencia artificial", "generativa", "langchain", "rag", "openai", "gpt", "chatbot", "modelo", "tool calling", "function calling", "recuperacao de contexto", "retrieval", "prompt", "context engineering", "structured output", "saida estruturada",
       ],
       answer:
-        "LLMs são meu foco desde 2025. Na Allstacks, agentes com LangChain, tool calling e recuperação de contexto, com validação determinística; na Reino, contribuo para o R.A.I.; no Arquivio, busca semântica.",
+        "LLMs são meu foco desde 2025. Na Allstacks, agentes com LangChain, tool calling e recuperação de contexto, com validação determinística; na REINO®, faço a busca híbrida do R.A.I.; no Arquivio, busca semântica.",
       citations: [
-        { label: "Reino Capital", href: "#experiencia-reino" },
+        { label: "REINO®", href: "#experiencia-reino" },
         { label: "Allstacks", href: "#experiencia-allstacks" },
         { label: "Arquivio", href: "#arquivio" },
       ],
@@ -334,7 +334,7 @@ const dict: SiteDict = {
         "claude", "fluxo", "automacao", "bastidores", "piloto", "workflow",
       ],
       answer:
-        "Trabalho com agentes de IA como equipe: um coordena, outros fazem e outro revisa; só aceito com prova. Uso na Reino Capital e usei aqui.",
+        "Trabalho com agentes de IA como equipe: um coordena, outros fazem e outro revisa; só aceito com prova. Uso na REINO® e usei aqui.",
       citations: [
         { label: "Herdr", href: "#fluxo" },
         { label: "Bastidores", href: "#fluxo-bastidores" },
@@ -425,17 +425,20 @@ const dict: SiteDict = {
     entries: [
       {
         id: "reino",
-        company: "Reino Capital",
+        company: "REINO®",
         role: "Engenheiro de software",
         period: "2026 – presente",
-        context: "Consultoria de investimentos independente, credenciada pela CVM.",
+        context: "Fintech de consultoria e gestão de patrimônio.",
         summary:
-          "No app financeiro, um hub com Open Finance, contribuo para o R.A.I., o agente de IA.",
+          "Plataforma de gestão de patrimônio: portal, CRM e app. Faço o R.A.I., o assistente de IA para clientes.",
         highlights: [
-          "Atuo num projeto do app financeiro da Reino, um hub com Open Finance: o sistema regulado pelo Banco Central que reúne bancos e corretoras num só lugar.",
-          "Contribuo para o R.A.I., o agente de IA do app, que recomenda investimentos e tira dúvidas sobre investimentos.",
+          "Atuo numa plataforma de gestão de patrimônio: portal do cliente, CRM e app iOS e Android, num monorepo TypeScript.",
+          "No R.A.I., assistente de IA para clientes, fiz busca híbrida com pgvector (semântica e palavra-chave), com fallback e feature flag. Em avaliação rotulada, o recall@5 mais que dobrou.",
+          "Privacidade por design: dados pessoais e valores são mascarados antes de ir a um provedor externo, com consentimento e logs sem texto do usuário.",
+          "Entrego portal e app em paridade: etapas reais do processamento (SSE), perguntas de esclarecimento e push com o app fechado.",
+          "Mantenho evals de recall e de qualidade, com um verificador que barra números sem base nos dados.",
         ],
-        stack: [],
+        stack: ["TypeScript", "Next.js", "React Native", "Expo", "PostgreSQL", "pgvector", "LLM", "RAG", "SSE"],
       },
       {
         id: "allstacks",
@@ -638,8 +641,8 @@ const dict: SiteDict = {
       ],
     },
     method: {
-      title: "Num projeto da Reino Capital",
-      lead: "Uso o mesmo método num projeto da Reino Capital.",
+      title: "Num projeto da REINO®",
+      lead: "Uso o mesmo método num projeto da REINO®.",
       facts: [
         {
           value: "12",
@@ -900,8 +903,8 @@ Engenheiro de software, back-end e IA · Manaus, AM, Brasil · remoto
 Python, Django, FastAPI, Flask e LLMs. Mais de 5 anos de experiência. Inglês profissional completo.
 
 ## Hoje
-- Reino Capital (consultoria de investimentos independente, credenciada pela CVM) · Engenheiro de software · 2026 – presente.
-  App financeiro da Reino, um hub com Open Finance para controlar finanças e investimentos. Contribuo para o R.A.I., o agente de IA do app, que recomenda investimentos e tira dúvidas.
+- REINO® (fintech de consultoria e gestão de patrimônio) · Engenheiro de software · 2026 – presente.
+  Plataforma de gestão de patrimônio (portal do cliente, CRM e app iOS e Android), em monorepo TypeScript. No R.A.I., assistente de IA para clientes: busca híbrida com pgvector (recall@5 mais que dobrou em avaliação rotulada), privacidade por design, paridade entre portal e app (etapas em tempo real, esclarecimento, push) e evals.
 
 ## Experiência
 - Allstacks (EUA, projeto internacional, remoto) · Engenheiro de software, back-end e IA · jul/2025 – set/2026
@@ -917,7 +920,7 @@ Python, Django, FastAPI, Flask e LLMs. Mais de 5 anos de experiência. Inglês p
 - Arquivio (projeto pessoal): plataforma de inteligência documental. Conecta Google Drive, OneDrive, Notion e ClickUp; busca textual e semântica; perguntas com IA sobre os documentos indexados. FastAPI, Celery, Redis, PostgreSQL, React 19, Next.js. https://github.com/vitorlperez/Document-AI
 
 ## Fluxo com IA
-- Escrevi o hh, uma ferramenta de linha de comando em Python que roda por cima do Herdr (open source, de terceiros): um agente piloto divide o trabalho entre outros agentes e só aceita a entrega com a prova de um revisor separado. Uso num projeto da Reino Capital e usei na construção deste site.
+- Escrevi o hh, uma ferramenta de linha de comando em Python que roda por cima do Herdr (open source, de terceiros): um agente piloto divide o trabalho entre outros agentes e só aceita a entrega com a prova de um revisor separado. Uso num projeto da REINO® e usei na construção deste site.
 
 ## Resultados (relatados por mim)
 - 10x de performance numa view Django ao trocar .all() por prefetch.

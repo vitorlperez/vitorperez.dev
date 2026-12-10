@@ -16,7 +16,7 @@ import { getWorkflowStrings } from "./strings";
 /**
  * Fluxo com IA (direcao-v3-herdr.md §0). Server component, sem modais, de cima para baixo:
  * título + linha-guia → o diagrama tipo vídeo (#fluxo-diagrama, FlowFilm: relógio CSS, a única ilha
- * é Pausar/Repetir) → "O que há por trás" (#fluxo-como) → os 3 números do projeto da Reino Capital →
+ * é Pausar/Repetir) → "O que há por trás" (#fluxo-como) → os 3 números do projeto da REINO® →
  * "Copie o meu setup" (#setup, só o prompt) → o caso real deste site com os prints (#fluxo-caso) →
  * Bastidores (#fluxo-bastidores). A demo dos bastidores segue como ilha, FECHADA dentro de "Ver os
  * bastidores" (Disclosure, decisão do usuário na V5 r3): o LazyDemo só monta a demo quando o painel

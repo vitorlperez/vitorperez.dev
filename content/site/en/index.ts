@@ -18,8 +18,8 @@ const dict: SiteDict = {
   meta: {
     title: "Vitor Perez · Software Engineer, Backend & AI",
     description:
-      "Software engineer, backend and AI, now at Reino Capital. Python for 5+ years (Django, FastAPI and Flask) and, since 2025, LLMs and agents in real products. Ask the archive and see my work running.",
-    ogImageAlt: "Vitor Perez in a suit, next to his name: software engineer, backend and AI, now at Reino Capital.",
+      "Software engineer, backend and AI, now at REINO®. Python for 5+ years (Django, FastAPI and Flask) and, since 2025, LLMs and agents in real products. Ask the archive and see my work running.",
+    ogImageAlt: "Vitor Perez in a suit, next to his name: software engineer, backend and AI, now at REINO®.",
   },
   nav: {
     skipToContent: "Skip to content",
@@ -41,11 +41,11 @@ const dict: SiteDict = {
     name: "Vitor Perez",
     role: "Software Engineer, Backend & AI",
     tagline: "Python for 5+ years: Django, FastAPI and Flask. LLMs and agents since 2025.",
-    current: "Now at Reino Capital. Before: Allstacks, Estoca, Cloudiabot and Wasion.",
+    current: "Now at REINO®. Before: Allstacks, Estoca, Cloudiabot and Wasion.",
     avatarAlt: "Portrait of Vitor Perez",
     companies: [
       {
-        name: "Reino Capital",
+        name: "REINO®",
         href: "#experiencia-reino",
       },
       {
@@ -90,22 +90,22 @@ const dict: SiteDict = {
         "today", "currently", "present", "job", "works", "company", "role", "reino",
       ],
       answer:
-        "Since 2026 I'm a software engineer at Reino Capital, on its financial app. Before that, Jul 2025–Sep 2026, I did back end and AI at Allstacks, a US company.",
+        "Since 2026 I'm a software engineer at REINO®, on a wealth-management platform. Before that, Jul 2025–Sep 2026, I did back end and AI at Allstacks, a US company.",
       citations: [
-        { label: "Reino Capital", href: "#experiencia-reino" },
+        { label: "REINO®", href: "#experiencia-reino" },
         { label: "Allstacks", href: "#experiencia-allstacks" },
       ],
     },
     {
       id: "reino",
-      question: "What do you do at Reino Capital?",
+      question: "What do you do at REINO®?",
       keywords: [
         "reino", "work reino", "works reino", "r.a.i", "rai", "open finance", "financial app", "investments",
-        "investing", "cvm", "hub", "advisory",
+        "investing", "advisory", "wealth", "pgvector", "hybrid search",
       ],
       answer:
-        "I'm a software engineer on Reino's financial app, an Open Finance hub for controlling finances and investments. I contribute to R.A.I., the app's AI agent.",
-      citations: [{ label: "Reino Capital", href: "#experiencia-reino" }],
+        "I'm a software engineer on a wealth-management platform. I build R.A.I., an AI assistant for clients: hybrid search, privacy by design and portal-app parity.",
+      citations: [{ label: "REINO®", href: "#experiencia-reino" }],
     },
     {
       id: "multi-tenant",
@@ -135,9 +135,9 @@ const dict: SiteDict = {
         "resume", "cv", "reino", "estoca", "allstacks", "cloudiabot", "cloudia", "wasion",
       ],
       answer:
-        "Five: Reino Capital (since 2026, AI), Allstacks (Jul 2025–Sep 2026, AI), Estoca (Feb 2023–Jun 2025, logistics), Cloudiabot (Sep 2021–Jan 2023, messaging automation) and Wasion (2021 internship).",
+        "Five: REINO® (since 2026, AI), Allstacks (Jul 2025–Sep 2026, AI), Estoca (Feb 2023–Jun 2025, logistics), Cloudiabot (Sep 2021–Jan 2023, messaging automation) and Wasion (2021 internship).",
       citations: [
-        { label: "Reino Capital", href: "#experiencia-reino" },
+        { label: "REINO®", href: "#experiencia-reino" },
         { label: "Allstacks", href: "#experiencia-allstacks" },
         { label: "Estoca", href: "#experiencia-estoca" },
         { label: "Cloudiabot", href: "#experiencia-cloudiabot" },
@@ -163,7 +163,7 @@ const dict: SiteDict = {
         "profile", "bio", "profession",
       ],
       answer:
-        "I'm Vitor Perez, a software engineer in Manaus with 5+ years of Python. Now I work with AI at Reino Capital; before, Allstacks, Estoca, Cloudiabot and Wasion.",
+        "I'm Vitor Perez, a software engineer in Manaus with 5+ years of Python. Now I work with AI at REINO®; before, Allstacks, Estoca, Cloudiabot and Wasion.",
       citations: [
         { label: "Experience", href: "#experiencia" },
         { label: "Contact", href: "#contato" },
@@ -217,9 +217,9 @@ const dict: SiteDict = {
         "llm", "llms", "artificial intelligence", "generative", "genai", "langchain", "rag", "openai", "gpt", "chatbot", "model", "tool calling", "function calling", "context retrieval", "retrieval", "prompt", "context engineering", "structured output", "structured outputs",
       ],
       answer:
-        "AI and LLMs: my focus since 2025. At Allstacks, LangChain agents, tool calling and context retrieval with deterministic validation; at Reino, I contribute to R.A.I.; in Arquivio, semantic search.",
+        "AI and LLMs: my focus since 2025. At Allstacks, LangChain agents, tool calling and context retrieval with deterministic validation; at REINO®, I build R.A.I.'s hybrid search; in Arquivio, semantic search.",
       citations: [
-        { label: "Reino Capital", href: "#experiencia-reino" },
+        { label: "REINO®", href: "#experiencia-reino" },
         { label: "Allstacks", href: "#experiencia-allstacks" },
         { label: "Arquivio", href: "#arquivio" },
       ],
@@ -335,7 +335,7 @@ const dict: SiteDict = {
         "claude", "workflow", "automation", "behind the scenes", "pilot",
       ],
       answer:
-        "I work with AI agents as a team: one coordinates, others do the work, another reviews; I accept only with proof. I use it at Reino Capital and here.",
+        "I work with AI agents as a team: one coordinates, others do the work, another reviews; I accept only with proof. I use it at REINO® and here.",
       citations: [
         { label: "Herdr", href: "#fluxo" },
         { label: "Behind the scenes", href: "#fluxo-bastidores" },
@@ -426,17 +426,20 @@ const dict: SiteDict = {
     entries: [
       {
         id: "reino",
-        company: "Reino Capital",
+        company: "REINO®",
         role: "Software Engineer",
         period: "2026 – present",
-        context: "An independent investment advisory firm, licensed by Brazil's CVM.",
+        context: "A wealth advisory and management fintech.",
         summary:
-          "On the financial app, an Open Finance hub, I contribute to R.A.I., the AI agent.",
+          "A wealth-management platform: portal, CRM and app. I build R.A.I., the AI assistant for clients.",
         highlights: [
-          "I work on a project of Reino's financial app, an Open Finance hub: the system regulated by Brazil's Central Bank that brings banks and brokers together in one place.",
-          "I contribute to R.A.I., the app's AI agent, which recommends investments and answers questions about investing.",
+          "I work on a wealth-management platform: client portal, CRM and iOS and Android app, in a TypeScript monorepo.",
+          "On R.A.I., an AI assistant for clients, I built hybrid search with pgvector (semantic plus keyword), with a fallback and a feature flag. On a labeled evaluation, recall@5 more than doubled.",
+          "Privacy by design: personal data and amounts are masked before reaching an external provider, with user consent and logs free of user text.",
+          "I ship portal and app in parity: real processing steps (SSE), clarifying questions and push with the app closed.",
+          "I maintain recall and quality evals, with a verifier that blocks numbers not grounded in the data.",
         ],
-        stack: [],
+        stack: ["TypeScript", "Next.js", "React Native", "Expo", "PostgreSQL", "pgvector", "LLM", "RAG", "SSE"],
       },
       {
         id: "allstacks",
@@ -639,8 +642,8 @@ const dict: SiteDict = {
       ],
     },
     method: {
-      title: "On a Reino Capital project",
-      lead: "I use the same method on a Reino Capital project.",
+      title: "On a REINO® project",
+      lead: "I use the same method on a REINO® project.",
       facts: [
         {
           value: "12",
@@ -901,8 +904,8 @@ Software Engineer, Backend & AI · Manaus, Brazil · remote
 Python, Django, FastAPI, Flask and LLMs. 5+ years of experience. Fluent professional English.
 
 ## Now
-- Reino Capital (independent investment advisory firm, licensed by the CVM) · Software engineer · 2026 – present.
-  Reino's financial app, an Open Finance hub for controlling finances and investments. I contribute to R.A.I., the app's AI agent, which recommends investments and answers questions.
+- REINO® (wealth advisory and management fintech) · Software engineer · 2026 – present.
+  Wealth-management platform (client portal, CRM and iOS and Android app), in a TypeScript monorepo. On R.A.I., an AI assistant for clients: hybrid search with pgvector (recall@5 more than doubled on a labeled evaluation), privacy by design, portal and app parity (live steps, clarifying questions, push) and evals.
 
 ## Experience
 - Allstacks (US, international project, remote) · Software Engineer, Backend & AI · Jul 2025 – Sep 2026
@@ -918,7 +921,7 @@ Python, Django, FastAPI, Flask and LLMs. 5+ years of experience. Fluent professi
 - Arquivio (personal project): a document-intelligence platform. Connects Google Drive, OneDrive, Notion and ClickUp; text and semantic search; AI-assisted questions over indexed documents. FastAPI, Celery, Redis, PostgreSQL, React 19, Next.js. https://github.com/vitorlperez/Document-AI
 
 ## AI workflow
-- I wrote hh, a Python command-line tool that runs on top of Herdr (third-party open source): a pilot agent splits the work among other agents and accepts a delivery only with proof from a separate reviewer. I use it on a Reino Capital project and used it to build this site.
+- I wrote hh, a Python command-line tool that runs on top of Herdr (third-party open source): a pilot agent splits the work among other agents and accepts a delivery only with proof from a separate reviewer. I use it on a REINO® project and used it to build this site.
 
 ## Results (reported by me)
 - 10x faster Django view by swapping .all() for prefetching.

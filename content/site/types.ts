@@ -231,7 +231,7 @@ export type SiteDict = {
       links: LinkItem[];
     };
     method: {
-      title: string;               // "Num projeto da Reino Capital"
+      title: string;               // "Num projeto da REINO®"
       lead: string;                // 1 frase
       facts: FactLine[];           // exatamente 3 (A9–A11)
     };

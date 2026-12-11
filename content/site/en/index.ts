@@ -104,7 +104,7 @@ const dict: SiteDict = {
         "investing", "advisory", "wealth", "pgvector", "hybrid search",
       ],
       answer:
-        "I'm a software engineer on a wealth-management platform. I build R.A.I., an AI assistant for clients: hybrid search, privacy by design and portal-app parity.",
+        "I'm a software engineer on a wealth-management platform fed by Open Finance data. I work on R.A.I., an AI assistant for clients: hybrid search and privacy by design.",
       citations: [{ label: "REINO®", href: "#experiencia-reino" }],
     },
     {
@@ -217,7 +217,7 @@ const dict: SiteDict = {
         "llm", "llms", "artificial intelligence", "generative", "genai", "langchain", "rag", "openai", "gpt", "chatbot", "model", "tool calling", "function calling", "context retrieval", "retrieval", "prompt", "context engineering", "structured output", "structured outputs",
       ],
       answer:
-        "AI and LLMs: my focus since 2025. At Allstacks, LangChain agents, tool calling and context retrieval with deterministic validation; at REINO®, I build R.A.I.'s hybrid search; in Arquivio, semantic search.",
+        "AI and LLMs: my focus since 2025. At Allstacks, LangChain agents, tool calling and context retrieval with deterministic validation; at REINO®, I work on R.A.I.'s hybrid search; in Arquivio, semantic search.",
       citations: [
         { label: "REINO®", href: "#experiencia-reino" },
         { label: "Allstacks", href: "#experiencia-allstacks" },
@@ -431,7 +431,7 @@ const dict: SiteDict = {
         period: "2026 – present",
         context: "A wealth advisory and management fintech.",
         summary:
-          "A wealth-management platform: portal, CRM and app. I build R.A.I., the AI assistant for clients.",
+          "A wealth-management platform: portal, CRM and app. I work on R.A.I., the AI assistant for clients.",
         highlights: [
           "I work on a wealth-management platform: client portal, CRM and iOS and Android app, in a TypeScript monorepo.",
           "On R.A.I., an AI assistant for clients, I built hybrid search with pgvector (semantic plus keyword), with a fallback and a feature flag. On a labeled evaluation, recall@5 more than doubled.",

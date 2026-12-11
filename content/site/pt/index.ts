@@ -103,7 +103,7 @@ const dict: SiteDict = {
         "consultoria", "financas", "patrimonio", "pgvector", "busca hibrida",
       ],
       answer:
-        "Sou engenheiro de software numa plataforma de gestão de patrimônio. Faço o R.A.I., assistente de IA para clientes: busca híbrida, privacidade por design e paridade entre portal e app.",
+        "Sou engenheiro de software numa plataforma de gestão de patrimônio, com dados do Open Finance. Atuo no R.A.I., assistente de IA para clientes: busca híbrida e privacidade por design.",
       citations: [{ label: "REINO®", href: "#experiencia-reino" }],
     },
     {
@@ -216,7 +216,7 @@ const dict: SiteDict = {
         "llm", "llms", "inteligencia artificial", "generativa", "langchain", "rag", "openai", "gpt", "chatbot", "modelo", "tool calling", "function calling", "recuperacao de contexto", "retrieval", "prompt", "context engineering", "structured output", "saida estruturada",
       ],
       answer:
-        "LLMs são meu foco desde 2025. Na Allstacks, agentes com LangChain, tool calling e recuperação de contexto, com validação determinística; na REINO®, faço a busca híbrida do R.A.I.; no Arquivio, busca semântica.",
+        "LLMs são meu foco desde 2025. Na Allstacks, agentes com LangChain, tool calling e recuperação de contexto, com validação determinística; na REINO®, atuo na busca híbrida do R.A.I.; no Arquivio, busca semântica.",
       citations: [
         { label: "REINO®", href: "#experiencia-reino" },
         { label: "Allstacks", href: "#experiencia-allstacks" },
@@ -430,7 +430,7 @@ const dict: SiteDict = {
         period: "2026 – presente",
         context: "Fintech de consultoria e gestão de patrimônio.",
         summary:
-          "Plataforma de gestão de patrimônio: portal, CRM e app. Faço o R.A.I., o assistente de IA para clientes.",
+          "Plataforma de gestão de patrimônio: portal, CRM e app. Atuo no R.A.I., o assistente de IA para clientes.",
         highlights: [
           "Atuo numa plataforma de gestão de patrimônio: portal do cliente, CRM e app iOS e Android, num monorepo TypeScript.",
           "No R.A.I., assistente de IA para clientes, fiz busca híbrida com pgvector (semântica e palavra-chave), com fallback e feature flag. Em avaliação rotulada, o recall@5 mais que dobrou.",

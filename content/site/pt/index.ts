@@ -703,6 +703,17 @@ const dict: SiteDict = {
         },
       },
     },
+    caseTeaser: {
+      title: "Herdr afinado para vários agentes",
+      body: "O Herdr é open source, de terceiros; por cima dele configurei papéis, revisão obrigatória e um piloto que não escreve código. O case completo traz o que construí e os números de 2026-12-13.",
+      facts: [
+        { value: "13", label: "papéis na configuração do Herdr", asOf: "2026-12-13" },
+        { value: "21", label: "papéis na REINO® Platform", asOf: "2026-12-13" },
+        { value: "323", label: "testes na conversa limpa, 0 falhas", asOf: "2026-12-13" },
+      ],
+      readLabel: "Ler o case completo",
+      setupLabel: "Copiar o meu setup",
+    },
   },
   projects: {
     title: "Outros projetos",

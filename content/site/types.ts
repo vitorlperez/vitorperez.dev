@@ -139,6 +139,93 @@ export type HerdrCase = {
   };
 };
 
+/**
+ * Página própria do case Herdr (`/[lang]/herdr`, direção v5). Texto em content/site/{pt,en}/herdr.ts.
+ * Fatos só de docs/pesquisa/perfil.md (seção "Herdr + harness multiagente", 2026-12-13).
+ */
+export type HerdrFlowNodeId = "user" | "pilot" | "scout" | "designer" | "builder" | "reviewer";
+
+/** Linha da tabela "um esqueleto, dois harnesses": `same` ocupa as duas colunas de dados. */
+export type HerdrCaseRow = { aspect: string; same?: string; space?: string; platform?: string };
+
+export type HerdrCasePage = {
+  meta: { title: string; description: string };
+  /** Link de volta para /{lang}#fluxo. */
+  back: string;
+  title: string;
+  lead: string;
+  /** Nota de autoria (bloco 0): o Herdr é de terceiros. */
+  authorship: { label: string; text: string };
+  /** Linha de metadados: data dos números + links (Herdr oficial, herdr-harness). */
+  dataline: { asOf: string; links: LinkItem[] };
+  toc: { label: string; items: { id: string; label: string }[] };
+  problem: { id: string; title: string; body: string; wants: DefinitionItem[] };
+  flow: {
+    id: string;
+    title: string;
+    lead: string;
+    figureLabel: string;
+    nodes: Record<HerdrFlowNodeId, string>;
+    /** As 9 arestas do fluxo, na ordem do case. */
+    edges: { from: HerdrFlowNodeId; to: HerdrFlowNodeId; label?: string }[];
+    /** O mesmo fluxo em texto (um item por aresta), para `<ol>` alternativo. */
+    steps: string[];
+    after: string;
+  };
+  built: { id: string; title: string; lead: string; items: DefinitionItem[] };
+  harnesses: {
+    id: string;
+    title: string;
+    lead: string;
+    caption: string;
+    head: { aspect: string; space: string; platform: string };
+    sameLabel: string;
+    rows: HerdrCaseRow[];
+    why: { title: string; body: string[] };
+    footnote: string;
+  };
+  numbers: {
+    id: string;
+    title: string;
+    asOf: string;
+    space: {
+      title: string;
+      items: FactLine[];
+      tests: { label: string; steps: number[]; caption: string };
+    };
+    platform: { title: string; items: FactLine[]; note: string };
+  };
+  learned: { id: string; title: string; items: DefinitionItem[]; quote: string };
+  state: {
+    id: string;
+    title: string;
+    done: { label: string; items: string[] };
+    pending: { label: string; items: string[] };
+    paused: { label: string; items: string[] };
+  };
+  stack: {
+    id: string;
+    title: string;
+    external: { label: string; items: DefinitionItem[] };
+    mine: { label: string; items: DefinitionItem[] };
+  };
+  /** "Na prática: este site" (#fluxo-caso): o caso real da rodada v2, sem mudar fatos. */
+  practice: HerdrCase & { id: string };
+  /** "Copie o meu setup" (#setup) e os 8 papéis do repositório público. */
+  setup: {
+    id: string;
+    title: string;
+    lead: string;
+    prompt: { title: string; text: string; copyLabel: string };
+    links: LinkItem[];
+    roles: {
+      label: string;
+      note: string;
+      list: { id: string; model: string; does: string; skills: string[] }[];
+    };
+  };
+};
+
 /** Linha de ledger de definição (termo à esquerda, detalhe à direita). Sem numeração. */
 export type DefinitionItem = { term: string; detail: string };
 /** Número com rótulo e data opcional ("~03/12/2026"); sempre com fonte no arquivo de conteúdo. */
@@ -253,6 +340,14 @@ export type SiteDict = {
     };
     /** V8: caso real do Herdr (a rodada v2 deste site), à vista em #fluxo-caso. */
     herdrCase: HerdrCase;
+    /** Resumo do case Herdr na home (direção v5): sem jargão; o case inteiro fica em /[lang]/herdr. */
+    caseTeaser?: {
+      title: string;
+      body: string;
+      facts: [FactLine, FactLine, FactLine];
+      readLabel: string;
+      setupLabel: string;
+    };
   };
   projects: {
     title: string;

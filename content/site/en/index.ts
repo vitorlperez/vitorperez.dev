@@ -704,6 +704,17 @@ const dict: SiteDict = {
         },
       },
     },
+    caseTeaser: {
+      title: "Herdr, tuned for multi-agent work",
+      body: "Herdr is third-party open source; on top of it I configured roles, mandatory review and a pilot that does not write code. The full case covers what I built and the numbers as of 2026-12-13.",
+      facts: [
+        { value: "13", label: "roles in my Herdr setup", asOf: "2026-12-13" },
+        { value: "21", label: "roles on REINO® Platform", asOf: "2026-12-13" },
+        { value: "323", label: "tests in the clean chat, 0 failures", asOf: "2026-12-13" },
+      ],
+      readLabel: "Read the full case",
+      setupLabel: "Copy my setup",
+    },
   },
   projects: {
     title: "Other projects",

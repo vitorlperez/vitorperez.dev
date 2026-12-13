@@ -3,7 +3,7 @@ import type { HerdrCasePage } from "../types";
 /**
  * Herdr case, own page (/en/herdr). Pipeline v5-A1. Same shape as ../pt/herdr.ts.
  * Facts only from docs/pesquisa/perfil.md ("Herdr + harness multiagente — fatos novos (2026-12-13)").
- * The `practice` and `setup` blocks come from workflow.herdrCase and workflow.setup, with the v5 corrections.
+ * The `practice` and `setup` blocks now live only here (they used to sit under workflow.*, removed in A2).
  */
 const page: HerdrCasePage = {
   meta: {

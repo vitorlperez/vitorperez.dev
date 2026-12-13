@@ -4,7 +4,7 @@ import type { HerdrCasePage } from "../types";
  * Case Herdr, página própria (/pt/herdr). Esteira v5-A1.
  * Fatos só de docs/pesquisa/perfil.md, seção "Herdr + harness multiagente — fatos novos (2026-12-13)"
  * e "Decisões do usuário sobre o case Herdr (2026-12-13)" (vencem). Fontes: CASE (herdr-space) e HARN (REINO® Platform).
- * Os blocos `practice` e `setup` vêm de workflow.herdrCase e workflow.setup, com as correções da direção v5.
+ * Os blocos `practice` e `setup` moram só aqui (antes ficavam em workflow.*, removido na A2).
  */
 const page: HerdrCasePage = {
   meta: {

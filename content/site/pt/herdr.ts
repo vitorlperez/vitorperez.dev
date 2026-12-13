@@ -17,7 +17,7 @@ const page: HerdrCasePage = {
   lead: "Como transformei uma instalação local do Herdr, um orquestrador open source de agentes em terminal, num ambiente com piloto, papéis e revisão obrigatória.",
   authorship: {
     label: "Sobre a autoria",
-    text: "O Herdr é um projeto open source de terceiros. Não clonei nem alterei o código-fonte dele: o app, a interface e a linha de comando (`hc`, `herdr-app`) são a distribuição oficial. Meu trabalho é a configuração e o harness por cima, isto é, o conjunto de papéis, regras e comandos que organiza os agentes: mods de interface em JS, layouts e temas em JSON, a config do núcleo, o script `hh` e as skills.",
+    text: "O Herdr é um projeto open source de terceiros. Não clonei nem alterei o código-fonte dele: o app, a interface e a linha de comando (`hc`, `herdr-app`) são a distribuição oficial. Meu trabalho é o tema “vibe” e tudo o que vem nele, como a conversa limpa e o `hh`, além da configuração e do harness por cima: o conjunto de papéis, regras e comandos que organiza os agentes.",
   },
   dataline: {
     asOf: "Números de 2026-12-13",
@@ -178,7 +178,7 @@ const page: HerdrCasePage = {
       { term: "“Pronto” é uma alegação", detail: "O resumo de um worker só serve para triar. O aceite vem de um veredito separado, de arquivo:linha e de comando com código de saída." },
       { term: "Spec antes de código", detail: "Aprovar a spec cortou retrabalho visual. Quase todos os bugs reabertos vieram do uso real, e não da spec." },
       { term: "Medir antes de otimizar", detail: "A economia de contexto e o ganho de desempenho saíram de medições, não de intuição." },
-      { term: "Dá para customizar sem fork", detail: "Mods, layouts e um script externo bastaram, desde que os mods do app nunca sejam editados no lugar e cada mudança tenha backup." },
+      { term: "Dá para customizar sem fork", detail: "As extensões do próprio Herdr e um script externo bastaram, desde que os mods do app nunca sejam editados no lugar e cada mudança tenha backup." },
       { term: "O ambiente também é código", detail: "A sincronização em nuvem causava bugs que pareciam do app." },
     ],
     quote: "Assuma que está errado até o código provar o contrário.",
@@ -225,7 +225,7 @@ const page: HerdrCasePage = {
       items: [
         { term: "hh", detail: "Script de harness em Python: papéis, spawn, esteiras, portão do plano, `done`, `shot` e renovação do piloto." },
         { term: "Papéis e skills", detail: "Os papéis e as skills piloto, test swarm e revisão." },
-        { term: "Customização", detail: "Os mods, layouts e temas que escrevi para a instalação local." },
+        { term: "Tema vibe", detail: "O tema “vibe” e tudo o que vem nele, como a conversa limpa e o `hh`." },
       ],
     },
   },

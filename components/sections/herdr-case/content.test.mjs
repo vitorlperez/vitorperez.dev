@@ -44,6 +44,8 @@ for (const [lang, page] of Object.entries(pages)) {
     assert.match(t, lang === "pt" ? /terceiros/ : /third-party/);
     assert.match(t, lang === "pt" ? /Não clonei nem alterei/ : /did not clone or change/);
     assert.ok(page.authorship.label.trim());
+    assert.match(t, /vibe/);
+    assert.doesNotMatch(t, /layouts e temas|JSON layouts/);
     assert.doesNotMatch(leaves(page).map(([, s]) => s).join("\n"), AUTHORSHIP_WRONG);
   });
 

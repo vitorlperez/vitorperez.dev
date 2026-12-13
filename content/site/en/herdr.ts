@@ -16,7 +16,7 @@ const page: HerdrCasePage = {
   lead: "How I turned a local install of Herdr, an open source terminal orchestrator for AI agents, into a workspace with a pilot, roles and mandatory review.",
   authorship: {
     label: "About authorship",
-    text: "Herdr is a third-party open source project. I did not clone or change its source code: the app, the interface and the command line (`hc`, `herdr-app`) are the official distribution. My work is the configuration and the harness on top, meaning the set of roles, rules and commands that organizes the agents: JS interface mods, JSON layouts and themes, the core config, the `hh` script and the skills.",
+    text: "Herdr is a third-party open source project. I did not clone or change its source code: the app, the interface and the command line (`hc`, `herdr-app`) are the official distribution. My work is the “vibe” theme and everything that comes with it, such as the clean chat and `hh`, plus the configuration and the harness on top: the set of roles, rules and commands that organizes the agents.",
   },
   dataline: {
     asOf: "Numbers as of 2026-12-13",
@@ -177,7 +177,7 @@ const page: HerdrCasePage = {
       { term: "“Done” is a claim", detail: "A worker's summary is only for triage. Acceptance comes from a separate verdict, from file:line and from a command with an exit code." },
       { term: "Spec before code", detail: "Approving the spec cut visual rework. Almost every reopened bug came from real use, not from the spec." },
       { term: "Measure before optimizing", detail: "The context savings and the performance gain came from measurements, not from intuition." },
-      { term: "You can customize without a fork", detail: "Mods, layouts and an external script were enough, as long as the app's mods are never edited in place and every change has a backup." },
+      { term: "You can customize without a fork", detail: "Herdr's own extension points and an external script were enough, as long as the app's mods are never edited in place and every change has a backup." },
       { term: "The environment is code too", detail: "Cloud sync caused bugs that looked like the app's." },
     ],
     quote: "Assume it is wrong until the code proves otherwise.",
@@ -224,7 +224,7 @@ const page: HerdrCasePage = {
       items: [
         { term: "hh", detail: "Harness script in Python: roles, spawn, lanes, plan gate, `done`, `shot` and pilot renewal." },
         { term: "Roles and skills", detail: "The roles and the pilot, test swarm and review skills." },
-        { term: "Customization", detail: "The mods, layouts and themes I wrote for the local install." },
+        { term: "Vibe theme", detail: "The “vibe” theme and everything that comes with it, such as the clean chat and `hh`." },
       ],
     },
   },

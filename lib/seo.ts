@@ -24,6 +24,10 @@ export const SEO_DEFAULT_LANG: Lang = DEFAULT_LANG;
  */
 export const langPath = (lang: Lang, path = "") => `/${lang}${path}`;
 
+/** Inverso de langPath: "/pt/herdr" → "/herdr"; "/pt" e "/pt/" → "". */
+const LANG_PREFIX = new RegExp(`^/(?:${LANGS.join("|")})(?=/|$)`);
+export const pagePath = (pathname: string) => pathname.replace(LANG_PREFIX, "").replace(/\/+$/, "");
+
 /** hreflang → caminho da MESMA página em cada idioma, com x-default em /en. Usado no <head> e no sitemap. */
 export function langAlternates(path = ""): Record<string, string> {
   return {

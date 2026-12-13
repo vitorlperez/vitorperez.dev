@@ -1,23 +1,17 @@
 "use client";
 
+import { usePathname, useSelectedLayoutSegment } from "next/navigation";
 import { useEffect } from "react";
 import { startMotion } from "@/components/motion/runtime";
-import { LANGS, LANG_STORAGE_KEY } from "@/lib/i18n/config";
-import { ASK_FOCUS_EVENT, ASK_INPUT_ID, SPY_LINE } from "./contract";
+import { LANG_STORAGE_KEY } from "@/lib/i18n/config";
+import { ASK_FOCUS_EVENT, ASK_INPUT_ID, SPY_LINE, langSwitchHref } from "./contract";
 
 /** Janela em que a âncora pedida vale mesmo fora da tela (cobre a rolagem suave). */
 const PIN_GRACE_MS = 1500;
 
-/** "/pt/herdr" → "/herdr"; "/pt" e "/pt/" → "". Sufixo da página, igual nos dois idiomas. */
-const LANG_PREFIX = new RegExp(`^/(?:${LANGS.join("|")})(?=/|$)`);
-const pagePath = (pathname: string) => pathname.replace(LANG_PREFIX, "").replace(/\/+$/, "");
-const samePath = (a: string, b: string) => a.replace(/\/+$/, "") === b.replace(/\/+$/, "");
 
-/** Seções `main section[id]` de nível mais alto: o scrollspy fora da home (contract.ts). */
-function topLevelSections(): HTMLElement[] {
-  const all = Array.from(document.querySelectorAll<HTMLElement>("main section[id]"));
-  return all.filter((el) => !all.some((other) => other !== el && other.contains(el)));
-}
+/** Seções `main section[id]` de nível mais alto (não aninhadas em outra section): o scrollspy fora da home (contract.ts). */
+const topLevelSections = () => Array.from(document.querySelectorAll<HTMLElement>("main section[id]:not(section section)"));
 
 /**
  * Comportamentos globais do shell, sem UI própria (renderiza null):
@@ -33,15 +27,23 @@ function topLevelSections(): HTMLElement[] {
  */
 export default function ShellEffects({ ids }: { ids: readonly string[] }) {
   useEffect(() => startMotion(), []);
+  // Nas deps do efeito abaixo: se a troca de página vier por navegação do cliente (next/link), o
+  // layout [lang] persiste e o efeito recomeça com o caminho e as seções novas.
+  const pathname = usePathname();
+  // Sufixo da página ("" na home, "/herdr"): o segmento abaixo do layout [lang].
+  const segment = useSelectedLayoutSegment();
 
   useEffect(() => {
     const root = document.documentElement;
-    const navSections = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => el !== null);
-    const sections = navSections.length ? navSections : topLevelSections();
-    const rest = pagePath(window.location.pathname);
+    const rest = segment ? `/${segment}` : "";
+    // Página interna: só as seções dela, mesmo que repita um id do índice da home.
+    const navSections = rest
+      ? []
+      : ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => el !== null);
+    const sections = rest ? topLevelSections() : navSections;
     const setLangHref = (id: string) => {
       document.querySelectorAll<HTMLAnchorElement>("a[data-lang-link]").forEach((a) => {
-        a.setAttribute("href", `/${a.dataset.langLink}${rest}${id ? `#${id}` : ""}`);
+        a.setAttribute("href", langSwitchHref(a.dataset.langLink ?? "", rest, id));
       });
     };
     let current = "";
@@ -106,14 +108,8 @@ export default function ShellEffects({ ids }: { ids: readonly string[] }) {
     const onClick = (e: MouseEvent) => {
       // Clique com modificador/botão do meio abre outra aba: não muda a aba atual nem o idioma salvo.
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      // Link para esta mesma página com âncora ("#x" ou "/pt#x" estando em /pt): navegação na página.
-      const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>("a[href]:not([data-lang-link])");
-      if (link) {
-        const url = new URL(link.href, window.location.href);
-        if (url.origin === window.location.origin && samePath(url.pathname, window.location.pathname) && url.hash) {
-          pin(url.hash.slice(1));
-        }
-      }
+      const inPage = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href^="#"]');
+      if (inPage) pin(inPage.getAttribute("href")?.slice(1) || null);
       const a = (e.target as Element | null)?.closest?.<HTMLAnchorElement>("a[data-lang-link]");
       if (!a) return;
       try {
@@ -170,7 +166,7 @@ export default function ShellEffects({ ids }: { ids: readonly string[] }) {
       document.removeEventListener("click", onClick);
       document.removeEventListener("keydown", onKey);
     };
-  }, [ids]);
+  }, [ids, pathname, segment]);
 
   return null;
 }

@@ -1,9 +1,11 @@
 import { HTML_LANG, otherLang, type Lang } from "@/lib/i18n/config";
 import { cx } from "@/components/ui/cx";
+import { LangLink } from "./NavList";
 
 /**
- * Seletor "PT / EN" (§7). Server Component: o link funciona sem JS (vai para a raiz do outro
- * idioma). Com JS, ShellEffects mantém o href com a âncora da seção atual e grava
+ * Seletor "PT / EN" (§7). Server Component; só o <a> é client (LangLink, pelo segmento da rota). O link
+ * funciona sem JS: o export prerenderiza cada rota, então o HTML já sai com a mesma página no outro
+ * idioma (/pt → /en, /pt/herdr → /en/herdr). Com JS, ShellEffects acrescenta a âncora da seção atual e grava
  * localStorage.lang no clique. Alvo do link ≥ 44×44px. O idioma atual fica numa pílula rio-800
  * com view-transition-name lang-thumb: na troca (M8) ela desliza de PT para EN. O outro idioma
  * ganha um fundo rio-800 mais fraco no hover (affordance de link, distinto do atual). Só um LangSwitch
@@ -18,9 +20,9 @@ export function LangSwitch({ lang, ariaLabel, className }: { lang: Lang; ariaLab
     </span>
   );
   const link = (
-    <a
+    <LangLink
       key={other}
-      href={`/${other}`}
+      other={other}
       hrefLang={HTML_LANG[other]}
       lang={HTML_LANG[other]}
       aria-label={ariaLabel}
@@ -31,7 +33,7 @@ export function LangSwitch({ lang, ariaLabel, className }: { lang: Lang; ariaLab
       )}
     >
       {other.toUpperCase()}
-    </a>
+    </LangLink>
   );
   // Ordem fixa PT / EN nos dois idiomas; só o destaque muda.
   const [first, second] = lang === "pt" ? [current, link] : [link, current];

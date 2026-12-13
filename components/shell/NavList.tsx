@@ -1,11 +1,11 @@
 "use client";
 
 import { useSelectedLayoutSegment } from "next/navigation";
-import type { CSSProperties } from "react";
+import type { ComponentProps, CSSProperties } from "react";
 import type { SiteDict } from "@/content/site/types";
 import type { Lang } from "@/lib/i18n/config";
 import { cx } from "@/components/ui/cx";
-import { PAGE_NAV_ID, navHref, sectionTimeline } from "./contract";
+import { PAGE_NAV_ID, indexHref, langSwitchHref, sectionTimeline } from "./contract";
 
 /**
  * Lista do índice. O item ativo (aria-current="location", posto pelo scrollspy) ganha o traço
@@ -30,7 +30,7 @@ export function NavList({ items, lang, onNavigate, className }: {
       {items.map((item) => (
         <li key={item.id}>
           <a
-            href={navHref(lang, item.id)}
+            href={indexHref(lang, item.id, segment)}
             data-spy={item.id}
             aria-current={item.id === pageId ? "page" : undefined}
             onClick={onNavigate}
@@ -52,4 +52,18 @@ export function NavList({ items, lang, onNavigate, className }: {
       ))}
     </ul>
   );
+}
+
+/** Link da marca (rail e barra mobile) para a 1ª seção: `#id` na home, `/${lang}#id` nas páginas internas. */
+export function IndexLink({ lang, id, ...props }: ComponentProps<"a"> & { lang: Lang; id: string }) {
+  return <a {...props} href={indexHref(lang, id, useSelectedLayoutSegment())} />;
+}
+
+/**
+ * <a> do seletor de idioma (LangSwitch): a mesma página no outro idioma, já no HTML do build
+ * (/pt/herdr → /en/herdr). Fica neste módulo para dividir o hook com o índice sem módulo client novo.
+ */
+export function LangLink({ other, ...props }: ComponentProps<"a"> & { other: string }) {
+  const segment = useSelectedLayoutSegment();
+  return <a {...props} href={langSwitchHref(other, segment ? `/${segment}` : "")} />;
 }

@@ -1,9 +1,9 @@
 import type { SiteDict } from "@/content/site/types";
 import type { Lang } from "@/lib/i18n/config";
 import { getUiStrings } from "@/lib/i18n/ui";
-import { navHref } from "./contract";
 import { IndexSheetTrigger } from "./IndexSheetTrigger";
 import { LangSwitch } from "./LangSwitch";
+import { IndexLink } from "./NavList";
 
 /**
  * Barra fina do mobile (<1024px, §4). Também reserva o espaço dela na rolagem por âncora:
@@ -22,9 +22,9 @@ export function MobileBar({ dict, lang }: { dict: SiteDict; lang: Lang }) {
       data-shell-inert
       className="fixed inset-x-0 top-0 z-(--z-rail) flex h-14 [view-transition-name:topbar] items-center justify-between gap-2 border-b border-linha-700 bg-rio-950/95 pr-2 pl-4 backdrop-blur-sm max-lg:[html:has(&)]:scroll-pt-16 lg:hidden"
     >
-      <a href={navHref(lang, dict.nav.items[0]?.id ?? "conteudo")} className="inline-flex min-h-11 items-center truncate font-semibold tracking-tight">
+      <IndexLink lang={lang} id={dict.nav.items[0]?.id ?? "conteudo"} className="inline-flex min-h-11 items-center truncate font-semibold tracking-tight">
         {dict.hero.name}
-      </a>
+      </IndexLink>
       <div className="flex shrink-0 items-center gap-1">
         <LangSwitch lang={lang} ariaLabel={dict.nav.langSwitch.ariaLabel} />
         <IndexSheetTrigger

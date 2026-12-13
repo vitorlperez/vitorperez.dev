@@ -3,8 +3,8 @@ import { LinkOut } from "@/components/ui/LinkOut";
 import { getUiStrings } from "@/lib/i18n/ui";
 import type { Lang } from "@/lib/i18n/config";
 import { LangSwitch } from "./LangSwitch";
-import { navHref, sectionTimeline } from "./contract";
-import { NavList } from "./NavList";
+import { sectionTimeline } from "./contract";
+import { IndexLink, NavList } from "./NavList";
 
 /** Só ids simples viram seletor e nome de timeline no CSS gerado abaixo. */
 const SAFE_ID = /^[a-z][a-z0-9-]*$/;
@@ -41,10 +41,10 @@ export function Rail({ dict, lang }: { dict: SiteDict; lang: Lang }) {
   const ui = getUiStrings(lang);
   return (
     <aside className="fixed inset-y-0 left-0 z-(--z-rail) hidden w-rail flex-col overflow-y-auto overscroll-contain border-r border-linha-700 bg-rio-900 px-8 py-10 [view-transition-name:rail] lg:flex [@media(700px<height<=800px)]:py-8 [@media(height<=700px)]:py-6">
-      <a href={navHref(lang, dict.nav.items[0]?.id ?? "conteudo")} className="inline-flex min-h-11 flex-col justify-center self-start">
+      <IndexLink lang={lang} id={dict.nav.items[0]?.id ?? "conteudo"} className="inline-flex min-h-11 flex-col justify-center self-start">
         <span className="text-lg font-semibold tracking-tight text-papel-50">{dict.hero.name}</span>
         <span className="text-sm text-balance text-papel-400">{dict.hero.role}</span>
-      </a>
+      </IndexLink>
 
       {/* Rótulo visível sem <h2>: o rail vem antes do <h1> do hero no DOM. */}
       <nav aria-labelledby="rail-indice" className="mt-14 [@media(max-height:800px)]:mt-8">

@@ -52,6 +52,25 @@ export const herdr: Readonly<Record<string, string>> = {
   "rodada-02-tripulacao-383.webp": "1508afcff1",
 };
 
+export const herdr_case: Readonly<Record<string, string>> = {
+  "conversa-limpa-1002.avif": "769e01f212",
+  "conversa-limpa-1002.webp": "60ff4a28ac",
+  "conversa-limpa-640.avif": "62c8a51c08",
+  "conversa-limpa-640.webp": "052f43bc3d",
+  "esteira-carregada-480.avif": "bfa805b318",
+  "esteira-carregada-480.webp": "a9296d779d",
+  "esteira-carregada-751.avif": "6ed82c7bbd",
+  "esteira-carregada-751.webp": "dedcbbc2c9",
+  "esteira-plano-480.avif": "c7c11c4604",
+  "esteira-plano-480.webp": "b7c49bd8e5",
+  "esteira-plano-751.avif": "eadec428c9",
+  "esteira-plano-751.webp": "bc8cdf9c52",
+  "visualizador-mermaid-640.avif": "2923533d8e",
+  "visualizador-mermaid-640.webp": "9e78a1ff34",
+  "visualizador-mermaid-900.avif": "7715016422",
+  "visualizador-mermaid-900.webp": "2a8a3de2f5",
+};
+
 export const hero: Readonly<Record<string, string>> = {
   "figure-waist-1140.avif": "ccb21e015c",
   "figure-waist-1140.webp": "bf4888b0ae",
@@ -99,23 +118,4 @@ export const youtube: Readonly<Record<string, string>> = {
   "short-saia-da-cozinha-300.webp": "cfd7bb7340",
   "short-saia-da-cozinha-600.avif": "ce33f02aa2",
   "short-saia-da-cozinha-600.webp": "d5216e3db9",
-};
-
-export const herdrCase: Readonly<Record<string, string>> = {
-  "conversa-limpa-1002.avif": "769e01f212",
-  "conversa-limpa-1002.webp": "60ff4a28ac",
-  "conversa-limpa-640.avif": "62c8a51c08",
-  "conversa-limpa-640.webp": "052f43bc3d",
-  "esteira-carregada-480.avif": "bfa805b318",
-  "esteira-carregada-480.webp": "a9296d779d",
-  "esteira-carregada-751.avif": "6ed82c7bbd",
-  "esteira-carregada-751.webp": "dedcbbc2c9",
-  "esteira-plano-480.avif": "c7c11c4604",
-  "esteira-plano-480.webp": "b7c49bd8e5",
-  "esteira-plano-751.avif": "eadec428c9",
-  "esteira-plano-751.webp": "bc8cdf9c52",
-  "visualizador-mermaid-640.avif": "2923533d8e",
-  "visualizador-mermaid-640.webp": "9e78a1ff34",
-  "visualizador-mermaid-900.avif": "7715016422",
-  "visualizador-mermaid-900.webp": "2a8a3de2f5",
 };

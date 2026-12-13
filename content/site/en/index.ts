@@ -600,59 +600,6 @@ const dict: SiteDict = {
         { term: "Delivery", text: "The pilot gathers the proofs and hands it to me." },
       ],
     },
-    how: {
-      title: "What's underneath",
-      body: [
-        "The agents run on Herdr, a third-party open source program (herdr.dev) for using AI agents in the terminal. On top of it I wrote hh, a Python command-line tool of about 3,000 lines that gives each agent a role, its own instructions and the cheapest model that can do the job (Haiku, Sonnet or Opus).",
-        "Each big task gets an isolated copy of the repository, so I work on several at once, coming from Linear or Jira. On big tasks, nothing is implemented without the plan I approved; if the plan changes, it comes back to me.",
-      ],
-      roles: {
-        label: "See the 8 roles",
-        note: "Each role carries skills, ready-made instructions for one type of work. The ones I use are third-party.",
-        list: [
-          { id: "pilot", model: "opus", does: "Plans, delegates and verifies. Never executes.", skills: [] },
-          { id: "scout", model: "haiku", does: "Researches and maps, read-only.", skills: [] },
-          { id: "builder", model: "sonnet", does: "Implements, tests and commits.", skills: ["oc-blackbox", "oc-stamp"] },
-          { id: "reviewer", model: "sonnet", does: "Reviews the changes, never edits.", skills: ["advanced-evaluation", "pr-review-toolkit"] },
-          { id: "runner", model: "haiku", does: "Builds, tests and logs.", skills: [] },
-          { id: "writer", model: "sonnet", does: "Writes docs and copy.", skills: [] },
-          { id: "architect", model: "opus", does: "Escalation only: a hard decision or a stuck bug.", skills: ["agent-harness-construction"] },
-          { id: "harness-smith", model: "opus", does: "Tunes roles and skills.", skills: ["oc-route", "agent-harness-construction", "advanced-evaluation"] },
-        ],
-      },
-      links: [
-        { label: "Code on GitHub", href: "https://github.com/vitorlperez/herdr-harness" },
-        { label: "Official Herdr", href: "https://herdr.dev" },
-      ],
-    },
-    setup: {
-      title: "Copy my setup",
-      lead: "Paste this prompt into Claude Code to build the same environment. It installs the official Herdr and hh, tells you before each step and stops when it needs you. It needs macOS, Python 3.9+ and git. Read the repository README first: some commands check the usage of your Claude Code accounts.",
-      prompt: {
-        title: "Prompt to paste into Claude Code",
-        text: "You will set up my Mac with the Herdr agent runtime plus a harness layer (\"hh\") so it matches the author's setup.\nRepo with the harness: https://github.com/vitorlperez/herdr-harness\nHerdr is third-party (Apache-2.0): https://herdr.dev . What the harness needs: herdr-core (`hc`): https://github.com/herdrdev/herdr-core ,\nand the Herdr app (`herdr-app`): https://github.com/herdrdev/herdr-app . NOT the Herdr TUI (herdrdev/herdr): it does not provide them.\n\nRules: go in order, tell me what you are about to run before each step, never invent or ask for secrets,\nnever print tokens/keys, never read or copy my credentials (the only exception is the account-usage check of `hh`, described in step 4), and stop and ask whenever something is missing.\nI do the Claude Code login myself. Do not push, publish or create remote repos.\n\n0. Prerequisites: macOS, git, Python 3.9+, Claude Code logged in. Check each with a version command and report.\n1. Install the official herdr-core and Herdr app, using ONLY these official commands (herdr.dev/core, herdr.dev/download, and the READMEs of\n   herdrdev/herdr-core and herdrdev/herdr-app). Show me each command before running it:\n   `curl -fsSL https://releases.herdr.dev/core/install.sh | sh`   (herdr-core, provides `hc`)\n   `curl -fsSL https://releases.herdr.dev/app/install.sh | sh`    (Herdr app, provides `herdr-app`; or I download the .dmg at https://herdr.dev/download)\n   Do NOT install `herdr` via brew/mise (that is the TUI, not needed). Verify `hc --version` and `herdr-app --version` work and ~/.local/bin is on\n   PATH; if not, ask me before editing my shell profile.\n2. Clone the harness: `git clone https://github.com/vitorlperez/herdr-harness ~/herdr-harness && cd ~/herdr-harness`.\n   Read README.md and skim bin/hh and install.sh before running anything, and tell me anything that looks unexpected.\n3. Run `./install.sh --dry-run`, show me the output, then `./install.sh`. (It copies `hh` to ~/.local/bin, role templates to\n   ~/.config/herdr-core/harness/, never overwrites an existing harness.json, and installs the skill `herdr-pilot` to ~/.claude/skills.)\n   Make sure ~/.local/bin is on PATH (ask me before editing the profile).\n4. Verify: `hh --help`, `hh config` (8 roles: pilot opus/medium; scout haiku/low read-only; builder sonnet/medium;\n   reviewer sonnet/high read-only; runner haiku/low; writer sonnet/low; architect opus/high read-only; harness-smith opus/high), and `hh skills`.\n   Warning to tell me, before I ever run `hh spawn`, `hh pilot` or `hh lane new`: to pick the Claude Code account with headroom, those commands and\n   `hh accounts` read, for every account in hh's config (even if there is only one), my Claude Code OAuth token from the macOS Keychain and send it only to\n   https://api.anthropic.com/api/oauth/usage to fetch usage, whenever the local 90-second usage cache is stale; if the token expired, hh runs\n   `claude auth status` so Claude Code renews it. That endpoint is undocumented and there is no switch to disable this. Do NOT run these commands\n   unless I ask and accept it; `hh --help`, `hh config`, `hh skills` and `hh lanes` do not do this.\n5. Optional skills: the author also attaches third-party skills to some roles (oc-blackbox, oc-stamp, oc-route, advanced-evaluation,\n   pr-review-toolkit, agent-harness-construction). They are NOT in the repo. Ask me if I want them; if yes, help me find each one at its\n   own official source (and check its license) and then re-run `./install.sh --full-skills`. If no, keep the default (no skills on roles).\n6. In a test repo of mine (ask me which, or create an empty one), create `.herdr/roles/pilot.md` and `.herdr/mission.md` from\n   ~/herdr-harness/templates/space/, then run `hh config` there and show me the result.\n7. Lanes with plan lock: explain that `hh lane new --id <ID> --title \"<title>\"` creates 1 worktree + 1 Herdr Space + 1 pilot;\n   the pilot writes the lane's plano.md; ONLY I approve it (`hh lane approve <ID>`), approval is a sha256 of the file and a changed\n   plan closes the lock again. You must never approve a plan yourself. Do a dry run only if I ask.\n8. Optional task tracker: if I use Linear or Jira, help me connect its MCP connector in Claude Code (I log in), then show\n   `hh lane set --source linear` or `--source jira`. Skip if I don't.\n9. Final check: run `hh lanes` and `hh pilot --help`, summarize what was installed, where, and how to undo it\n   (delete ~/.local/bin/hh, ~/.config/herdr-core/harness/, ~/.claude/skills/herdr-pilot; backups end in .bak-<timestamp>).\n\nWhat I provide: the Claude Code login, a test repo, my tracker connector (if any), and approval of every plan.",
-        copyLabel: "Copy prompt",
-      },
-      links: [
-        { label: "README on GitHub", href: "https://github.com/vitorlperez/herdr-harness" },
-        { label: "Official Herdr", href: "https://herdr.dev" },
-      ],
-    },
-    method: {
-      title: "On a Reino Capital project",
-      lead: "I use the same method on a Reino Capital project.",
-      facts: [
-        {
-          value: "12",
-          label: "roles of a product team",
-        },
-        {
-          value: "9",
-          label: "parallel tasks, with a mission, a status and reviews",
-        },
-        { value: "139", label: "deliveries logged" },
-      ],
-    },
     behindTheScenes: {
       title: "Behind the scenes of this site",
       lead: "While building version 1 of this site, reviewers rejected the agents' work {rejected} times before approving it.",
@@ -663,45 +610,6 @@ const dict: SiteDict = {
           "A read-only replay of this site's real record: every commit and every review, unit by unit, with the reason for each rejection.",
           "Each delivery unit was reviewed by reviewers other than its author, for code and visuals, and the pilot accepts a delivery only with evidence from a separate reviewer."
         ]
-      },
-    },
-    herdrCase: {
-      title: "A real case: this site",
-      lead: "Version 2 of this site went through this flow. Across 7 workstreams, review rejected work 5 times before approving it.",
-      shots: {
-        pilot: {
-          name: "3:16 pm screenshot",
-          caption: "3:16 pm: I ask the pilot for this case (left). On the right, 3 agents working and 1 done. Cost so far: US$ 12.",
-          alt: "Herdr screenshot, in Portuguese: on the left, my conversation with the pilot in Claude Code; on the right, the mission and the crew with piloto, verificar-deploy-vercel, v1-fundacao-cor-ui and dirigir-v2-cor-foto-texto.",
-        },
-        crew: {
-          name: "8:16 pm screenshot",
-          caption: "8:16 pm: build closed, 2 agents still working. Cost: US$ 17.",
-          alt: "Herdr crew panel at 8:16 pm, in Portuguese: piloto and v2c-trocar-foto-blazer working; crew at 46M tokens and US$ 17.",
-        },
-        openFull: "View full size",
-      },
-      review: {
-        title: "A close look at one rejection",
-        lead: "The Arquivio demo took 3 rounds of the visual reviewer.",
-        rounds: [
-          { label: "Round 1", approved: false, verdict: "Failed", text: "The demo header overlapped between 768 and 1024 px wide." },
-          { label: "Round 2", approved: false, verdict: "Failed", text: "A container query helped, but it still overlapped between 770 and 850 px." },
-          { label: "Round 3", approved: true, verdict: "Approved", text: "The header now fits by measured content: 272 measurements from 320 to 1400 px, no overlap." },
-        ],
-      },
-      beforeAfter: {
-        title: "Before and after",
-        before: "Before",
-        after: "After",
-        desktop: {
-          before: "First screen of the site before version 2, at 1440 px: a headshot in a circle and the company names as text.",
-          after: "First screen of the site after version 2, at 1440 px: a full-length portrait in a suit and the company logos in color.",
-        },
-        mobile: {
-          before: "First screen of the site before version 2, on a phone (390 px): a headshot in a circle above the name.",
-          after: "First screen of the site after version 2, on a phone (390 px): a waist-up portrait in a suit, next to the name.",
-        },
       },
     },
     caseTeaser: {

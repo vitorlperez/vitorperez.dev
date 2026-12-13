@@ -111,7 +111,7 @@ const page: HerdrCasePage = {
         caption: "Conversa limpa: um chat sobre o terminal do piloto.",
       },
       esteira: {
-        alt: "Painel de uma esteira com as seis etapas coloridas, de entender a pronto para PR, o aviso “2 parados” e os arquivos da esteira.",
+        alt: "Painel de uma esteira com as seis etapas, de entender a pronto para PR, o aviso “2 parados” e os arquivos da esteira.",
         caption: "Uma esteira carregada: as seis etapas e os arquivos.",
       },
       esteiraPlano: {

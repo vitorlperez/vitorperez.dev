@@ -327,29 +327,6 @@ export type SiteDict = {
       /** Os 7 capítulos do diagrama, na ordem da linha do tempo (o tipo exige exatamente 7). */
       steps: [FlowStep, FlowStep, FlowStep, FlowStep, FlowStep, FlowStep, FlowStep];
     };
-    /** "O que há por trás". */
-    how: {
-      title: string;
-      body: string[];
-      roles: {
-        label: string; note: string;
-        list: { id: string; model: string; does: string; skills: string[] }[];
-      };
-      links: LinkItem[];
-    };
-    method: {
-      title: string;               // "Num projeto da Reino Capital"
-      lead: string;                // 1 frase
-      facts: FactLine[];           // exatamente 3 (A9–A11)
-    };
-    /** "Copie o meu setup" (#setup): só o prompt literal do repo herdr-harness, para copiar e colar. */
-    setup: {
-      title: string;
-      lead: string;
-      prompt: { title: string; text: string; copyLabel: string }; // texto literal de PROMPT.md
-      /** Os 2 links: hh no GitHub e herdr.dev. */
-      links: LinkItem[];
-    };
     behindTheScenes: {
       title: string;               // "Bastidores deste site"
       /** Frase com {rejected} preenchido pelo motor da demo (nunca escrito à mão). */
@@ -358,10 +335,8 @@ export type SiteDict = {
       /** Os parágrafos de depois da demo. */
       more?: MoreBlock;
     };
-    /** V8: caso real do Herdr (a rodada v2 deste site), à vista em #fluxo-caso. */
-    herdrCase: HerdrCase;
     /** Resumo do case Herdr na home (direção v5): sem jargão; o case inteiro fica em /[lang]/herdr. */
-    caseTeaser?: {
+    caseTeaser: {
       title: string;
       body: string;
       facts: [FactLine, FactLine, FactLine];

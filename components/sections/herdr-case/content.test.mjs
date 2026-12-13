@@ -8,6 +8,10 @@ import enPage from "../../../content/site/en/herdr.ts";
 import pt from "../../../content/site/pt/index.ts";
 import en from "../../../content/site/en/index.ts";
 
+const TERMS = {
+  pt: ["Esteiras", "Conversa limpa", "Interface enxuta", "Visualizador em abas"],
+  en: ["Lanes", "Clean chat", "Lean interface", "Tabbed viewer"],
+};
 const pages = { pt: ptPage, en: enPage };
 const dicts = { pt, en };
 const DATE = "2026-12-13";
@@ -141,13 +145,31 @@ for (const [lang, page] of Object.entries(pages)) {
     assert.doesNotMatch(leaves(page).map(([, s]) => s).join("\n"), /3 mil linhas|3,000 lines|3k lines/);
   });
 
-  test(`${lang}: o prompt literal mantém o repositório e o Herdr oficial; "Na prática" e links reais`, () => {
+  test(`${lang}: o prompt literal mantém o repositório e o Herdr oficial; "Na prática" com 3 rodadas e links reais`, () => {
     assert.match(page.setup.prompt.text, /github\.com\/vitorlperez\/herdr-harness/);
     assert.match(page.setup.prompt.text, /herdr\.dev/);
-    assert.equal(page.setup.prompt.text, d.workflow.setup.prompt.text);
-    assert.deepEqual(page.practice.review, d.workflow.herdrCase.review);
-    assert.equal(page.practice.lead, d.workflow.herdrCase.lead);
+    assert.equal(page.practice.review.rounds.length, 3);
+    assert.ok(page.practice.lead.trim());
     for (const l of [...page.dataline.links, ...page.setup.links]) assert.match(l.href, /^https:\/\//);
+  });
+
+  test(`${lang}: os 4 prints ancoram nos itens certos do bloco "O que construí"`, () => {
+    // built.shots.{esteira, esteiraPlano} → Esteiras; conversa → Conversa limpa; visualizador → Visualizador em abas.
+    assert.deepEqual(page.built.items.slice(3, 7).map((i) => i.term), TERMS[lang]);
+    assert.deepEqual(Object.keys(page.built.shots), ["conversa", "esteira", "esteiraPlano", "visualizador"]);
+    assert.doesNotMatch(page.built.shots.esteira.alt, lang === "pt" ? /coloridas/ : /colored/, "o print mostra barras cinza");
+  });
+
+  test(`${lang}: o hh aparece no case e o prompt literal vem do repositório herdr-harness`, () => {
+    assert.match(page.authorship.text, /`hh`/);
+    assert.match(page.flow.after, /`hh done`/);
+    assert.match(page.setup.prompt.text, /\bhh\b/);
+    assert.match(page.setup.prompt.text, /github\.com\/vitorlperez\/herdr-harness/);
+  });
+
+  test(`${lang}: o resumo da home é obrigatório e aponta para os 3 números`, () => {
+    assert.equal(d.workflow.caseTeaser.facts.length, 3);
+    for (const k of ["how", "method", "setup", "herdrCase"]) assert.equal(d.workflow[k], undefined, k);
   });
 
   test(`${lang}: resumo da home com 3 números datados e os dois rótulos de link`, () => {

@@ -16,16 +16,14 @@ function paths(v, base = "") {
 }
 
 /**
- * Texto que a pessoa lê na seção, sem o que a direção isenta (direcao-v3-herdr.md §2): o prompt
- * literal (setup.prompt.text), os ids/modelos/skills dos papéis (nomes reais, em mono, dentro de
- * "Ver os 8 papéis") e os href.
+ * Texto que a pessoa lê na seção (a home só traz o diagrama, o resumo do case e os Bastidores;
+ * o case completo, o prompt e os papéis moraram em /[lang]/herdr desde a v5), sem os href.
  */
 function readable(workflow) {
   const out = [];
   const walk = (v, path) => {
     if (typeof v === "string") {
-      if (path === "setup.prompt.text" || path.endsWith(".href")) return;
-      if (/^how\.roles\.list\[\d+\]\.(id|model|skills\[\d+\])$/.test(path)) return;
+      if (path.endsWith(".href")) return;
       out.push([path, v]);
     } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`));
     else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, path ? `${path}.${k}` : k);
@@ -51,23 +49,8 @@ for (const [lang, d] of Object.entries(dicts)) {
     const hits = readable(d.workflow).filter(([, s]) => jargon.test(s) || /\bSpaces?\b/.test(s));
     assert.deepEqual(hits, []);
   });
-
-  test(`${lang}: "hh" aparece no máximo 2 vezes no texto visível, a 1ª já explicada`, () => {
-    const texts = readable(d.workflow);
-    const count = texts.reduce((n, [, s]) => n + (s.match(/\bhh\b/g)?.length ?? 0), 0);
-    assert.ok(count <= 2, `"hh" ${count} vezes`);
-    const first = texts.find(([, s]) => /\bhh\b/.test(s));
-    assert.ok(first && first[0] === "how.body[0]", `1ª menção em ${first?.[0]}, não em how.body[0]`);
-  });
 }
 
 test("PT e EN têm a mesma forma em workflow (mesmas chaves e tamanhos de lista)", () => {
   assert.deepEqual(paths(en.workflow), paths(pt.workflow));
-});
-
-test("o prompt literal não perde o repositório nem o Herdr oficial", () => {
-  for (const d of [pt, en]) {
-    assert.match(d.workflow.setup.prompt.text, /github\.com\/vitorlperez\/herdr-harness/);
-    assert.match(d.workflow.setup.prompt.text, /herdr\.dev/);
-  }
 });

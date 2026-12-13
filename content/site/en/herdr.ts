@@ -110,7 +110,7 @@ const page: HerdrCasePage = {
         caption: "Clean chat: a chat view over the pilot's terminal.",
       },
       esteira: {
-        alt: "A lane panel with the six colored stages, from understand to ready for PR, the “2 stopped” notice and the lane's files.",
+        alt: "A lane panel with the six stages, from understand to ready for PR, the “2 stopped” notice and the lane's files.",
         caption: "A loaded lane: the six stages and the files.",
       },
       esteiraPlano: {

@@ -281,13 +281,13 @@ const page: HerdrCasePage = {
     "shots": {
       "pilot": {
         "name": "3:16 pm screenshot",
-        "caption": "3:16 pm: I ask the pilot for this case (left). On the right, 3 agents working and 1 done. Cost so far: US$ 12.",
+        "caption": "3:16 pm: I ask the pilot for this case (left). On the right, 3 agents working and 1 done.",
         "alt": "Herdr screenshot, in Portuguese: on the left, my conversation with the pilot in Claude Code; on the right, the mission and the crew with piloto, verificar-deploy-vercel, v1-fundacao-cor-ui and dirigir-v2-cor-foto-texto."
       },
       "crew": {
         "name": "8:16 pm screenshot",
-        "caption": "8:16 pm: build closed, 2 agents still working. Cost: US$ 17.",
-        "alt": "Herdr crew panel at 8:16 pm, in Portuguese: piloto and v2c-trocar-foto-blazer working; crew at 46M tokens and US$ 17."
+        "caption": "8:16 pm: build closed, 2 agents still working.",
+        "alt": "Herdr crew panel at 8:16 pm, in Portuguese: piloto and v2c-trocar-foto-blazer working."
       },
       "openFull": "View full size"
     },

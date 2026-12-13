@@ -36,7 +36,7 @@ const notCounted = (p) =>
   /^[a-z]+\.id$/.test(p);
 const words = (page) => leaves(page, notCounted).reduce((n, [, s]) => n + s.split(/\s+/).filter(Boolean).length, 0);
 
-const FORBIDDEN = /ReinoHub|Reino Capital|reinocapital|\/Users\/|@reino|desligad|cobran|blindagem|clientes|e-mail corporativo|disabled|turned off|billing|hardening|corporate e-?mail|\d+ (clients|customers)/i;
+const FORBIDDEN = /ReinoHub|Reino Capital|reinocapital|\/Users\/|@reino|desligad|cobran|blindagem|clientes|e-mail corporativo|disabled|turned off|billing|hardening|corporate e-?mail|\d+ (clients|customers)|US\$\s?\d|\d+M tok/i;
 const AUTHORSHIP_WRONG = /criei o herdr|meu fork|built herdr|i created herdr|my fork of herdr/i;
 const near = (text, a, b, span = 80) => new RegExp(`${a}[\\s\\S]{0,${span}}${b}|${b}[\\s\\S]{0,${span}}${a}`).test(text);
 

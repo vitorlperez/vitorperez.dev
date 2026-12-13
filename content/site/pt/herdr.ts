@@ -282,13 +282,13 @@ const page: HerdrCasePage = {
     "shots": {
       "pilot": {
         "name": "print das 15h16",
-        "caption": "15h16: peço este caso ao piloto (à esquerda). À direita, 3 agentes trabalhando e 1 pronto. Custo até ali: US$ 12.",
+        "caption": "15h16: peço este caso ao piloto (à esquerda). À direita, 3 agentes trabalhando e 1 pronto.",
         "alt": "Print do Herdr: à esquerda, minha conversa com o piloto no Claude Code; à direita, a missão e a tripulação com piloto, verificar-deploy-vercel, v1-fundacao-cor-ui e dirigir-v2-cor-foto-texto."
       },
       "crew": {
         "name": "print das 20h16",
-        "caption": "20h16: construção fechada, 2 agentes ainda trabalhando. Custo: US$ 17.",
-        "alt": "Painel da tripulação do Herdr às 20h16: piloto e v2c-trocar-foto-blazer trabalhando; tripulação com 46M tokens e US$ 17."
+        "caption": "20h16: construção fechada, 2 agentes ainda trabalhando.",
+        "alt": "Painel da tripulação do Herdr às 20h16: piloto e v2c-trocar-foto-blazer trabalhando."
       },
       "openFull": "Ver em tamanho real"
     },

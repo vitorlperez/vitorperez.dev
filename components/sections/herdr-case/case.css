@@ -1,0 +1,157 @@
+/*
+ * CSS da página do case Herdr (/[lang]/herdr, direcao-v5-case-herdr.md c.1–c.4). Só tokens de
+ * app/globals.css (nenhum token novo). Nada anima sozinho: com reduced-motion a página é idêntica.
+ */
+
+/* c.1 · CaseFlow: 4 colunas de nó e 3 de ligação; a linha do meio guarda as setas verticais. */
+.case-flow {
+  grid-template-columns:
+    minmax(0, 1fr) 5.75rem minmax(0, 1fr) 5.75rem minmax(0, 1fr) 5.75rem minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-items: stretch;
+}
+
+/* O mesmo fluxo em texto: lista ordenada com trilho à esquerda (é sequência, então numerada). */
+.case-steps {
+  counter-reset: case-step;
+  border-left: 1px solid var(--color-linha-700);
+  margin-left: 0.75rem;
+}
+.case-steps > li {
+  counter-increment: case-step;
+  position: relative;
+  padding: 0.375rem 0 0.375rem 1.5rem;
+  color: var(--color-papel-300);
+}
+.case-steps > li::before {
+  content: counter(case-step);
+  position: absolute;
+  left: -0.75rem;
+  top: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--color-linha-700);
+  border-radius: 999px;
+  background: var(--color-rio-950);
+  color: var(--color-papel-400);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* c.2 · Tabela "um esqueleto, dois harnesses". */
+.case-table {
+  border-collapse: collapse;
+  table-layout: fixed; /* as duas colunas de harness com a mesma largura: a comparação é lado a lado */
+}
+.case-table thead th:first-child {
+  width: 8.5rem;
+}
+.case-table th,
+.case-table td {
+  vertical-align: top;
+  padding: 0.875rem 1rem 0.875rem 0;
+  border-top: 1px solid var(--color-linha-700);
+  color: var(--color-papel-300);
+}
+.case-table thead th {
+  padding-top: 0;
+  border-top: 0;
+  color: var(--color-papel-50);
+  font-weight: 600;
+}
+.case-table tbody th {
+  color: var(--color-papel-50);
+  font-weight: 600;
+}
+.case-table tbody tr:last-child > * {
+  border-bottom: 1px solid var(--color-linha-700);
+}
+.case-same-label {
+  display: block;
+  margin-bottom: 0.125rem;
+  color: var(--color-papel-400);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 639.98px) {
+  .case-table,
+  .case-table tbody,
+  .case-table tr,
+  .case-table th,
+  .case-table td {
+    display: block;
+    width: auto;
+  }
+  .case-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .case-table caption {
+    display: block;
+  }
+  .case-table tbody tr {
+    border-top: 1px solid var(--color-linha-700);
+    padding: 0.875rem 0;
+  }
+  .case-table tbody tr:last-child {
+    border-bottom: 1px solid var(--color-linha-700);
+  }
+  .case-table tbody tr > * {
+    border: 0;
+    padding: 0;
+  }
+  .case-table tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  .case-table tbody th {
+    width: auto;
+    margin-bottom: 0.375rem;
+  }
+  .case-table td + td {
+    margin-top: 0.625rem;
+  }
+  .case-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--color-papel-400);
+    font-size: var(--text-xs);
+  }
+}
+
+/* c.4 · Escada dos testes. */
+.case-stair {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
+  align-items: end;
+  height: 11rem;
+  border-bottom: 1px solid var(--color-linha-700);
+}
+.case-stair > li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.375rem;
+  height: 100%;
+}
+.case-stair-bar {
+  display: block;
+  width: 100%;
+  max-width: 3rem;
+  height: calc(var(--v) * 8.5rem);
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+  background: var(--color-rio-800);
+  border: 1px solid var(--color-linha-700);
+  border-bottom: 0;
+}
+.case-stair > li[data-last] .case-stair-bar {
+  background: var(--color-controle-500);
+  border-color: var(--color-controle-500);
+}

@@ -1,30 +1,29 @@
 import { ChevronDown } from "lucide-react";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { cx } from "@/components/ui/cx";
-import type { SiteDict } from "@/content/site/types";
+import type { HerdrCasePage } from "@/content/site/types";
 import type { getUiStrings } from "@/lib/i18n/ui";
 import { LinkP2 } from "../curiosities/LinkP2";
-import { RuleHeading } from "./ledger";
+import { Roles } from "./Roles";
 
-type Workflow = SiteDict["workflow"];
+type SetupText = HerdrCasePage["setup"];
 
 /** Linhas do prompt mostradas com o <details> fechado (o resto fica atrás do summary). */
 const PREVIEW_LINES = 4;
 
 /**
- * "Copie o meu setup" (#setup, direcao-v3-herdr.md §4). Server Component, à vista (sem modal):
- * título, texto curto, o cartão do prompt (<details> com pré-visualização) e os 2 links. A única
- * ilha de JS é o CopyButton (o mesmo chunk do Contato, +0 B). O id #setup fica no título, então
- * links antigos para #setup caem aqui.
+ * "Copie o meu setup" (#setup, bloco 10 da direcao-v5-case-herdr.md; antes na home, v3 §4). Server
+ * Component: texto curto, o cartão do prompt (<details> com pré-visualização), os 2 links e os
+ * 8 papéis recolhidos. A única ilha de JS é o CopyButton (o mesmo chunk do Contato). O título e a
+ * <section id="setup"> vêm do Block da página, então /[lang]/herdr#setup cai aqui.
  */
-export function WorkflowSetup({ setup, ui }: { setup: Workflow["setup"]; ui: ReturnType<typeof getUiStrings> }) {
+export function CaseSetup({ setup, ui }: { setup: SetupText; ui: ReturnType<typeof getUiStrings> }) {
   const { prompt } = setup;
   const preview = prompt.text.split("\n").slice(0, PREVIEW_LINES).join("\n");
   const links = setup.links;
 
   return (
-    <div className="mt-14">
-      <RuleHeading id="setup">{setup.title}</RuleHeading>
+    <>
       <p className="measure mt-4 text-base text-papel-300">{setup.lead}</p>
 
       {/*
@@ -42,7 +41,7 @@ export function WorkflowSetup({ setup, ui }: { setup: Workflow["setup"]; ui: Ret
               "[&::-webkit-details-marker]:hidden",
             )}
           >
-            <h4 className="text-md font-semibold tracking-tight text-papel-50 [font-stretch:92%]">{prompt.title}</h4>
+            <h3 className="text-md font-semibold tracking-tight text-papel-50 [font-stretch:92%]">{prompt.title}</h3>
             <ChevronDown
               aria-hidden="true"
               strokeWidth={1.75}
@@ -91,6 +90,8 @@ export function WorkflowSetup({ setup, ui }: { setup: Workflow["setup"]; ui: Ret
           </li>
         ))}
       </ul>
-    </div>
+
+      <Roles roles={setup.roles} />
+    </>
   );
 }

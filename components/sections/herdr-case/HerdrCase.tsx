@@ -4,11 +4,10 @@ import type { HerdrCase as HerdrCaseText } from "@/content/site/types";
 import type { Lang } from "@/lib/i18n/config";
 import { mediaUrl } from "@/lib/media";
 import { herdr } from "@/lib/media-hashes";
-import { RuleHeading } from "./ledger";
 
 /**
- * Caso real do Herdr (#fluxo-caso, direcao-v3-herdr.md §3). Server Component, 0 JS, à vista (saiu do
- * modal): os prints baixam com loading="lazy" quando chegam perto da tela. Imagens com width/height
+ * "Na prática: este site" (#fluxo-caso, bloco 9 da direcao-v5-case-herdr.md; antes na home, v3 §3).
+ * Server Component, 0 JS. O título e a <section id> vêm do Block da página; aqui só o corpo. Os prints baixam com loading="lazy" quando chegam perto da tela. Imagens com width/height
  * (CLS 0), AVIF → WebP, geradas por
  * scripts/media/herdr-prints.mjs (prints redigidos e "antes") e herdr-depois.mjs ("depois").
  */
@@ -67,8 +66,8 @@ function FullSize({ media, label, context }: { media: Media; label: string; cont
   );
 }
 
-/** v3: sem o bloco "O fluxo" (virou o diagrama do topo da seção); só lê os campos que ficam. */
-type CaseText = Pick<HerdrCaseText, "title" | "lead" | "shots" | "review" | "beforeAfter">;
+/** Só os campos do corpo (o título fica no Block). */
+type CaseText = Pick<HerdrCaseText, "lead" | "shots" | "review" | "beforeAfter">;
 
 export function HerdrCase({ text, lang, newTabLabel }: { text: CaseText; lang: Lang; newTabLabel: string }) {
   const { shots: shotText, review, beforeAfter: ba } = text;
@@ -78,8 +77,7 @@ export function HerdrCase({ text, lang, newTabLabel }: { text: CaseText; lang: L
   const halfSizes = "(min-width: 640px) 22rem, 92vw";
 
   return (
-    <section aria-labelledby="fluxo-caso" className="mt-14">
-      <RuleHeading id="fluxo-caso">{text.title}</RuleHeading>
+    <>
       <p className="measure mt-4 text-base text-papel-300">{text.lead}</p>
 
       {/* Print 01 na coluna inteira; a tripulação (estreita e alta) ao lado da própria legenda. */}
@@ -97,7 +95,7 @@ export function HerdrCase({ text, lang, newTabLabel }: { text: CaseText; lang: L
       </figure>
 
       {/* A revisão que reprovou: 3 rodadas em ordem. */}
-      <h4 className="mt-10 font-semibold text-papel-50">{review.title}</h4>
+      <h3 className="mt-10 font-semibold text-papel-50">{review.title}</h3>
       <p className="measure mt-2 text-papel-300">{review.lead}</p>
       <ol className="mt-3 border-b border-linha-700">
         {review.rounds.map((r) => (
@@ -119,7 +117,7 @@ export function HerdrCase({ text, lang, newTabLabel }: { text: CaseText; lang: L
       </ol>
 
       {/* Antes e depois: 1440 lado a lado (sm+), 390 sempre lado a lado. */}
-      <h4 className="mt-10 font-semibold text-papel-50">{ba.title}</h4>
+      <h3 className="mt-10 font-semibold text-papel-50">{ba.title}</h3>
       <div className="mt-3 grid gap-4 sm:grid-cols-2">
         <figure className="min-w-0">
           <Shot media={m.before} alt={ba.desktop.before} sizes={halfSizes} />
@@ -140,6 +138,6 @@ export function HerdrCase({ text, lang, newTabLabel }: { text: CaseText; lang: L
           <figcaption className="mt-2 text-sm text-papel-300">{ba.after}</figcaption>
         </figure>
       </div>
-    </section>
+    </>
   );
 }

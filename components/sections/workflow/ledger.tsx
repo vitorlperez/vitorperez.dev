@@ -16,13 +16,13 @@ export const fadeSiblings = cx(
 );
 
 /** Subtítulo de bloco: nome + fio até a borda (o "Herdr ────" do layout). */
-export function RuleHeading({ id, as: Tag = "h3", children }: { id?: string; as?: "h3" | "h4"; children: ReactNode }) {
+export function RuleHeading({ id, as: Tag = "h3", children }: { id?: string; as?: "h2" | "h3" | "h4"; children: ReactNode }) {
   return (
     <Tag
       id={id}
       className={cx(
         "flex items-center gap-4 font-semibold tracking-tight text-papel-50 [font-stretch:92%]",
-        Tag === "h3" ? "text-xl" : "text-md",
+        Tag === "h2" ? "text-2xl" : Tag === "h3" ? "text-xl" : "text-md",
         id && "scroll-mt-6 lg:scroll-mt-20",
       )}
     >

@@ -103,6 +103,25 @@ const page: HerdrCasePage = {
       { term: "Alerts", detail: "Different sounds for done and stuck, with volume lowered by about 10 dB, and automatic notes to the pilot when a worker delivers." },
       { term: "Context savings", detail: "Smaller screenshots, archived rounds, incremental review and a pilot renewal, with handoff, once context passes about 150k." },
     ],
+    crewLink: "See the crew column in the 3:16 pm screenshot",
+    shots: {
+      conversa: {
+        alt: "The pilot's clean chat in Herdr: a question asked in the terminal, the “conversation compacted” message, the send and the reply.",
+        caption: "Clean chat: a chat view over the pilot's terminal.",
+      },
+      esteira: {
+        alt: "A lane panel with the six colored stages, from understand to ready for PR, the “2 stopped” notice and the lane's files.",
+        caption: "A loaded lane: the six stages and the files.",
+      },
+      esteiraPlano: {
+        alt: "A lane panel at the plan stage, with three stopped workers (pilot, explore and plan) and a five-file diff.",
+        caption: "Plan stage: the pilot writes the plan and stops until I approve.",
+      },
+      visualizador: {
+        alt: "Tabbed viewer showing a document with Mermaid diagrams, sequence and flow, already rendered.",
+        caption: "The viewer renders Mermaid inside the document.",
+      },
+    },
   },
   harnesses: {
     id: "dois-harnesses",
@@ -136,6 +155,33 @@ const page: HerdrCasePage = {
     },
     footnote:
       "The public herdr-harness repository ships 8 roles. It is the starting point: each repository gets its own.",
+    rails: {
+      title: "The stages of a lane",
+      lock: "only I approve",
+      space: {
+        name: "Herdr Space",
+        stages: [
+          { label: "understand" },
+          { label: "plan", lock: true },
+          { label: "implement" },
+          { label: "review" },
+          { label: "test" },
+          { label: "ready for PR" },
+        ],
+      },
+      platform: {
+        name: "REINO® Platform",
+        stages: [
+          { label: "understand" },
+          { label: "plan", lock: true },
+          { label: "implement" },
+          { label: "review" },
+          { label: "test" },
+          { label: "human test", human: true },
+          { label: "ready for PR" },
+        ],
+      },
+    },
   },
   numbers: {
     id: "numeros",

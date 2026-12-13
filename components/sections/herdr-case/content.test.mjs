@@ -166,6 +166,28 @@ for (const [lang, page] of Object.entries(pages)) {
   });
 }
 
+test("chaves novas (prints e trilhos): mesma forma PT×EN, etapas coerentes com o perfil", () => {
+  for (const key of ["built.crewLink", "built.shots", "harnesses.rails"]) {
+    const sel = (o) => key.split(".").reduce((x, k) => x[k], o);
+    assert.deepEqual(paths(sel(enPage)), paths(sel(ptPage)), key);
+  }
+  for (const page of [ptPage, enPage]) {
+    const { shots } = page.built;
+    assert.deepEqual(Object.keys(shots), ["conversa", "esteira", "esteiraPlano", "visualizador"]);
+    for (const s of Object.values(shots)) assert.ok(s.alt.trim() && s.caption.trim());
+    const { space, platform } = page.harnesses.rails;
+    assert.equal(space.stages.length, 6);
+    assert.equal(platform.stages.length, 7);
+    assert.equal(space.stages.filter((x) => x.human).length, 0);
+    assert.equal(platform.stages.findIndex((x) => x.human), 5, "teste humano entre testar e pronto para PR");
+    assert.equal(space.stages.findIndex((x) => x.lock), 1);
+    assert.equal(platform.stages.findIndex((x) => x.lock), 1);
+    assert.ok(page.harnesses.rails.lock.trim());
+    assert.match(platform.name, /REINO® Platform/);
+  }
+  assert.deepEqual(ptPage.harnesses.rails.space.stages.map((x) => !!x.lock), enPage.harnesses.rails.space.stages.map((x) => !!x.lock));
+});
+
 test("PT e EN têm a mesma forma (chaves e tamanhos de lista)", () => {
   assert.deepEqual(paths(enPage), paths(ptPage));
   assert.deepEqual(paths(en.workflow.caseTeaser), paths(pt.workflow.caseTeaser));

@@ -104,6 +104,25 @@ const page: HerdrCasePage = {
       { term: "Avisos", detail: "Sons diferentes para pronto e travado, com volume reduzido em cerca de 10 dB, e notas automáticas ao piloto quando um worker entrega." },
       { term: "Economia de contexto", detail: "Prints reduzidos, rodadas arquivadas, revisão incremental e renovação do piloto, com handoff, quando o contexto passa de cerca de 150 mil." },
     ],
+    crewLink: "Ver a coluna de tripulação no print das 15h16",
+    shots: {
+      conversa: {
+        alt: "Conversa limpa do piloto no Herdr: uma pergunta feita no terminal, a mensagem “conversa compactada”, o envio e a resposta.",
+        caption: "Conversa limpa: um chat sobre o terminal do piloto.",
+      },
+      esteira: {
+        alt: "Painel de uma esteira com as seis etapas coloridas, de entender a pronto para PR, o aviso “2 parados” e os arquivos da esteira.",
+        caption: "Uma esteira carregada: as seis etapas e os arquivos.",
+      },
+      esteiraPlano: {
+        alt: "Painel de uma esteira na etapa plano, com três workers parados (piloto, explorar e plano) e o diff de cinco arquivos.",
+        caption: "Etapa plano: o piloto escreve o plano e para até eu aprovar.",
+      },
+      visualizador: {
+        alt: "Visualizador em abas mostrando um documento com diagramas Mermaid, de sequência e de fluxo, já renderizados.",
+        caption: "O visualizador renderiza o Mermaid dentro do documento.",
+      },
+    },
   },
   harnesses: {
     id: "dois-harnesses",
@@ -137,6 +156,33 @@ const page: HerdrCasePage = {
     },
     footnote:
       "O repositório público herdr-harness traz 8 papéis. É o ponto de partida: cada repositório ganha os seus.",
+    rails: {
+      title: "As etapas de uma esteira",
+      lock: "só eu aprovo",
+      space: {
+        name: "Space do Herdr",
+        stages: [
+          { label: "entender" },
+          { label: "plano", lock: true },
+          { label: "implementar" },
+          { label: "revisar" },
+          { label: "testar" },
+          { label: "pronto para PR" },
+        ],
+      },
+      platform: {
+        name: "REINO® Platform",
+        stages: [
+          { label: "entender" },
+          { label: "plano", lock: true },
+          { label: "implementar" },
+          { label: "revisar" },
+          { label: "testar" },
+          { label: "teste humano", human: true },
+          { label: "pronto para PR" },
+        ],
+      },
+    },
   },
   numbers: {
     id: "numeros",

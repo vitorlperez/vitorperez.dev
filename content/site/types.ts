@@ -143,6 +143,10 @@ export type HerdrCase = {
  * Página própria do case Herdr (`/[lang]/herdr`, direção v5). Texto em content/site/{pt,en}/herdr.ts.
  * Fatos só de docs/pesquisa/perfil.md (seção "Herdr + harness multiagente", 2026-12-13).
  */
+/** Alt (o que se vê) e legenda curta de um print do case. */
+export type HerdrPrintText = { alt: string; caption: string };
+/** Um trilho de esteira: nome do harness e as etapas, na ordem. */
+export type HerdrRail = { name: string; stages: { label: string; lock?: true; human?: true }[] };
 export type HerdrFlowNodeId = "user" | "pilot" | "scout" | "designer" | "builder" | "reviewer";
 
 /** Linha da tabela "um esqueleto, dois harnesses": `same` ocupa as duas colunas de dados. */
@@ -172,7 +176,16 @@ export type HerdrCasePage = {
     steps: string[];
     after: string;
   };
-  built: { id: string; title: string; lead: string; items: DefinitionItem[] };
+  built: {
+    id: string;
+    title: string;
+    lead: string;
+    items: DefinitionItem[];
+    /** Rótulo do link âncora para o print das 15h16 (coluna de tripulação), em vez de repetir a imagem. */
+    crewLink: string;
+    /** Os 4 prints recortados (public/media/herdr-case): só alt (o que se vê) e legenda curta. */
+    shots: { conversa: HerdrPrintText; esteira: HerdrPrintText; esteiraPlano: HerdrPrintText; visualizador: HerdrPrintText };
+  };
   harnesses: {
     id: string;
     title: string;
@@ -183,6 +196,13 @@ export type HerdrCasePage = {
     rows: HerdrCaseRow[];
     why: { title: string; body: string[] };
     footnote: string;
+    /** Dois trilhos de esteira (direção v5 c.3): cada etapa em ordem; `lock` = portão do plano, `human` = teste humano. */
+    rails: {
+      title: string;
+      lock: string;
+      space: HerdrRail;
+      platform: HerdrRail;
+    };
   };
   numbers: {
     id: string;

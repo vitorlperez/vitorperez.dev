@@ -32,7 +32,7 @@ const notCounted = (p) =>
   /^[a-z]+\.id$/.test(p);
 const words = (page) => leaves(page, notCounted).reduce((n, [, s]) => n + s.split(/\s+/).filter(Boolean).length, 0);
 
-const FORBIDDEN = /ReinoHub|Reino Capital|reinocapital|\/Users\/|@reino|desligad|cobran|blindagem|clientes|e-mail corporativo/i;
+const FORBIDDEN = /ReinoHub|Reino Capital|reinocapital|\/Users\/|@reino|desligad|cobran|blindagem|clientes|e-mail corporativo|disabled|turned off|billing|hardening|corporate e-?mail|\d+ (clients|customers)/i;
 const AUTHORSHIP_WRONG = /criei o herdr|meu fork|built herdr|i created herdr|my fork of herdr/i;
 const near = (text, a, b, span = 80) => new RegExp(`${a}[\\s\\S]{0,${span}}${b}|${b}[\\s\\S]{0,${span}}${a}`).test(text);
 
@@ -54,7 +54,7 @@ for (const [lang, page] of Object.entries(pages)) {
   });
 
   test(`${lang}: nenhuma palavra proibida na página nem no resumo da home`, () => {
-    const all = leaves(page).filter(([, s]) => !/^@?[a-z0-9]*$/.test(s));
+    const all = leaves(page, (p) => /(^|\.)(id|model|href)$|\.skills\[\d+\]$/.test(p.replace(/\[\d+\]$/, "")));
     assert.deepEqual(all.filter(([, s]) => FORBIDDEN.test(s)), []);
     assert.deepEqual(leaves(d.workflow.caseTeaser).filter(([, s]) => FORBIDDEN.test(s)), []);
   });
@@ -125,7 +125,7 @@ for (const [lang, page] of Object.entries(pages)) {
     assert.equal(page.harnesses.rows.filter((r) => r.same).length, 6);
   });
 
-  test(`${lang}: números do case batem com o perfil (escada de testes e totais)`, () => {
+  test(`${lang}: números esperados (escada de testes e totais)`, () => {
     assert.deepEqual(page.numbers.space.tests.steps, [144, 173, 197, 224, 279, 323]);
     const v = page.numbers.space.items.map((i) => i.value);
     for (const x of ["222", "32", "97%", "53k → 42k", "197 → 20"]) assert.ok(v.includes(x), x);

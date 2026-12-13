@@ -43,7 +43,7 @@ const page: HerdrCasePage = {
   problem: {
     id: "problema",
     title: "The problem",
-    body: "With several AI agents working in parallel, the bottleneck stops being writing code and becomes coordination: who does what, with which model, who checks it, where each task stands. The default install had a sidebar with five generic tabs, raw terminals as the only way to talk to the agents, and no process against an agent that says “done” without proof. I wanted three things.",
+    body: "With several AI agents working in parallel, the bottleneck stops being writing code and becomes coordination: who does what, with which model, who checks it, where each task stands. The default install had a sidebar with five generic tabs, raw terminals, and no process against an agent that says “done” without proof. I wanted three things.",
     wants: [
       { term: "The right role", detail: "Each activity goes to the right role and model, not to the most expensive one by default." },
       { term: "Nothing without proof", detail: "Nothing is accepted without adversarial review and evidence." },
@@ -91,7 +91,7 @@ const page: HerdrCasePage = {
   built: {
     id: "construido",
     title: "What I built on top",
-    lead: "Nine pieces, all made with the extension points Herdr itself offers.",
+    lead: "Nine pieces: the interface ones use the extension points Herdr itself offers, and the rest comes from `hh`, an external script of mine.",
     items: [
       { term: "Roles", detail: "13 roles declared in JSON, each with provider, model, effort level, read-only permission, skills and when to use it." },
       { term: "A pilot that does not execute", detail: "It names the mission, splits the work, delegates with a fixed briefing (goal, surface, limit, definition of done, format) and accepts only evidence." },

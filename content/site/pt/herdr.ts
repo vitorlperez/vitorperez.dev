@@ -44,7 +44,7 @@ const page: HerdrCasePage = {
   problem: {
     id: "problema",
     title: "O problema",
-    body: "Com vários agentes de IA em paralelo, o gargalo deixa de ser escrever código e passa a ser coordenar: quem faz o quê, com qual modelo, quem confere, onde está cada tarefa. A instalação padrão tinha uma barra lateral com cinco abas genéricas, terminais crus como único jeito de falar com os agentes e nenhum processo contra o agente que diz “pronto” sem prova. Eu queria três coisas.",
+    body: "Com vários agentes de IA em paralelo, o gargalo deixa de ser escrever código e passa a ser coordenar: quem faz o quê, com qual modelo, quem confere, onde está cada tarefa. A instalação padrão tinha uma barra lateral com cinco abas genéricas, terminais crus e nenhum processo contra o agente que diz “pronto” sem prova. Eu queria três coisas.",
     wants: [
       { term: "O papel certo", detail: "Cada atividade vai para o papel e o modelo certos, e não para o mais caro por padrão." },
       { term: "Nada sem prova", detail: "Nada é aceito sem revisão adversarial e evidência." },
@@ -92,7 +92,7 @@ const page: HerdrCasePage = {
   built: {
     id: "construido",
     title: "O que construí por cima",
-    lead: "Nove peças, todas feitas com as extensões que o próprio Herdr oferece.",
+    lead: "Nove peças: as de interface usam as extensões que o próprio Herdr oferece, e o resto vem do `hh`, um script externo meu.",
     items: [
       { term: "Papéis", detail: "13 papéis declarados em JSON, cada um com provedor, modelo, nível de esforço, permissão de só leitura, skills e quando usar." },
       { term: "Piloto que não executa", detail: "Nomeia a missão, divide o trabalho, delega com briefing fixo (objetivo, superfície, limite, critério de pronto, formato) e só aceita pela evidência." },
@@ -132,7 +132,7 @@ const page: HerdrCasePage = {
       title: "Por que muda",
       body: [
         "O harness segue o tipo de trabalho e o risco do repositório. Numa ferramenta de uso próprio, o risco é a interface, e por isso há spec visual aprovada e papéis de design.",
-        "Num produto financeiro com assistente de IA (o R.A.I., da REINO®), banco e app de loja, o risco é dado, dinheiro e segurança. Por isso há spec de produto, banco com revisor forte, gatilhos de segurança e OK humano para cada saída.",
+        "Num produto financeiro com assistente de IA (o R.A.I., da REINO®), banco de dados e app de loja, o risco é dado, dinheiro e segurança. Por isso há spec de produto, banco de dados com revisor forte, gatilhos de segurança e OK humano para cada saída.",
       ],
     },
     footnote:

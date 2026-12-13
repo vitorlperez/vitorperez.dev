@@ -42,14 +42,14 @@ export const herdr: Readonly<Record<string, string>> = {
   "depois-pt-1440-720.webp": "1c5baac31b",
   "depois-pt-390-390.avif": "f70568fb07",
   "depois-pt-390-390.webp": "5efeeea6e5",
-  "rodada-01-1240.avif": "1f8de4ad8c",
-  "rodada-01-1240.webp": "32149bb167",
-  "rodada-01-1644.avif": "815154fdf7",
-  "rodada-01-1644.webp": "815578120c",
-  "rodada-01-822.avif": "1de1fdd502",
-  "rodada-01-822.webp": "1cfa7b42b5",
-  "rodada-02-tripulacao-383.avif": "2c229852ea",
-  "rodada-02-tripulacao-383.webp": "1508afcff1",
+  "rodada-01-1240.avif": "64168094ce",
+  "rodada-01-1240.webp": "4beba4bea6",
+  "rodada-01-1644.avif": "5dd241dba5",
+  "rodada-01-1644.webp": "cc8e0f932c",
+  "rodada-01-822.avif": "db9ca9bb7b",
+  "rodada-01-822.webp": "6764c5868a",
+  "rodada-02-tripulacao-383.avif": "5ab719754b",
+  "rodada-02-tripulacao-383.webp": "de1dc0b5d9",
 };
 
 export const herdr_case: Readonly<Record<string, string>> = {

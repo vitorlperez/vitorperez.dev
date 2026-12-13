@@ -37,7 +37,7 @@ export default async function WorkflowSection({ dict, lang }: SectionProps) {
         <p className="mt-4 text-md text-papel-50 sm:text-lg">{workflow.lead}</p>
 
         <FlowFilm flow={flow} ws={ws} />
-        {caseTeaser ? <CaseTeaser teaser={caseTeaser} lang={lang} /> : null}
+        <CaseTeaser teaser={caseTeaser} lang={lang} />
 
         <div className="mt-14">
           <RuleHeading id="fluxo-bastidores">{bts.title}</RuleHeading>

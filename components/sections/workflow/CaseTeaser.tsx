@@ -3,7 +3,7 @@ import type { SiteDict } from "@/content/site/types";
 import type { Lang } from "@/lib/i18n/config";
 import { RuleHeading, fadeSiblings, row } from "./ledger";
 
-type Teaser = NonNullable<SiteDict["workflow"]["caseTeaser"]>;
+type Teaser = SiteDict["workflow"]["caseTeaser"];
 
 const link =
   "inline-flex min-h-11 items-center font-medium text-papel-50 underline decoration-linha-700 underline-offset-4 transition-colors duration-(--duration-ui) ease-standard hover:decoration-papel-300 motion-reduce:transition-none";

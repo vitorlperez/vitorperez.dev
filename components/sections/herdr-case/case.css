@@ -155,3 +155,25 @@
   background: var(--color-controle-500);
   border-color: var(--color-controle-500);
 }
+
+/* c.3 · Trilhos de esteira: etapas ligadas por um fio curto; quebram linha sem scroll horizontal. */
+.case-rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  row-gap: 0.5rem;
+}
+.case-rail > li {
+  display: flex;
+  align-items: flex-start;
+}
+/* Fio na altura do meio da etapa (min-h-8 = 2rem), mesmo com o rótulo do cadeado embaixo. */
+.case-rail > li + li::before {
+  content: "";
+  display: block;
+  flex: none;
+  width: 0.625rem;
+  height: 1px;
+  margin-top: 1rem;
+  background: var(--color-controle-500);
+}

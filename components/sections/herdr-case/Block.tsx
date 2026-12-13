@@ -17,17 +17,31 @@ export function Block({ id, title, children }: { id: string; title: string; chil
   );
 }
 
-/** Ledger termo → detalhe (DefinitionItem), sem numeração: as linhas não são sequência. */
-export function DefinitionList({ items, children }: { items: { term: string; detail: string }[]; children?: (detail: string) => ReactNode }) {
+/**
+ * Ledger termo → detalhe (DefinitionItem), sem numeração: as linhas não são sequência.
+ * `children` formata o detalhe; `extra(i)` acrescenta algo abaixo do detalhe da linha i (prints, link).
+ */
+export function DefinitionList({
+  items,
+  children,
+  extra,
+}: {
+  items: { term: string; detail: string }[];
+  children?: (detail: string) => ReactNode;
+  extra?: (index: number) => ReactNode;
+}) {
   return (
     <dl className="mt-6 border-b border-linha-700">
-      {items.map((it) => (
+      {items.map((it, i) => (
         <div
           key={it.term}
           className="grid gap-x-6 gap-y-1 border-t border-linha-700 py-4 sm:grid-cols-[12rem_minmax(0,1fr)]"
         >
           <dt className="font-semibold text-papel-50">{it.term}</dt>
-          <dd className="text-papel-300">{children ? children(it.detail) : it.detail}</dd>
+          <dd className="min-w-0 text-papel-300">
+            {children ? children(it.detail) : it.detail}
+            {extra?.(i)}
+          </dd>
         </div>
       ))}
     </dl>

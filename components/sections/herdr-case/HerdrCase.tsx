@@ -20,6 +20,8 @@ type Media = { name: string; widths: number[]; width: number; height: number };
 
 /** Dimensões da maior variante (as outras mantêm a proporção). */
 const PILOT: Media = { name: "rodada-01", widths: [822, 1240, 1644], width: 1644, height: 968 };
+/** Âncora do print das 15h16 (piloto + tripulação), citada pelo bloco "O que construí". */
+export const PILOT_ANCHOR = "print-15h16";
 const CREW: Media = { name: "rodada-02-tripulacao", widths: [383], width: 383, height: 968 };
 
 const shots = (lang: Lang) => ({
@@ -81,7 +83,8 @@ export function HerdrCase({ text, lang, newTabLabel }: { text: CaseText; lang: L
       <p className="measure mt-4 text-base text-papel-300">{text.lead}</p>
 
       {/* Print 01 na coluna inteira; a tripulação (estreita e alta) ao lado da própria legenda. */}
-      <figure className="mt-6 min-w-0">
+      {/* id: destino do link "coluna de tripulação" do bloco "O que construí" (c.5). */}
+      <figure id={PILOT_ANCHOR} className="mt-6 min-w-0 scroll-mt-6 lg:scroll-mt-20">
         <Shot media={PILOT} alt={shotText.pilot.alt} sizes={pilotSizes} />
         <figcaption className="mt-2 text-sm text-papel-300">{shotText.pilot.caption}</figcaption>
         <FullSize media={PILOT} label={shotText.openFull} context={`(${shotText.pilot.name}) ${newTabLabel}`} />

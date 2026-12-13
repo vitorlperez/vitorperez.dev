@@ -9,7 +9,9 @@ import { Block, DefinitionList } from "./Block";
 import { CaseFlow } from "./CaseFlow";
 import { FactList } from "./FactList";
 import { HarnessTable } from "./HarnessTable";
-import { HerdrCase } from "./HerdrCase";
+import { HerdrCase, PILOT_ANCHOR } from "./HerdrCase";
+import { Print } from "./Print";
+import { Rails } from "./Rails";
 import { Rich } from "./Rich";
 import { CaseSetup } from "./Setup";
 import { TestsStair } from "./TestsStair";
@@ -98,12 +100,15 @@ export default function HerdrCaseView({ c, lang }: { c: HerdrCasePage; lang: Lan
         <p className="measure mt-4 text-base text-papel-300">
           <Rich text={c.built.lead} />
         </p>
-        <DefinitionList items={c.built.items}>{(d) => <Rich text={d} />}</DefinitionList>
+        <DefinitionList items={c.built.items} extra={(i) => builtExtra(c, i)}>
+          {(d) => <Rich text={d} />}
+        </DefinitionList>
       </Block>
 
       <Block id={c.harnesses.id} title={c.harnesses.title}>
         <p className="measure mt-4 text-base text-papel-300">{c.harnesses.lead}</p>
         <HarnessTable h={c.harnesses} />
+        <Rails rails={c.harnesses.rails} />
         <h3 className="mt-10 font-semibold text-papel-50">{c.harnesses.why.title}</h3>
         <div className="measure mt-2 space-y-3 text-papel-300">
           {c.harnesses.why.body.map((p) => (
@@ -169,6 +174,44 @@ export default function HerdrCaseView({ c, lang }: { c: HerdrCasePage; lang: Lan
       </Block>
     </article>
   );
+}
+
+/** Coluna do detalhe no ledger (44rem − 12rem do termo − gap) e metade dela para os prints altos. */
+const DETAIL_SIZES = "(min-width: 768px) 30rem, 92vw";
+const HALF_SIZES = "(min-width: 768px) 15rem, 45vw";
+
+/**
+ * Prints e link do bloco "O que construí" (c.3/c.5), por posição da linha em `built.items` (a mesma
+ * em PT e EN; o teste de forma do content garante): Esteiras (3) → os 2 painéis lado a lado;
+ * Conversa limpa (4) → o chat; Interface enxuta (5) → link para o print das 15h16, sem repetir a
+ * imagem; Visualizador em abas (6) → o Mermaid. As outras linhas ficam só com texto.
+ */
+function builtExtra(c: HerdrCasePage, i: number): ReactNode {
+  const { shots } = c.built;
+  switch (i) {
+    case 3:
+      return (
+        <div className="mt-4 grid grid-cols-2 gap-4">
+          <Print id="esteira" text={shots.esteira} sizes={HALF_SIZES} />
+          <Print id="esteiraPlano" text={shots.esteiraPlano} sizes={HALF_SIZES} />
+        </div>
+      );
+    case 4:
+      return <Print id="conversa" text={shots.conversa} sizes={DETAIL_SIZES} className="mt-4" />;
+    case 5:
+      return (
+        <a
+          href={`#${PILOT_ANCHOR}`}
+          className="mt-1 inline-flex min-h-11 items-center text-sm text-papel-50 underline decoration-linha-700 underline-offset-4 transition-colors duration-(--duration-ui) ease-standard hover:decoration-papel-300 motion-reduce:transition-none"
+        >
+          {c.built.crewLink}
+        </a>
+      );
+    case 6:
+      return <Print id="visualizador" text={shots.visualizador} sizes={DETAIL_SIZES} className="mt-4" />;
+    default:
+      return null;
+  }
 }
 
 function StateList({ label, items, icon }: { label: string; items: string[]; icon: ReactNode }) {

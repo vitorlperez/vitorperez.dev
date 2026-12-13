@@ -2,11 +2,13 @@
 
 import { type ComponentType, useCallback, useRef, useState } from "react";
 import type { SiteDict } from "@/content/site/types";
+import type { Lang } from "@/lib/i18n/config";
 import type { IndexSheetProps } from "./IndexSheet";
 import { NavList } from "./NavList";
 
 export type IndexSheetLabels = {
   items: SiteDict["nav"]["items"];
+  lang: Lang;
   label: string;
   openLabel: string;
   closeLabel: string;
@@ -34,7 +36,7 @@ const prefetch = () => {
   });
 };
 
-export function IndexSheetTrigger({ items, label, openLabel, closeLabel, loadingLabel, errorLabel, retryLabel }: IndexSheetLabels) {
+export function IndexSheetTrigger({ items, lang, label, openLabel, closeLabel, loadingLabel, errorLabel, retryLabel }: IndexSheetLabels) {
   const [Sheet, setSheet] = useState<ComponentType<IndexSheetProps> | null>(null);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -87,7 +89,7 @@ export function IndexSheetTrigger({ items, label, openLabel, closeLabel, loading
         {loading ? loadingLabel : ""}
       </span>
 
-      {Sheet && <Sheet open={open} onClose={close} items={items} label={label} closeLabel={closeLabel} />}
+      {Sheet && <Sheet open={open} onClose={close} items={items} lang={lang} label={label} closeLabel={closeLabel} />}
 
       <dialog
         ref={fallbackRef}
@@ -124,6 +126,7 @@ export function IndexSheetTrigger({ items, label, openLabel, closeLabel, loading
         <nav aria-labelledby="indice-fallback-titulo" className="mt-2 text-lg">
           <NavList
             items={items}
+            lang={lang}
             onNavigate={() => {
               restoreFocus.current = false;
               fallbackRef.current?.close();

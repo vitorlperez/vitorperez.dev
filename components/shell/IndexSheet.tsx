@@ -7,12 +7,14 @@ import { createPortal } from "react-dom";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { NavList } from "./NavList";
 import type { SiteDict } from "@/content/site/types";
+import type { Lang } from "@/lib/i18n/config";
 
 export type IndexSheetProps = {
   open: boolean;
   /** returnFocus=false quando o fechamento vem de um link (o foco segue a âncora). */
   onClose: (returnFocus: boolean) => void;
   items: SiteDict["nav"]["items"];
+  lang: Lang;
   label: string;
   closeLabel: string;
 };
@@ -39,7 +41,7 @@ function setPageInert(on: boolean) {
 }
 
 /** Bottom sheet do índice no mobile: diálogo modal, foco preso, Esc fecha e devolve o foco. */
-export default function IndexSheet({ open, onClose: onCloseProp, items, label, closeLabel }: IndexSheetProps) {
+export default function IndexSheet({ open, onClose: onCloseProp, items, lang, label, closeLabel }: IndexSheetProps) {
   // Tira o inert ANTES de fechar: o foco só volta ao gatilho se ele já não estiver inert.
   const onClose = useCallback(
     (returnFocus: boolean) => {
@@ -58,7 +60,7 @@ export default function IndexSheet({ open, onClose: onCloseProp, items, label, c
     // Marca o item ativo também aqui (o scrollspy só atualiza quando a seção muda).
     const active = document.documentElement.dataset.activeSection;
     panelRef.current?.querySelectorAll<HTMLAnchorElement>("a[data-spy]").forEach((a) => {
-      if (a.dataset.spy === active) a.setAttribute("aria-current", "location");
+      if (a.dataset.spy === active && a.getAttribute("aria-current") !== "page") a.setAttribute("aria-current", "location");
     });
 
     const onKey = (e: KeyboardEvent) => {
@@ -136,7 +138,7 @@ export default function IndexSheet({ open, onClose: onCloseProp, items, label, c
                 </button>
               </div>
               <nav aria-labelledby="indice-sheet-titulo" className="mt-2 text-lg">
-                <NavList items={items} onNavigate={onNavigate} />
+                <NavList items={items} lang={lang} onNavigate={onNavigate} />
               </nav>
             </m.div>
           </div>

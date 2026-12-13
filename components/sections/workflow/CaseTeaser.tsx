@@ -28,7 +28,7 @@ export function CaseTeaser({ teaser, lang }: { teaser: Teaser; lang: Lang }) {
             <span className="text-lg font-semibold text-papel-50 tabular-nums">{f.value}</span>
             <p className="text-papel-300">
               {f.label}
-              {f.asOf ? <span className="text-papel-400"> ({f.asOf})</span> : null}
+              {f.asOf ? <span className="whitespace-nowrap text-papel-400"> ({f.asOf})</span> : null}
             </p>
           </li>
         ))}

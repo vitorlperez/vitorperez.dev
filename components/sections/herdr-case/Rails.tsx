@@ -8,13 +8,14 @@ type RailsText = HerdrCasePage["harnesses"]["rails"];
  * Dois trilhos de esteira (direcao-v5-case-herdr.md c.3): HTML <ol> + CSS, para o texto traduzir e o
  * leitor de tela ler na ordem. A diferença entre os harnesses nunca é só cor: o portão do plano leva
  * cadeado + o texto do content (rails.lock) logo abaixo, e o "teste humano" é a própria etapa
- * escrita, com borda tracejada. Em telas estreitas (375) as etapas quebram linha em vez de rolar.
+ * escrita, com borda tracejada. Em telas estreitas (375) as etapas quebram linha em vez de rolar,
+ * e os fios entre elas somem (case.css), para nenhuma linha começar com um fio solto.
  */
 export function Rails({ rails }: { rails: RailsText }) {
   return (
     <div className="mt-10">
       <h3 className="font-semibold text-papel-50">{rails.title}</h3>
-      <div className="mt-4 grid gap-6">
+      <div className="case-rails mt-4 grid gap-6">
         <Rail rail={rails.space} lock={rails.lock} id="trilho-space" />
         <Rail rail={rails.platform} lock={rails.lock} id="trilho-platform" />
       </div>

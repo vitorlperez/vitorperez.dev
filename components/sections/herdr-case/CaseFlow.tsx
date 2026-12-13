@@ -9,10 +9,12 @@ type Tone = "plain" | "rejected" | "approved";
  * lib e sem animação. As 9 arestas vêm de `flow.edges` (rótulos do dicionário, nunca escritos aqui).
  * Grade de 7 colunas (nó · ligação · nó …) × 3 linhas: em cima o pedido (Você → Piloto → scout →
  * designer-ref), à direita a spec desce até Você, embaixo a volta (Você → builder ⇄ reviewer) e o
- * APROVADO sobe ao Piloto, que devolve o resultado a Você pela ligação de baixo da 1ª coluna.
+ * APROVADO sobe ao Piloto, que devolve o resultado a Você pela seta de baixo da ligação Você ⇄ Piloto
+ * (coluna 2, linha 1).
  * "Você" aparece 2×: pedido e aprovação da spec, o ponto do case. Os vereditos usam as cores do
- * HerdrCase (alerta/várzea) e sempre têm texto. A figura é aria-hidden; o <ol> abaixo é a leitura.
- * Abaixo de 768 px só o <ol> aparece (uma coluna, sem texto miúdo).
+ * HerdrCase (alerta/várzea) e sempre têm texto. A <figure> leva só o diagrama (aria-hidden) e a
+ * legenda; o <ol> com os mesmos passos fica fora dela e é a leitura. Abaixo de 768 px o diagrama some
+ * e ficam a legenda e o <ol> (uma coluna, sem texto miúdo).
  */
 export function CaseFlow({ flow }: { flow: Flow }) {
   const edge = (from: HerdrFlowNodeId, to: HerdrFlowNodeId) => {
@@ -29,39 +31,41 @@ export function CaseFlow({ flow }: { flow: Flow }) {
   };
 
   return (
-    <figure className="mt-8">
-      <div aria-hidden="true" className="case-flow hidden md:grid">
-        <Node id="user" flow={flow} className="col-start-1 row-start-1" />
-        <div className="col-start-2 row-start-1 flex flex-col justify-center gap-2">
-          {h("user", "pilot", "r")}
-          {h("pilot", "user", "l")}
+    <>
+      <figure className="mt-8">
+        <div aria-hidden="true" className="case-flow hidden md:grid">
+          <Node id="user" flow={flow} className="col-start-1 row-start-1" />
+          <div className="col-start-2 row-start-1 flex flex-col justify-center gap-2">
+            {h("user", "pilot", "r")}
+            {h("pilot", "user", "l")}
+          </div>
+          <Node id="pilot" flow={flow} className="col-start-3 row-start-1" />
+          {h("pilot", "scout", "r", "col-start-4 row-start-1 self-center")}
+          <Node id="scout" flow={flow} className="col-start-5 row-start-1" />
+          {h("scout", "designer", "r", "col-start-6 row-start-1 self-center")}
+          <Node id="designer" flow={flow} className="col-start-7 row-start-1" />
+
+          <VArrow edge={edge("reviewer", "pilot")} dir="up" tone="approved" className="col-start-3 row-start-2" />
+          <VArrow edge={edge("designer", "user")} dir="down" tone="plain" className="col-start-7 row-start-2" />
+
+          <Node id="reviewer" flow={flow} className="col-start-3 row-start-3" />
+          <div className="col-start-4 row-start-3 flex flex-col justify-center gap-2">
+            {h("builder", "reviewer", "l")}
+            {h("reviewer", "builder", "r")}
+          </div>
+          <Node id="builder" flow={flow} className="col-start-5 row-start-3" />
+          {h("user", "builder", "l", "col-start-6 row-start-3 self-center")}
+          <Node id="user" flow={flow} className="col-start-7 row-start-3" />
         </div>
-        <Node id="pilot" flow={flow} className="col-start-3 row-start-1" />
-        {h("pilot", "scout", "r", "col-start-4 row-start-1 self-center")}
-        <Node id="scout" flow={flow} className="col-start-5 row-start-1" />
-        {h("scout", "designer", "r", "col-start-6 row-start-1 self-center")}
-        <Node id="designer" flow={flow} className="col-start-7 row-start-1" />
 
-        <VArrow edge={edge("reviewer", "pilot")} dir="up" tone="approved" className="col-start-3 row-start-2" />
-        <VArrow edge={edge("designer", "user")} dir="down" tone="plain" className="col-start-7 row-start-2" />
-
-        <Node id="reviewer" flow={flow} className="col-start-3 row-start-3" />
-        <div className="col-start-4 row-start-3 flex flex-col justify-center gap-2">
-          {h("builder", "reviewer", "l")}
-          {h("reviewer", "builder", "r")}
-        </div>
-        <Node id="builder" flow={flow} className="col-start-5 row-start-3" />
-        {h("user", "builder", "l", "col-start-6 row-start-3 self-center")}
-        <Node id="user" flow={flow} className="col-start-7 row-start-3" />
-      </div>
-
-      <figcaption className="text-sm text-papel-400 md:mt-4">{flow.figureLabel}</figcaption>
+        <figcaption className="text-sm text-papel-400 md:mt-4">{flow.figureLabel}</figcaption>
+      </figure>
       <ol className="case-steps mt-4">
         {flow.steps.map((s) => (
           <li key={s}>{s}</li>
         ))}
       </ol>
-    </figure>
+    </>
   );
 }
 

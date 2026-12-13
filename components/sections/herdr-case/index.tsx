@@ -73,7 +73,7 @@ export default function HerdrCaseView({ c, lang }: { c: HerdrCasePage; lang: Lan
                 <a
                   href={`#${it.id}`}
                   data-spy={it.id}
-                  className="inline-flex min-h-11 items-center text-papel-300 underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-ui) ease-standard hover:text-papel-50 hover:decoration-papel-300 aria-[current=location]:text-papel-50 aria-[current=location]:decoration-barro-400 motion-reduce:transition-none"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center text-papel-300 underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-ui) ease-standard hover:text-papel-50 hover:decoration-papel-300 aria-[current=location]:text-papel-50 aria-[current=location]:decoration-barro-400 motion-reduce:transition-none"
                 >
                   {it.label}
                 </a>

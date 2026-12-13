@@ -10,17 +10,15 @@
 //   - 4: só o documento renderizado (sem barra lateral, sem caminho na barra de título, sem custo US$).
 //
 // Saída: public/media/herdr-case/<nome>-<largura>.{avif,webp}, sem metadado, nunca acima da largura
-// do recorte, com orçamento de 300 KB por arquivo. Depois grava a chave herdrCase em
-// lib/media-hashes.ts (só essa chave é acrescentada/atualizada; o resto do arquivo não muda).
+// do recorte, com orçamento de 300 KB por arquivo. Depois regrava lib/media-hashes.ts pelo gerador
+// (scripts/media/media-hashes.mjs), que dá a esta pasta a chave herdr_case.
 import sharp from "sharp";
-import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
-import { createHash } from "node:crypto";
+import { mkdir, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const outDir = path.join(root, "public/media/herdr-case");
-const hashesFile = path.join(root, "lib/media-hashes.ts");
 const BUDGET = 300 * 1024;
 const ORIGIN = "/Users/vitorperez/dev/herdr-space/.herdr/runs";
 
@@ -76,23 +74,15 @@ async function exportShot({ name, file, crop, widths }) {
   return rows;
 }
 
-/** Acrescenta/atualiza só a chave herdrCase em lib/media-hashes.ts. */
-async function writeHerdrCaseHashes(rows) {
-  const entries = {};
-  for (const r of rows) {
-    const buf = await readFile(path.join(outDir, r.file));
-    entries[r.file] = createHash("sha256").update(buf).digest("hex").slice(0, 10);
-  }
-  const body = Object.entries(entries)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([k, v]) => `  "${k}": "${v}",`)
-    .join("\n");
-  const block = `export const herdrCase: Readonly<Record<string, string>> = {\n${body}\n};\n`;
-  let src = await readFile(hashesFile, "utf8");
-  const re = /export const herdrCase: Readonly<Record<string, string>> = \{[\s\S]*?\n\};\n/;
-  src = re.test(src) ? src.replace(re, block) : `${src.trimEnd()}\n\n${block}`;
-  await writeFile(hashesFile, src);
-  return entries;
+/**
+ * Regrava lib/media-hashes.ts inteiro pelo gerador (scripts/media/media-hashes.mjs), como os outros
+ * scripts de mídia: a chave sai `herdr_case` e na ordem, e lib/media.test.mjs continua verde.
+ * Devolve só os hashes desta pasta, para a tabela do fim.
+ */
+async function writeHerdrCaseHashes() {
+  const { computeMediaHashes, writeMediaHashes } = await import("./media-hashes.mjs");
+  await writeMediaHashes();
+  return (await computeMediaHashes())["herdr-case"];
 }
 
 async function main() {

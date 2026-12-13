@@ -94,6 +94,7 @@
   }
   .case-table caption {
     display: block;
+    margin-bottom: 0.75rem; /* empilhada, a legenda não cola na 1ª linha */
   }
   .case-table tbody tr {
     border-top: 1px solid var(--color-linha-700);
@@ -157,6 +158,9 @@
 }
 
 /* c.3 · Trilhos de esteira: etapas ligadas por um fio curto; quebram linha sem scroll horizontal. */
+.case-rails {
+  container-type: inline-size;
+}
 .case-rail {
   display: flex;
   flex-wrap: wrap;
@@ -176,4 +180,16 @@
   height: 1px;
   margin-top: 1rem;
   background: var(--color-controle-500);
+}
+
+/* O trilho mais longo (7 etapas, PT) mede ~688 px: abaixo da coluna inteira (44rem) ele pode quebrar,
+   e um fio no começo da linha nova parece etapa faltando. Aí as etapas ficam só com espaço entre si
+   (a ordem segue na <ol>, e o leitor de tela lê igual). */
+@container (max-width: 43.99rem) {
+  .case-rail {
+    column-gap: 0.375rem;
+  }
+  .case-rail > li + li::before {
+    display: none;
+  }
 }

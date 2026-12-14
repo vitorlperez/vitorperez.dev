@@ -26,6 +26,11 @@ export const TECH_ICON: Readonly<Record<string, string>> = {
   "Bootstrap": "bootstrap",
 };
 
+/** Slug do símbolo para um nome exibido, ou undefined. Só chaves próprias (sem 'constructor', 'toString'…). */
+export function techIconSlug(name: string): string | undefined {
+  return Object.hasOwn(TECH_ICON, name) ? TECH_ICON[name] : undefined;
+}
+
 /** Nomes decididos SEM ícone (conceitos, AWS, marcas sem licença/diretriz clara). Tudo fora dos dois mapas é decisão pendente. */
 export const TECH_SEM_ICONE: readonly string[] = [
   "Vue.js",

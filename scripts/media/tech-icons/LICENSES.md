@@ -5,12 +5,25 @@ O repositório e o pacote são **CC0 1.0 Universal** (`LICENSE.md` do pacote con
 
 Uso: referencial (nomear a tecnologia usada), pequeno, monocromático, ao lado do nome, sem sugerir parceria ou endosso. Se uma marca pedir, o ícone sai (mover o nome para `TECH_SEM_ICONE` em `scripts/media/tech-icons.mjs`) e o nome continua em texto.
 
-| Slug | Marca | Licença do ícone (simple-icons.json) |
-|---|---|---|
-| python, postgresql, django, fastapi, flask, mysql, mariadb, pytest, typescript, nextdotjs, expo, langchain, react, redis, mongodb, datadog, docker, jquery | respectivas marcas | sem campo `license` (marca de terceiros; uso referencial) |
-| sqlalchemy | SQLAlchemy | MIT |
-| javascript | JavaScript | MIT |
-| bootstrap | Bootstrap | MIT |
+| Slug | Marca | Licença do ícone (simple-icons.json) | Diretrizes de marca (`guidelines`) |
+|---|---|---|---|
+| python | Python | sem campo `license` (marca de terceiros; uso referencial) | https://www.python.org/community/logos/ |
+| postgresql | PostgreSQL | idem | https://www.postgresql.org/about/policies/trademarks/ |
+| mysql | MySQL | idem | https://www.mysql.com/about/legal/logos.html |
+| mariadb | MariaDB | idem | https://mariadb.com/about-us/logos/ |
+| typescript | TypeScript | idem | https://www.typescriptlang.org/branding |
+| nextdotjs | Next.js | idem | https://vercel.com/design/brands#next-js |
+| expo | Expo | idem | https://expo.dev/brand/ |
+| redis | Redis | idem | https://redis.io/brand-guidelines |
+| datadog | Datadog | idem | https://www.datadoghq.com/about/resources/ |
+| docker | Docker | idem | https://www.docker.com/company/newsroom/media-resources/ |
+| jquery | jQuery | idem | https://brand.jquery.org/logos/ |
+| django, fastapi, flask, pytest, langchain, react, mongodb | respectivas marcas | idem | sem URL de `guidelines` no JSON |
+| sqlalchemy | SQLAlchemy | MIT | sem URL no JSON |
+| javascript | JavaScript | MIT | sem URL no JSON |
+| bootstrap | Bootstrap | MIT | https://getbootstrap.com/docs/5.3/about/brand |
+
+As URLs vêm do campo `guidelines` de `data/simple-icons.json` (16.41.0). Prioridade de atenção: MySQL (Oracle), MariaDB e Python (PSF) têm política de logo mais restritiva; o uso aqui é só referencial (nomear a tecnologia, pequeno, ao lado do nome), sem alterar o símbolo nem sugerir parceria. Se uma marca pedir, o ícone sai.
 
 React Native usa o símbolo `react`.
 

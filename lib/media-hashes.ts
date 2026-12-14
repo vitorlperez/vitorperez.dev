@@ -97,6 +97,10 @@ export const og: Readonly<Record<string, string>> = {
   "og-pt.png": "edc925d174",
 };
 
+export const tech: Readonly<Record<string, string>> = {
+  "tech.svg": "40b135f993",
+};
+
 export const youtube: Readonly<Record<string, string>> = {
   "ep09-nao-desca-480.avif": "e0f125cb5c",
   "ep09-nao-desca-480.webp": "543903629f",

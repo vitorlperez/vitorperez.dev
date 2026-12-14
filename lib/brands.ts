@@ -51,7 +51,7 @@ export type Brand = {
 export const BRANDS: Record<CompanyBrandId, Brand> = {
   reino: {
     id: "reino",
-    name: "Reino Capital",
+    name: "REINO®",
     // SVG oficial, recorte viewBox 90 431 926 218 (§1.5) → 204×48. Ouro oficial, sem recolorir.
     logo: { src: logo("reino.webp"), w: 204, h: 48, mode: "image" },
     // Símbolo, viewBox 90 431 222 218 → 49×48.

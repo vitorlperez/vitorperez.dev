@@ -1,5 +1,5 @@
 // V6 · Ícones de tecnologia (direcao-v6-icones-tecnologia.md §b/§c). Uso: node scripts/media/tech-icons.mjs
-// Roda SEM rede: lê os 21 SVGs vendorizados de scripts/media/tech-icons/src (Simple Icons 16.41.0, ver LICENSES.md) e gera
+// Roda SEM rede: lê os 19 SVGs vendorizados de scripts/media/tech-icons/src (Simple Icons 16.41.0, ver LICENSES.md) e gera
 //   public/media/tech/tech.svg  (sprite <symbol>, paths sem fill/style: herdam currentColor)
 //   lib/tech-icons.ts           (TECH_ICON: nome exibido → slug; TECH_SEM_ICONE: nomes decididos sem ícone)
 //   lib/media-hashes.ts         (via writeMediaHashes)
@@ -18,15 +18,15 @@ const VERSION = "16.41.0";
 /** Nome exibido → slug do Simple Icons. React Native usa o símbolo do React. */
 const ICON = {
   Python: "python", PostgreSQL: "postgresql", Django: "django", FastAPI: "fastapi", Flask: "flask",
-  MySQL: "mysql", MariaDB: "mariadb", Pytest: "pytest", TypeScript: "typescript", "Next.js": "nextdotjs",
-  "React Native": "react", Expo: "expo", LangChain: "langchain", SQLAlchemy: "sqlalchemy", React: "react",
+  MariaDB: "mariadb", Pytest: "pytest", TypeScript: "typescript", "Next.js": "nextdotjs",
+  "React Native": "react", Expo: "expo", LangChain: "langchain", React: "react",
   Redis: "redis", MongoDB: "mongodb", Datadog: "datadog", Docker: "docker", JavaScript: "javascript",
   jQuery: "jquery", Bootstrap: "bootstrap",
 };
 
-/** Decididos SEM ícone (PT e EN). Vue.js: CC BY-NC-SA; WhatsApp/Meta: direcao.md:224; AWS*: fora do Simple Icons. */
+/** Decididos SEM ícone (PT e EN). Vue.js: CC BY-NC-SA; MySQL/SQLAlchemy: decisão do usuário (perfil.md item 13); WhatsApp/Meta: direcao.md:224; AWS*: fora do Simple Icons. */
 const SEM_ICONE = [
-  "Vue.js", "WhatsApp API", "Meta API", "AWS", "AWS Lambda", "ECS", "RDS", "CloudWatch", "pgvector",
+  "Vue.js", "MySQL", "SQLAlchemy", "WhatsApp API", "Meta API", "AWS", "AWS Lambda", "ECS", "RDS", "CloudWatch", "pgvector",
   "LLM", "RAG", "Busca híbrida", "Hybrid search", "Evals de IA", "AI evals", "SSE", "Tool calling",
   "Multi-tenant", "Microsserviços", "Microservices", "CI/CD", "REST", "TDD", "Webhooks",
 ];
@@ -48,7 +48,7 @@ for (const slug of slugs) {
 const sprite = [
   `<svg xmlns="http://www.w3.org/2000/svg">`,
   `<!-- GERADO por scripts/media/tech-icons.mjs. Simple Icons ${VERSION} (CC0 no repositório; licença e diretrizes por ícone em scripts/media/tech-icons/LICENSES.md).`,
-  `     Marcas de terceiros: uso referencial ao lado do nome. MIT (aviso em LICENSES.md): sqlalchemy, javascript, bootstrap. -->`,
+  `     Marcas de terceiros: uso referencial ao lado do nome. MIT (aviso em LICENSES.md): javascript, bootstrap. -->`,
   ...symbols,
   `</svg>`,
   ``,

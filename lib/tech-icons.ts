@@ -7,7 +7,6 @@ export const TECH_ICON: Readonly<Record<string, string>> = {
   "Django": "django",
   "FastAPI": "fastapi",
   "Flask": "flask",
-  "MySQL": "mysql",
   "MariaDB": "mariadb",
   "Pytest": "pytest",
   "TypeScript": "typescript",
@@ -15,7 +14,6 @@ export const TECH_ICON: Readonly<Record<string, string>> = {
   "React Native": "react",
   "Expo": "expo",
   "LangChain": "langchain",
-  "SQLAlchemy": "sqlalchemy",
   "React": "react",
   "Redis": "redis",
   "MongoDB": "mongodb",
@@ -34,6 +32,8 @@ export function techIconSlug(name: string): string | undefined {
 /** Nomes decididos SEM ícone (conceitos, AWS, marcas sem licença/diretriz clara). Tudo fora dos dois mapas é decisão pendente. */
 export const TECH_SEM_ICONE: readonly string[] = [
   "Vue.js",
+  "MySQL",
+  "SQLAlchemy",
   "WhatsApp API",
   "Meta API",
   "AWS",

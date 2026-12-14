@@ -98,7 +98,7 @@ export const og: Readonly<Record<string, string>> = {
 };
 
 export const tech: Readonly<Record<string, string>> = {
-  "tech.svg": "40b135f993",
+  "tech.svg": "6b7f704b9e",
 };
 
 export const youtube: Readonly<Record<string, string>> = {

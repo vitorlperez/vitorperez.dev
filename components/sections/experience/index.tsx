@@ -1,5 +1,6 @@
 import { Disclosure } from "@/components/ui/Disclosure";
 import { LinkOut } from "@/components/ui/LinkOut";
+import { TechIcon } from "@/components/ui/TechIcon";
 import type { ExperienceEntry, SectionProps } from "@/content/site/types";
 import { brandForExperience, widthAt, type BrandAsset } from "@/lib/brands";
 import type { Lang } from "@/lib/i18n/config";
@@ -162,7 +163,11 @@ function Details({
           <p className="text-sm text-papel-400">{s.otherTech}</p>
           <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={s.otherTech}>
             {restStack.map((t) => (
-              <li key={t} className="rounded-control border border-linha-700 px-2 py-0.5 text-sm text-papel-400">
+              <li
+                key={t}
+                className="inline-flex items-center gap-1.5 rounded-control border border-linha-700 px-2 py-0.5 text-sm text-papel-400"
+              >
+                <TechIcon name={t} />
                 {t}
               </li>
             ))}

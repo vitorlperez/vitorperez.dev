@@ -18,6 +18,7 @@ import CloudiabotDemo from "@/components/demos/cloudiabot";
 import EstocaDemo from "@/components/demos/estoca";
 import { ASK_CITE_EVENT } from "@/components/sections/hero/cite";
 import { ToggleChip } from "@/components/ui/Chip";
+import { TechIcon } from "@/components/ui/TechIcon";
 import { cx } from "@/components/ui/cx";
 import type { DemoProps, EstimateRange, LedgerDemoId } from "@/content/site/types";
 import type { CompanyBrandId } from "@/lib/brands";
@@ -421,6 +422,7 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
           {shownTech.map((t) => (
             <li key={t}>
               <ToggleChip pressed={tech === t} onClick={() => pickTech(t)} className="chip-press">
+                <TechIcon name={t} />
                 {t}
               </ToggleChip>
             </li>
@@ -574,12 +576,13 @@ export default function Ledger({ lang, rows, filterLabel, allLabel, showDemo, hi
                     <li
                       key={t}
                       className={cx(
-                        "rounded-control border px-2 py-0.5 text-sm transition-colors duration-(--duration-ui)",
+                        "inline-flex items-center gap-1.5 rounded-control border px-2 py-0.5 text-sm transition-colors duration-(--duration-ui)",
                         t === tech
                           ? "border-barro-400 bg-marca-900 text-papel-50"
                           : "border-linha-700 text-papel-400",
                       )}
                     >
+                      <TechIcon name={t} />
                       {t}
                     </li>
                   ))}

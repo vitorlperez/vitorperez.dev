@@ -1,3 +1,4 @@
+import { TechIcon } from "@/components/ui/TechIcon";
 import type { SiteDict } from "@/content/site/types";
 
 /**
@@ -30,7 +31,7 @@ function rankTech(entries: SiteDict["experience"]["entries"]): string[] {
 }
 
 const item =
-  "stack-strip__item inline-flex min-h-11 shrink-0 cursor-pointer items-center text-lg text-papel-400 " +
+  "stack-strip__item inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-[0.4em] text-lg text-papel-400 " +
   "transition-colors duration-(--duration-micro) ease-standard hover:text-papel-50 focus-visible:text-papel-50";
 
 export default function StackStrip({ experience }: { experience: SiteDict["experience"] }) {
@@ -47,10 +48,12 @@ export default function StackStrip({ experience }: { experience: SiteDict["exper
             // Cópia: clicável (o delegado lê data-tec), mas sem foco nem leitor de tela. Não é
             // inert: inert não recebe clique, e no fim de cada volta os itens visíveis são estes.
             <span data-tec={t} className={item}>
+              <TechIcon name={t} />
               {t}
             </span>
           ) : (
             <a href={`#${FILTER_TARGET}`} data-tec={t} className={item}>
+              <TechIcon name={t} />
               {t}
             </a>
           )}

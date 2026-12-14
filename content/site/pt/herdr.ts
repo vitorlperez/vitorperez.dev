@@ -209,11 +209,10 @@ const page: HerdrCasePage = {
     platform: {
       title: "REINO® Platform",
       items: [
-        { value: "20", label: "esteiras registradas: 7 abertas e 13 encerradas" },
-        { value: "4", label: "das 7 abertas estão em teste humano; 1 está implementando, 1 pronta para PR e 1 em teste inicial" },
+        { value: "3", label: "esteiras de implementação no máximo ao mesmo tempo" },
         { value: "21", label: "papéis configurados" },
       ],
-      note: "Entre as entregas recentes estão melhorias no R.A.I., o assistente de IA da REINO®, no portal e no app, todas com testes e revisão independente.",
+      note: "Há várias esteiras abertas ao mesmo tempo, a maioria em teste humano antes do PR. Entre as entregas recentes estão melhorias no R.A.I., o assistente de IA da REINO®, no portal e no app, todas com testes e revisão independente.",
     },
   },
   learned: {

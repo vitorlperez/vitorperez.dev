@@ -208,11 +208,10 @@ const page: HerdrCasePage = {
     platform: {
       title: "REINO® Platform",
       items: [
-        { value: "20", label: "registered lanes: 7 open and 13 closed" },
-        { value: "4", label: "of the 7 open are in human testing; 1 is implementing, 1 ready for PR and 1 in early testing" },
+        { value: "3", label: "implementation lanes at most at the same time" },
         { value: "21", label: "configured roles" },
       ],
-      note: "Recent deliveries include improvements to R.A.I., REINO®'s AI assistant, in the portal and the app, all with tests and independent review.",
+      note: "Several lanes are open at the same time, most of them in human testing before the PR. Recent deliveries include improvements to R.A.I., REINO®'s AI assistant, in the portal and the app, all with tests and independent review.",
     },
   },
   learned: {

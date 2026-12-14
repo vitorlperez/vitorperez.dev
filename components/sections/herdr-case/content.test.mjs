@@ -136,7 +136,10 @@ for (const [lang, page] of Object.entries(pages)) {
     const v = page.numbers.space.items.map((i) => i.value);
     for (const x of ["222", "32", "97%", "53k → 42k", "197 → 20"]) assert.ok(v.includes(x), x);
     const p = page.numbers.platform.items.map((i) => i.value);
-    assert.deepEqual(p, ["20", "4", "21"]);
+    assert.deepEqual(p, ["3", "21"]);
+    // decisão 12: números de andamento da Platform não aparecem mais
+    const txt = JSON.stringify(page.numbers.platform);
+    assert.ok(!/\b20\b|\b13\b|7 (abertas|open)|encerradas|closed|\b4 (das|of)\b/.test(txt), "andamento da Platform virou texto");
   });
 
   test(`${lang}: skills piloto, test swarm e revisão são minhas; as outras, de terceiros`, () => {
